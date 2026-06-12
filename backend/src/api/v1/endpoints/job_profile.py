@@ -79,7 +79,7 @@ def create_job_profile_endpoint(
 
 @router.get("/", response_model=JobProfileListResponse)
 def read_job_profiles_endpoint(
-    skip: int = 0,
+    offset: int = 0,
     limit: int = 100,
     is_active: bool | None = None,
     include_inactive: bool = False,
@@ -104,7 +104,7 @@ def read_job_profiles_endpoint(
             return {
                 "total": 0,
                 "limit": limit,
-                "offset": skip,
+                "offset": offset,
                 "items": []
             }
         query = query.filter(JobProfile.partner_id == current_user.partner_id)
@@ -122,17 +122,17 @@ def read_job_profiles_endpoint(
             (Partner.name.ilike(search_filter))
         )
     total = query.count()
-    items = query.offset(skip).limit(limit).all()
+    items = query.order_by(JobProfile.created_at.desc(), JobProfile.id.desc()).offset(offset).limit(limit).all()
     return {
         "total": total,
         "limit": limit,
-        "offset": skip,
+        "offset": offset,
         "items": items
     }
 
 @router.get("/public/", response_model=PublicJobProfileListResponse)
 def read_public_job_profiles_endpoint(
-    skip: int = 0,
+    offset: int = 0,
     limit: int = 100,
     q: str | None = None,
     db: Session = Depends(get_db)
@@ -236,13 +236,13 @@ def read_public_job_profiles_endpoint(
     )
 
     total = len(active_profiles)
-    paginated_pairs = scored_profiles[skip : skip + limit]
+    paginated_pairs = scored_profiles[offset : offset + limit]
     items = [pair[0] for pair in paginated_pairs]
 
     return {
         "total": total,
         "limit": limit,
-        "offset": skip,
+        "offset": offset,
         "items": items
     }
 

@@ -42,6 +42,8 @@ def create_job_profile(
         is_active=job_profile.is_active,
         created_by=job_profile.created_by,
         partner_id=job_profile.partner_id,
+        start_at=job_profile.start_at,
+        end_at=job_profile.end_at,
     )
     db.add(db_job_profile)
     db.commit()

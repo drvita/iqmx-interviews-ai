@@ -27,6 +27,12 @@ export default function JobProfileEditForm({
   const [maxMessages, setMaxMessages] = useState<number | "">(
     data.max_messages !== null && data.max_messages !== undefined ? data.max_messages : ""
   );
+  const [startDate, setStartDate] = useState(
+    data.start_at ? data.start_at.split("T")[0] : ""
+  );
+  const [endDate, setEndDate] = useState(
+    data.end_at ? data.end_at.split("T")[0] : ""
+  );
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT") {
@@ -47,6 +53,36 @@ export default function JobProfileEditForm({
       return;
     }
 
+    // Date Validations
+    if (startDate && startDate !== (data.start_at ? data.start_at.split("T")[0] : "")) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const start = new Date(startDate + "T00:00:00");
+      if (start < today) {
+        setError(t("La fecha de inicio no puede estar en el pasado."));
+        return;
+      }
+    }
+
+    if (endDate && endDate !== (data.end_at ? data.end_at.split("T")[0] : "")) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const end = new Date(endDate + "T23:59:59");
+      if (end < today) {
+        setError(t("La fecha de vencimiento no puede estar en el pasado."));
+        return;
+      }
+    }
+
+    if (startDate && endDate) {
+      const start = new Date(startDate + "T00:00:00");
+      const end = new Date(endDate + "T23:59:59");
+      if (end < start) {
+        setError(t("La fecha de vencimiento (fin) no puede ser menor que la fecha de inicio."));
+        return;
+      }
+    }
+
     setLoading(true);
 
     try {
@@ -56,6 +92,8 @@ export default function JobProfileEditForm({
         description: description.trim() || null,
         system_prompt: systemPrompt.trim(),
         max_messages: maxMessages !== "" ? Number(maxMessages) : null,
+        start_at: startDate ? new Date(startDate + "T00:00:00").toISOString() : null,
+        end_at: endDate ? new Date(endDate + "T23:59:59").toISOString() : null,
       });
 
       onSuccess();
@@ -200,6 +238,32 @@ export default function JobProfileEditForm({
                   value={maxMessages}
                   onChange={(e) => setMaxMessages(e.target.value === "" ? "" : Number(e.target.value))}
                   min={1}
+                  className="admin-form-input text-sm"
+                />
+              </div>
+
+              {/* Start Date */}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+                  {t("Start Date (Optional)")}
+                </label>
+                <input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="admin-form-input text-sm"
+                />
+              </div>
+
+              {/* End Date */}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+                  {t("End Date (Optional)")}
+                </label>
+                <input
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
                   className="admin-form-input text-sm"
                 />
               </div>

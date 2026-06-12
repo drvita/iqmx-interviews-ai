@@ -15,6 +15,8 @@ export interface JobProfileResponse {
   is_active: boolean;
   partner_id: number | null;
   partner?: PartnerResponse | null;
+  start_at: string | null;
+  end_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -33,6 +35,8 @@ export interface JobProfileCreateRequest {
   max_messages?: number | null;
   system_prompt: string;
   partner_id?: number;
+  start_at?: string | null;
+  end_at?: string | null;
 }
 
 export interface JobProfileUpdateRequest {
@@ -42,6 +46,8 @@ export interface JobProfileUpdateRequest {
   max_messages?: number | null;
   system_prompt?: string | null;
   partner_id?: number | null;
+  start_at?: string | null;
+  end_at?: string | null;
 }
 
 // Server Action: List job profiles (with search query and pagination)

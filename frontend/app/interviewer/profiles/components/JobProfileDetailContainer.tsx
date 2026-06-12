@@ -33,6 +33,20 @@ export default function JobProfileDetailContainer({
     }
   };
 
+  const formatDateOnly = (dateString: string) => {
+    try {
+      const date = new Date(dateString);
+      return date.toLocaleDateString(lang === "es" ? "es-ES" : "en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+        timeZone: "UTC",
+      });
+    } catch {
+      return dateString;
+    }
+  };
+
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Top action bar and title */}
@@ -152,6 +166,30 @@ export default function JobProfileDetailContainer({
                   {data.max_messages !== null
                     ? `${data.max_messages} ${t("preguntas")}`
                     : t("Ilimitado")}
+                </strong>
+              </div>
+
+              <div className="space-y-1">
+                <span className="text-zinc-400 dark:text-zinc-500 block">
+                  {t("Vigencia")}
+                </span>
+                <strong className="text-sm text-zinc-850 dark:text-white block font-bold">
+                  {data.start_at || data.end_at ? (
+                    <span className="space-y-1 block">
+                      {data.start_at && (
+                        <span className="block text-[11px]">
+                          {t("Desde")}: {formatDateOnly(data.start_at)}
+                        </span>
+                      )}
+                      {data.end_at && (
+                        <span className="block text-[11px]">
+                          {t("Hasta")}: {formatDateOnly(data.end_at)}
+                        </span>
+                      )}
+                    </span>
+                  ) : (
+                    t("Ilimitada")
+                  )}
                 </strong>
               </div>
             </div>

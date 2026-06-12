@@ -1,6 +1,31 @@
 from datetime import datetime
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, field_validator, model_validator
 from src.schemas.partner import PartnerResponse
+
+def validate_start_at_field(v: datetime | None) -> datetime | None:
+    if v is not None:
+        # Format to 00:00:00
+        v = v.replace(hour=0, minute=0, second=0, microsecond=0)
+        # Compare dates to allow today's date
+        current_date = datetime.now(v.tzinfo).date() if v.tzinfo else datetime.utcnow().date()
+        if v.date() < current_date:
+            raise ValueError("La fecha de inicio no puede estar en el pasado.")
+    return v
+
+def validate_end_at_field(v: datetime | None) -> datetime | None:
+    if v is not None:
+        # Format to 23:59:59
+        v = v.replace(hour=23, minute=59, second=59, microsecond=999999)
+        # Compare dates to allow today's date
+        current_date = datetime.now(v.tzinfo).date() if v.tzinfo else datetime.utcnow().date()
+        if v.date() < current_date:
+            raise ValueError("La fecha de vencimiento no puede estar en el pasado.")
+    return v
+
+def validate_start_end_dates(start: datetime | None, end: datetime | None):
+    if start is not None and end is not None:
+        if end < start:
+            raise ValueError("La fecha de vencimiento (fin) no puede ser menor que la fecha de inicio.")
 
 class JobProfileBase(BaseModel):
     title: str = Field(..., max_length=255, description="Title of the job profile/position")
@@ -12,6 +37,21 @@ class JobProfileBase(BaseModel):
     partner_id: int | None = Field(None, description="Foreign key to the partner company")
     start_at: datetime | None = Field(None, description="Start date/time of the vacancy validity")
     end_at: datetime | None = Field(None, description="End date/time of the vacancy validity")
+
+    @field_validator("start_at")
+    @classmethod
+    def val_start(cls, v: datetime | None) -> datetime | None:
+        return validate_start_at_field(v)
+
+    @field_validator("end_at")
+    @classmethod
+    def val_end(cls, v: datetime | None) -> datetime | None:
+        return validate_end_at_field(v)
+
+    @model_validator(mode="after")
+    def val_dates(self) -> "JobProfileBase":
+        validate_start_end_dates(self.start_at, self.end_at)
+        return self
 
 class JobProfileCreate(JobProfileBase):
     partner_id: int | None = Field(None, description="Foreign key to the partner company")
@@ -28,6 +68,21 @@ class JobProfileUpdate(BaseModel):
     partner_id: int | None = Field(None, description="Optional foreign key to the partner company")
     start_at: datetime | None = Field(None, description="Start date/time of the vacancy validity")
     end_at: datetime | None = Field(None, description="End date/time of the vacancy validity")
+
+    @field_validator("start_at")
+    @classmethod
+    def val_start(cls, v: datetime | None) -> datetime | None:
+        return validate_start_at_field(v)
+
+    @field_validator("end_at")
+    @classmethod
+    def val_end(cls, v: datetime | None) -> datetime | None:
+        return validate_end_at_field(v)
+
+    @model_validator(mode="after")
+    def val_dates(self) -> "JobProfileUpdate":
+        validate_start_end_dates(self.start_at, self.end_at)
+        return self
 
 import uuid
 

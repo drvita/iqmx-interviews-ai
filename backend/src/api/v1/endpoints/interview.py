@@ -182,7 +182,7 @@ def create_interview_endpoint(
 
 @router.get("/", response_model=InterviewListResponse)
 def read_interviews_endpoint(
-    skip: int = 0,
+    offset: int = 0,
     limit: int = 100,
     status: str | None = None,
     candidate_email: str | None = None,
@@ -213,7 +213,7 @@ def read_interviews_endpoint(
             return {
                 "total": 0,
                 "limit": limit,
-                "offset": skip,
+                "offset": offset,
                 "items": []
             }
         query = query.join(Interview.job_profile).filter(JobProfile.partner_id == current_user.partner_id)
@@ -226,12 +226,12 @@ def read_interviews_endpoint(
         query = query.join(Interview.candidate).filter(User.email.ilike(f"%{candidate_email}%"))
         
     total = query.count()
-    items = query.offset(skip).limit(limit).all()
+    items = query.order_by(Interview.created_at.desc(), Interview.id.desc()).offset(offset).limit(limit).all()
     
     return {
         "total": total,
         "limit": limit,
-        "offset": skip,
+        "offset": offset,
         "items": items
     }
 
@@ -260,7 +260,7 @@ def get_latest_active_interview_endpoint(
 @router.get("/{interview_id}/messages", response_model=InterviewMessageListResponse)
 def read_interview_messages_endpoint(
     interview_id: int,
-    skip: int = 0,
+    offset: int = 0,
     limit: int = 20,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
@@ -291,12 +291,12 @@ def read_interview_messages_endpoint(
         
     query = db.query(InterviewMessage).filter(InterviewMessage.interview_id == interview_id)
     total = query.count()
-    items = query.order_by(InterviewMessage.id.desc()).offset(skip).limit(limit).all()
+    items = query.order_by(InterviewMessage.id.desc()).offset(offset).limit(limit).all()
     
     return {
         "total": total,
         "limit": limit,
-        "offset": skip,
+        "offset": offset,
         "items": items
     }
 
