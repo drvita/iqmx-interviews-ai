@@ -1,4 +1,5 @@
-import { getPublicJobProfilesAction } from "@/app/admin/profiles/actions";
+import Image from "next/image";
+import { getPublicJobProfilesAction, PublicJobProfileResponse } from "@/app/admin/profiles/actions";
 import Footer from "@/components/Footer";
 import { getTranslator } from "@/lib/i18n";
 import JobCard from "@/components/JobCard";
@@ -6,8 +7,8 @@ import JobCard from "@/components/JobCard";
 export const revalidate = 0; // Disable static cache for real-time lists
 
 export default async function JobBoardPage() {
-  const { t, lang } = await getTranslator();
-  let jobs: any[] = [];
+  const { t } = await getTranslator();
+  let jobs: PublicJobProfileResponse[] = [];
   let errorMsg = "";
 
   try {
@@ -23,24 +24,43 @@ export default async function JobBoardPage() {
   return (
     <div className="bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-50 min-h-screen flex flex-col font-sans transition-colors">
       {/* Hero Section */}
-      <section className="relative overflow-hidden py-16 sm:py-24 border-b border-zinc-200 dark:border-zinc-900 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-50/40 via-zinc-50 to-zinc-50 dark:from-zinc-900/60 dark:via-zinc-950 dark:to-zinc-950">
+      <section className="relative overflow-hidden py-12 sm:py-20 border-b border-zinc-200 dark:border-zinc-900 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-brand-100/20 via-zinc-50 to-zinc-50 dark:from-brand-950/20 dark:via-zinc-950 dark:to-zinc-950">
         {/* Decorative lights */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[250px] bg-gradient-to-b from-indigo-500/10 to-transparent blur-3xl -z-10" />
-        <div className="absolute top-12 left-1/3 w-[300px] h-[150px] bg-gradient-to-b from-cyan-500/10 to-transparent blur-3xl -z-10 animate-pulse" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[280px] sm:w-[500px] h-[180px] sm:h-[250px] bg-gradient-to-b from-brand-500/10 to-transparent blur-3xl -z-10" />
+        <div className="absolute top-12 left-1/3 w-[200px] sm:w-[300px] h-[100px] sm:h-[150px] bg-gradient-to-b from-cyan-500/5 to-transparent blur-3xl -z-10 animate-pulse" />
 
-        <div className="max-w-4xl mx-auto text-center px-4">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-indigo-100/50 dark:bg-indigo-950/40 border border-indigo-200/50 dark:border-indigo-900/50 text-indigo-700 dark:text-indigo-400 mb-6 select-none">
-            <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-ping" />
-            {t("AI-Driven Recruiting Platform")}
-          </span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-zinc-900 dark:text-white leading-tight">
-            {t("Find Your Next Career Move")}
-          </h1>
-          <p className="text-zinc-550 dark:text-zinc-400 text-base sm:text-lg mt-4 max-w-xl mx-auto leading-relaxed">
-            {t(
-              "Apply today and experience our premium interactive voice assessment. Show your true potential through real-time conversations.",
-            )}
-          </p>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            {/* Left Column: Text Content */}
+            <div className="lg:col-span-6 text-center lg:text-left flex flex-col items-center lg:items-start">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold bg-brand-100/50 dark:bg-brand-950/40 border border-brand-200/50 dark:border-brand-900/50 text-brand-700 dark:text-brand-400 mb-5 sm:mb-6 select-none">
+                <span className="w-1.5 h-1.5 rounded-full bg-brand-500 animate-ping" />
+                {t("AI-Driven Recruiting Platform")}
+              </span>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-zinc-900 dark:text-white leading-tight">
+                {t("Find Your Next Career Move")}
+              </h1>
+              <p className="text-zinc-550 dark:text-zinc-400 text-sm sm:text-base md:text-lg mt-4 max-w-xl leading-relaxed px-2 sm:px-0">
+                {t(
+                  "Apply today and experience our premium interactive voice assessment. Show your true potential through real-time conversations.",
+                )}
+              </p>
+            </div>
+
+            {/* Right Column: Hero Graphic Illustration */}
+            <div className="lg:col-span-6 flex justify-center w-full mt-6 lg:mt-0 animate-in fade-in duration-700">
+              <div className="relative w-full max-w-[420px] aspect-square rounded-2xl overflow-hidden border border-zinc-250 dark:border-zinc-800 shadow-2xl bg-zinc-900/10 backdrop-blur-md">
+                <Image
+                  src="/welcoming_avatar.png"
+                  alt="Interviewer AI Welcoming Assistant"
+                  fill
+                  priority
+                  sizes="(max-width: 768px) 100vw, 420px"
+                  className="object-cover"
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

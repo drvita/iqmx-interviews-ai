@@ -47,21 +47,21 @@ export default function Navbar({ initialUser }: NavbarProps) {
   const showBackLink = pathname.startsWith("/job-profile/");
 
   // Determine logo gradient and labels based on context
-  let logoGradient = "from-indigo-600 via-indigo-650 to-cyan-500";
-  let brandText = t("Anyia Portal");
+  let logoGradient = "from-brand-600 to-cyan-500";
+  let brandText = "Interviewer AI";
   let logoHref = "/";
 
   if (context === "candidate") {
     logoGradient = "from-emerald-500 to-teal-600";
-    brandText = t("Anyia Candidate");
+    brandText = `Interviewer AI - ${t("Candidate")}`;
     logoHref = "/candidate";
   } else if (context === "interviewer") {
     logoGradient = "from-emerald-600 to-teal-600";
-    brandText = t("Anyia Recruiter");
+    brandText = `Interviewer AI - ${t("Interviewer")}`;
     logoHref = "/interviewer";
   } else if (context === "admin") {
-    logoGradient = "from-violet-600 to-indigo-600";
-    brandText = t("Anyia Recruiter");
+    logoGradient = "from-brand-700 to-brand-500";
+    brandText = `Interviewer AI - ${t("Admin")}`;
     logoHref = "/admin";
   }
 

@@ -31,12 +31,12 @@ export default async function JobCard({ job }: JobCardProps) {
   return (
     <Link
       href={`/job-profile/${job.uuid}`}
-      className="panel hover:border-zinc-300 dark:hover:border-zinc-700 hover:translate-y-[-2px] hover:shadow-lg hover:shadow-indigo-500/[0.02] flex flex-col justify-between group cursor-pointer"
+      className="panel hover:border-zinc-300 dark:hover:border-zinc-700 hover:translate-y-[-2px] hover:shadow-lg hover:shadow-brand-500/[0.02] flex flex-col justify-between group cursor-pointer"
     >
       <div>
         {/* Card Header */}
         <div className="flex items-start justify-between gap-3 mb-4">
-          <h3 className="font-bold text-zinc-900 dark:text-zinc-100 text-base group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+          <h3 className="font-bold text-zinc-900 dark:text-zinc-100 text-base group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
             {job.title}
           </h3>
           {job.tag === "ending_soon" && (
@@ -55,7 +55,7 @@ export default async function JobCard({ job }: JobCardProps) {
             </span>
           )}
           {job.tag === "premium" && (
-            <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-100/80 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-400 border border-indigo-200/50 dark:border-indigo-900/40">
+            <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-brand-100/80 dark:bg-brand-950/60 text-brand-800 dark:text-brand-400 border border-brand-200/50 dark:border-brand-900/40">
               {t("Premium")}
             </span>
           )}
@@ -76,7 +76,7 @@ export default async function JobCard({ job }: JobCardProps) {
           {t("Posted on")} {formatDate(job.created_at)}
         </span>
 
-        <div className="flex items-center gap-1 text-indigo-600 dark:text-indigo-400 font-bold group-hover:text-indigo-500 dark:group-hover:text-indigo-300 transition-colors">
+        <div className="flex items-center gap-1 text-brand-600 dark:text-brand-400 font-bold group-hover:text-brand-500 dark:group-hover:text-brand-300 transition-colors">
           <span>{t("Details")}</span>
           <svg
             className="w-3.5 h-3.5 transform group-hover:translate-x-0.5 transition-transform"

@@ -1,5 +1,14 @@
+import type { Metadata } from "next";
 import { getTranslator } from "@/lib/i18n";
 import Footer from "@/components/Footer";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getTranslator();
+  return {
+    title: t("Privacy Policy"),
+    description: t("Privacy policy and protection of personal data in compliance with the Mexican Federal Law on Protection of Personal Data."),
+  };
+}
 
 export const revalidate = 3600; // Cache for 1 hour
 

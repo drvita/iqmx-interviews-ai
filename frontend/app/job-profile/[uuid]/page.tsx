@@ -1,14 +1,35 @@
 import React from "react";
-import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CustomMarkdown from "@/components/CustomMarkdown";
-import { getPublicJobProfileByUuidAction } from "@/app/admin/profiles/actions";
+import { getPublicJobProfileByUuidAction, PublicJobProfileResponse } from "@/app/admin/profiles/actions";
 import { getCurrentUserAction } from "@/app/auth/actions";
 import ApplyForm from "./components/ApplyForm";
 import Footer from "@/components/Footer";
 
 interface PageProps {
   params: Promise<{ uuid: string }>;
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { uuid } = await params;
+  if (!uuid) return {};
+  try {
+    const job = await getPublicJobProfileByUuidAction(uuid);
+    return {
+      title: job.title,
+      description: job.short_description || job.description?.substring(0, 160) || "",
+      openGraph: {
+        title: job.title,
+        description: job.short_description || job.description?.substring(0, 160) || "",
+        type: "article",
+      },
+    };
+  } catch {
+    return {
+      title: "Job Position Details",
+    };
+  }
 }
 
 export const revalidate = 0; // Fresh values on every load
@@ -20,7 +41,7 @@ export default async function JobDetailPage({ params }: PageProps) {
     notFound();
   }
 
-  let job: any = null;
+  let job: PublicJobProfileResponse | null = null;
 
   try {
     job = await getPublicJobProfileByUuidAction(uuid);

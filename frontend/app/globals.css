@@ -3,6 +3,19 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+
+  /* Custom Brand Color (Scalable and Configurable) */
+  --brand-50: #f5f3ff;
+  --brand-100: #ede9fe;
+  --brand-200: #ddd6fe;
+  --brand-300: #c4b5fd;
+  --brand-400: #a78bfa;
+  --brand-500: #8b5cf6;
+  --brand-600: #7c3aed;
+  --brand-700: #6d28d9;
+  --brand-800: #5b21b6;
+  --brand-900: #4c1d95;
+  --brand-950: #2e1065;
 }
 
 @theme inline {
@@ -16,6 +29,19 @@
   --color-zinc-550: #61616a;
   --color-zinc-650: #4b4b52;
   --color-zinc-850: #202023;
+
+  /* Tailwind v4 brand mappings */
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+  --color-brand-950: var(--brand-950);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -200,8 +226,8 @@ body {
 
 /* Button UI Components */
 .btn-primary {
-  @apply h-11 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/10 hover:shadow-indigo-600/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer;
-  @apply dark:bg-indigo-500 dark:hover:bg-indigo-400 dark:text-zinc-950 dark:shadow-none;
+  @apply h-11 px-5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold shadow-lg shadow-brand-600/10 hover:shadow-brand-600/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer;
+  @apply dark:bg-brand-50 dark:hover:bg-brand-100 dark:text-zinc-950 dark:shadow-none;
 }
 
 .btn-secondary {
@@ -222,8 +248,8 @@ body {
 
 /* Form Inputs */
 .form-input {
-  @apply w-full bg-white border border-zinc-200 rounded-xl px-4 py-2.5 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 transition-all;
-  @apply dark:bg-zinc-950 dark:border-zinc-800 dark:text-zinc-100 dark:placeholder-zinc-600 dark:focus:border-indigo-500;
+  @apply w-full bg-white border border-zinc-200 rounded-xl px-4 py-2.5 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/30 transition-all;
+  @apply dark:bg-zinc-950 dark:border-zinc-800 dark:text-zinc-100 dark:placeholder-zinc-600 dark:focus:border-brand-500;
 }
 
 
