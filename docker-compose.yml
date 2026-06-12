@@ -1,0 +1,76 @@
+services:
+  db:
+    image: pgvector/pgvector:pg15
+    container_name: ${PROJECT_NAME:-ai_interviewer}_db
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    # ports:
+    #   - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # redis:
+  #   image: redis:alpine
+  #   container_name: ${PROJECT_NAME:-ai_interviewer}_redis
+  #   restart: always
+  #   ports:
+  #     - "${REDIS_PORT:-6379}:6379"
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ${PROJECT_NAME:-ai_interviewer}_api
+    restart: always
+    # ports:
+    #   - "8000:8000"
+    volumes:
+      # - ./backend:/app
+      - media_data:/app/media
+    depends_on:
+      - db
+      # - redis
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      # - REDIS_URL=redis://redis:6379/0
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GEMINI_MODEL=${GEMINI_MODEL}
+
+  webhooks:
+    build:
+      context: ./webhooks
+      dockerfile: Dockerfile
+    container_name: ${PROJECT_NAME:-ai_interviewer}_webhooks
+    restart: always
+    # ports:
+    #   - "8002:8000"
+    # volumes:
+    #   - ./webhooks:/app
+    depends_on:
+      - db
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GEMINI_MODEL=${GEMINI_MODEL}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ${PROJECT_NAME:-ai_interviewer}_frontend
+    restart: always
+    # ports:
+    #   - "8001:3000"
+    environment:
+      - NODE_ENV=production
+      - NEXT_API_URL=http://api:8000
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
+  media_data:
