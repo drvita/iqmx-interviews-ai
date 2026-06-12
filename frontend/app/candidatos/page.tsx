@@ -6,8 +6,8 @@ import Footer from "@/components/Footer";
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslator();
   return {
-    title: t("Candidates Landing Title"),
-    description: t("Candidates Landing Description"),
+    title: t("Find Your Ideal Job with Artificial Intelligence | Interviewer AI"),
+    description: t("Upload your CV, automatically match with job openings, and practice with interactive voice interviews powered by AI."),
   };
 }
 
@@ -30,10 +30,10 @@ export default async function CandidatesLandingPage() {
             🚀 {t("Portal for Candidates")}
           </span>
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-zinc-900 dark:text-white leading-tight max-w-4xl mx-auto">
-            {t("Candidates Landing Main Title")}
+            {t("Find Your Next Career Move with AI")}
           </h1>
           <p className="text-zinc-550 dark:text-zinc-400 text-sm sm:text-lg md:text-xl mt-6 max-w-3xl mx-auto leading-relaxed">
-            {t("Candidates Landing Main Subtitle")}
+            {t("Upload your CV, match with active job vacancies, and perform interactive voice and video assessments in real-time.")}
           </p>
 
           {/* CTA Group */}
@@ -45,7 +45,6 @@ export default async function CandidatesLandingPage() {
               className="btn-primary w-full sm:w-auto h-12 px-6 flex items-center justify-center gap-2.5 rounded-xl shadow-lg shadow-brand-650/20 text-sm font-bold active:scale-[0.98] transition-transform select-none"
             >
               <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current" xmlns="http://www.w3.org/2000/svg">
-                <path d="M11.944 0C5.347 0 0 5.347 0 11.944c0 5.275 3.411 9.75 8.163 11.334.6.111.82-.261.82-.578v-2.227c-3.322.722-4.023-1.603-4.023-1.603-.544-1.381-1.328-1.748-1.328-1.748-1.084-.74.082-.725.082-.725 1.199.084 1.83 1.232 1.83 1.232 1.066 1.825 2.796 1.298 3.477.993.108-.772.418-1.299.76-1.597-2.652-.3-5.44-1.326-5.44-5.902 0-1.303.466-2.368 1.23-3.204-.122-.302-.533-1.516.117-3.16 0 0 1.002-.32 3.284 1.225a11.384 11.384 0 015.972 0c2.28-1.546 3.28-1.226 3.28-1.226.652 1.644.241 2.858.12 3.16.766.836 1.228 1.901 1.228 3.204 0 4.588-2.792 5.597-5.452 5.892.428.369.81 1.096.81 2.21v3.275c0 .321.217.695.825.577C20.592 21.691 24 17.218 24 11.944 24 5.347 18.653 0 11.944 0z" className="hidden" />
                 <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.2-.01-.1.02-1.62 1.03-4.57 3.03-.43.3-.82.45-1.17.44-.39-.01-1.14-.22-1.7-.4-.69-.22-1.24-.34-1.19-.72.03-.2.28-.4.76-.6 2.97-1.29 4.96-2.14 5.97-2.55 2.85-1.18 3.44-1.38 3.83-1.39.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.13 0 .19z" />
               </svg>
               {t("Register via Telegram Bot")}
@@ -87,7 +86,7 @@ export default async function CandidatesLandingPage() {
                   {t("Smart CV Match Analysis")}
                 </h3>
                 <p className="text-xs text-zinc-500 leading-relaxed">
-                  {t("Candidates CV Match Benefit Desc")}
+                  {t("AI analyzes your resume in depth, comparing technical skills and experience with active jobs to find your perfect fit.")}
                 </p>
               </div>
             </div>
@@ -102,7 +101,7 @@ export default async function CandidatesLandingPage() {
                   {t("AI Voice & Video Interviews")}
                 </h3>
                 <p className="text-xs text-zinc-500 leading-relaxed">
-                  {t("Candidates Voice Interview Benefit Desc")}
+                  {t("Take mock interviews in an interactive real-time voice and video interface. Demonstrate your communication skills directly.")}
                 </p>
               </div>
             </div>
@@ -117,7 +116,7 @@ export default async function CandidatesLandingPage() {
                   {t("Empowerment & Feedback")}
                 </h3>
                 <p className="text-xs text-zinc-500 leading-relaxed">
-                  {t("Candidates Feedback Benefit Desc")}
+                  {t("Receive an instant compatibility score and objective feedback to understand your strengths and improvement areas.")}
                 </p>
               </div>
             </div>
@@ -144,10 +143,10 @@ export default async function CandidatesLandingPage() {
                 1
               </div>
               <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">
-                {t("Step 1 Title: Start Bot")}
+                {t("Step 1: Start the Telegram Bot")}
               </h3>
               <p className="text-xs text-zinc-500 mt-1 max-w-2xl">
-                {t("Step 1 Desc: Start Bot")}
+                {t("Click our link to open the IQISS Admin Bot in Telegram and start the conversation.")}
               </p>
             </div>
 
@@ -157,10 +156,10 @@ export default async function CandidatesLandingPage() {
                 2
               </div>
               <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">
-                {t("Step 2 Title: Upload CV")}
+                {t("Step 2: Upload Your Resume (PDF)")}
               </h3>
               <p className="text-xs text-zinc-500 mt-1 max-w-2xl">
-                {t("Step 2 Desc: Upload CV")}
+                {t("Send your resume in PDF format directly in the chat. The bot's AI will parse it and extract your core skills.")}
               </p>
             </div>
 
@@ -170,10 +169,10 @@ export default async function CandidatesLandingPage() {
                 3
               </div>
               <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">
-                {t("Step 3 Title: Make Match")}
+                {t("Step 3: Get Recommended Jobs")}
               </h3>
               <p className="text-xs text-zinc-500 mt-1 max-w-2xl">
-                {t("Step 3 Desc: Make Match")}
+                {t("The bot will compare your CV with our active vacancies and suggest options with the highest match scores.")}
               </p>
             </div>
 
@@ -183,10 +182,10 @@ export default async function CandidatesLandingPage() {
                 4
               </div>
               <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">
-                {t("Step 4 Title: Virtual Meet")}
+                {t("Step 4: Take the Voice Assessment")}
               </h3>
               <p className="text-xs text-zinc-500 mt-1 max-w-2xl">
-                {t("Step 4 Desc: Virtual Meet")}
+                {t("Follow the link generated by the bot to enter the virtual lobby and complete your voice interview with the AI interviewer.")}
               </p>
             </div>
           </div>
@@ -206,42 +205,42 @@ export default async function CandidatesLandingPage() {
             <details className="group panel p-5 transition-all duration-300 [&_summary::-webkit-details-marker]:hidden">
               <summary className="flex items-center justify-between cursor-pointer select-none">
                 <h3 className="text-xs sm:text-sm font-bold text-zinc-850 dark:text-zinc-100">
-                  {t("FAQ Candidates Q1")}
+                  {t("Does it have any cost for candidates?")}
                 </h3>
                 <span className="ml-1.5 shrink-0 rounded-full bg-zinc-100 dark:bg-zinc-800 p-1.5 text-zinc-550 dark:text-zinc-400 group-open:rotate-185 transition-transform">
                   ▼
                 </span>
               </summary>
               <p className="mt-3 text-xs text-zinc-500 leading-relaxed border-t border-zinc-100 dark:border-zinc-800/80 pt-3">
-                {t("FAQ Candidates A1")}
+                {t("No, the platform is completely free for all candidates applying and taking their assessments.")}
               </p>
             </details>
 
             <details className="group panel p-5 transition-all duration-300 [&_summary::-webkit-details-marker]:hidden">
               <summary className="flex items-center justify-between cursor-pointer select-none">
                 <h3 className="text-xs sm:text-sm font-bold text-zinc-850 dark:text-zinc-100">
-                  {t("FAQ Candidates Q2")}
+                  {t("How does the Telegram bot work?")}
                 </h3>
                 <span className="ml-1.5 shrink-0 rounded-full bg-zinc-100 dark:bg-zinc-800 p-1.5 text-zinc-550 dark:text-zinc-400 group-open:rotate-185 transition-transform">
                   ▼
                 </span>
               </summary>
               <p className="mt-3 text-xs text-zinc-500 leading-relaxed border-t border-zinc-100 dark:border-zinc-800/80 pt-3">
-                {t("FAQ Candidates A2")}
+                {t("The Telegram bot acts as your personal assistant, allowing you to upload your CV, explore positions, and receive status updates.")}
               </p>
             </details>
 
             <details className="group panel p-5 transition-all duration-300 [&_summary::-webkit-details-marker]:hidden">
               <summary className="flex items-center justify-between cursor-pointer select-none">
                 <h3 className="text-xs sm:text-sm font-bold text-zinc-850 dark:text-zinc-100">
-                  {t("FAQ Candidates Q3")}
+                  {t("What kind of questions does the AI interviewer ask?")}
                 </h3>
                 <span className="ml-1.5 shrink-0 rounded-full bg-zinc-100 dark:bg-zinc-800 p-1.5 text-zinc-550 dark:text-zinc-400 group-open:rotate-185 transition-transform">
                   ▼
                 </span>
               </summary>
               <p className="mt-3 text-xs text-zinc-500 leading-relaxed border-t border-zinc-100 dark:border-zinc-800/80 pt-3">
-                {t("FAQ Candidates A3")}
+                {t("The AI adapts questions based on the job requirements and your resume, evaluating both technical expertise and soft skills.")}
               </p>
             </details>
           </div>

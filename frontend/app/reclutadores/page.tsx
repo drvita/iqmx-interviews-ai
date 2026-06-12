@@ -6,8 +6,8 @@ import Footer from "@/components/Footer";
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslator();
   return {
-    title: t("Recruiters Landing Title"),
-    description: t("Recruiters Landing Description"),
+    title: t("Smart Recruiting and AI Meet for SMEs | Interviewer AI"),
+    description: t("Optimize your hiring with autonomous AI voice/video interviews and automatic CV matching designed especially for SMEs."),
   };
 }
 
@@ -30,17 +30,17 @@ export default async function RecruitersLandingPage() {
             💼 {t("For Recruiters & SMEs")}
           </span>
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-zinc-900 dark:text-white leading-tight max-w-4xl mx-auto">
-            {t("Recruiters Landing Main Title")}
+            {t("Smart Recruiting: Voice Interviews and AI Match for SMEs")}
           </h1>
           <p className="text-zinc-550 dark:text-zinc-400 text-sm sm:text-lg md:text-xl mt-6 max-w-3xl mx-auto leading-relaxed">
-            {t("Recruiters Landing Main Subtitle")}
+            {t("Don't limit yourself to publishing vacancies. Let our AI recruiter conduct interactive voice and video interviews in a virtual Meet and screen candidates objectively.")}
           </p>
 
           {/* CTA Group */}
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               href="/auth/create?role=Interviewer"
-              className="btn-primary w-full sm:w-auto h-12 px-6 flex items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-550 hover:from-emerald-500 hover:to-teal-500 text-white shadow-lg shadow-emerald-600/20 text-sm font-bold active:scale-[0.98] transition-transform select-none"
+              className="btn-primary w-full sm:w-auto h-12 px-6 flex items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-555 hover:from-emerald-500 hover:to-teal-500 text-white shadow-lg shadow-emerald-600/20 text-sm font-bold active:scale-[0.98] transition-transform select-none"
             >
               🚀 {t("Register SME Account")}
             </Link>
@@ -83,10 +83,10 @@ export default async function RecruitersLandingPage() {
                   🎥
                 </span>
                 <h3 className="text-base font-bold text-zinc-900 dark:text-white">
-                  {t("Meet con AI: Interactive Calls")}
+                  {t("Meet with AI: Interactive Calls")}
                 </h3>
                 <p className="text-xs text-zinc-500 leading-relaxed">
-                  {t("Recruiters Meet AI Benefit Desc")}
+                  {t("AI conducts an interactive virtual interview, asking logical follow-up questions based on the job profile and recording detailed responses.")}
                 </p>
               </div>
             </div>
@@ -101,7 +101,7 @@ export default async function RecruitersLandingPage() {
                   {t("Objective Compatibility Score")}
                 </h3>
                 <p className="text-xs text-zinc-500 leading-relaxed">
-                  {t("Recruiters Objective Match Benefit Desc")}
+                  {t("Instantly get a compatibility percentage and an automated report rating both the candidate's resume and interview performance.")}
                 </p>
               </div>
             </div>
@@ -116,7 +116,7 @@ export default async function RecruitersLandingPage() {
                   {t("Fast & Budget Friendly for SMEs")}
                 </h3>
                 <p className="text-xs text-zinc-500 leading-relaxed">
-                  {t("Recruiters SME Budget Benefit Desc")}
+                  {t("No expensive integration processes. Configure vacancies and evaluation prompts in minutes, reducing screening time by 80%.")}
                 </p>
               </div>
             </div>
@@ -143,10 +143,10 @@ export default async function RecruitersLandingPage() {
                 1
               </div>
               <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">
-                {t("Recruiter Step 1 Title: Create Job Profile")}
+                {t("Step 1: Create the Vacancy Profile")}
               </h3>
               <p className="text-xs text-zinc-500 mt-1 max-w-2xl">
-                {t("Recruiter Step 1 Desc")}
+                {t("Create a new vacancy in the platform specifying the title, basic description, and job requirements.")}
               </p>
             </div>
 
@@ -156,10 +156,10 @@ export default async function RecruitersLandingPage() {
                 2
               </div>
               <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">
-                {t("Recruiter Step 2 Title: Ingest Prompt Specifications")}
+                {t("Step 2: Configure AI Specifications")}
               </h3>
               <p className="text-xs text-zinc-500 mt-1 max-w-2xl">
-                {t("Recruiter Step 2 Desc")}
+                {t("Set the confidential guidelines that will control the behavior and evaluation criteria of the Artificial Intelligence.")}
               </p>
             </div>
 
@@ -169,10 +169,10 @@ export default async function RecruitersLandingPage() {
                 3
               </div>
               <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">
-                {t("Recruiter Step 3 Title: Share Evaluation Link")}
+                {t("Step 3: Share the Invitation Link")}
               </h3>
               <p className="text-xs text-zinc-500 mt-1 max-w-2xl">
-                {t("Recruiter Step 3 Desc")}
+                {t("Send the virtual interview link in bulk or individually to your applicants from any sourcing channel.")}
               </p>
             </div>
 
@@ -182,10 +182,10 @@ export default async function RecruitersLandingPage() {
                 4
               </div>
               <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">
-                {t("Recruiter Step 4 Title: View Transcripts & AI Reports")}
+                {t("Step 4: View Transcripts & AI Reports")}
               </h3>
               <p className="text-xs text-zinc-500 mt-1 max-w-2xl">
-                {t("Recruiter Step 4 Desc")}
+                {t("Review summaries, automated scores, voice dialogue transcripts, and video recordings of your preselected candidates.")}
               </p>
             </div>
           </div>
@@ -205,42 +205,42 @@ export default async function RecruitersLandingPage() {
             <details className="group panel p-5 transition-all duration-300 [&_summary::-webkit-details-marker]:hidden">
               <summary className="flex items-center justify-between cursor-pointer select-none">
                 <h3 className="text-xs sm:text-sm font-bold text-zinc-850 dark:text-zinc-100">
-                  {t("FAQ Recruiters Q1")}
+                  {t("How is this different from a traditional job board?")}
                 </h3>
                 <span className="ml-1.5 shrink-0 rounded-full bg-zinc-100 dark:bg-zinc-800 p-1.5 text-zinc-550 dark:text-zinc-400 group-open:rotate-185 transition-transform">
                   ▼
                 </span>
               </summary>
               <p className="mt-3 text-xs text-zinc-500 leading-relaxed border-t border-zinc-100 dark:border-zinc-800/80 pt-3">
-                {t("FAQ Recruiters A1")}
+                {t("Unlike static portals, we don't just post your job; our AI hosts the candidate, conducts a voice interview, and gives you a graded analytical report.")}
               </p>
             </details>
 
             <details className="group panel p-5 transition-all duration-300 [&_summary::-webkit-details-marker]:hidden">
               <summary className="flex items-center justify-between cursor-pointer select-none">
                 <h3 className="text-xs sm:text-sm font-bold text-zinc-850 dark:text-zinc-100">
-                  {t("FAQ Recruiters Q2")}
+                  {t("Is it secure for candidate and corporate data?")}
                 </h3>
                 <span className="ml-1.5 shrink-0 rounded-full bg-zinc-100 dark:bg-zinc-800 p-1.5 text-zinc-550 dark:text-zinc-400 group-open:rotate-185 transition-transform">
                   ▼
                 </span>
               </summary>
               <p className="mt-3 text-xs text-zinc-500 leading-relaxed border-t border-zinc-100 dark:border-zinc-800/80 pt-3">
-                {t("FAQ Recruiters A2")}
+                {t("Yes, we adhere to strict data protection laws. All information and resumes are processed securely and privately.")}
               </p>
             </details>
 
             <details className="group panel p-5 transition-all duration-300 [&_summary::-webkit-details-marker]:hidden">
               <summary className="flex items-center justify-between cursor-pointer select-none">
                 <h3 className="text-xs sm:text-sm font-bold text-zinc-850 dark:text-zinc-100">
-                  {t("FAQ Recruiters Q3")}
+                  {t("How customizable is the AI interviewer?")}
                 </h3>
                 <span className="ml-1.5 shrink-0 rounded-full bg-zinc-100 dark:bg-zinc-800 p-1.5 text-zinc-550 dark:text-zinc-400 group-open:rotate-185 transition-transform">
                   ▼
                 </span>
               </summary>
               <p className="mt-3 text-xs text-zinc-500 leading-relaxed border-t border-zinc-100 dark:border-zinc-800/80 pt-3">
-                {t("FAQ Recruiters A3")}
+                {t("Completely. Through the Interviewer Specifications, you can define technical or soft skills to evaluate, simulate job scenarios, and limit the questions.")}
               </p>
             </details>
           </div>
@@ -254,12 +254,12 @@ export default async function RecruitersLandingPage() {
             {t("Scale your hiring processes today")}
           </h2>
           <p className="text-xs sm:text-base text-zinc-550 dark:text-zinc-400 max-w-xl mx-auto leading-relaxed">
-            {t("Recruiters Landing CTA Subtitle")}
+            {t("Simplify your preliminary interviews. Spend your time on final meetings with the best AI-qualified candidates.")}
           </p>
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
               href="/auth/create?role=Interviewer"
-              className="btn-primary w-full sm:w-auto h-12 px-6 flex items-center justify-center bg-gradient-to-tr from-emerald-600 to-teal-550 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl text-sm font-bold shadow-md select-none"
+              className="btn-primary w-full sm:w-auto h-12 px-6 flex items-center justify-center bg-gradient-to-tr from-emerald-600 to-teal-555 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl text-sm font-bold shadow-md select-none"
             >
               🚀 {t("Register SME Account")}
             </Link>
