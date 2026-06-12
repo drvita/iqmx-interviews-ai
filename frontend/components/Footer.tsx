@@ -18,17 +18,24 @@ export default function Footer() {
         {/* Navigation links & Language Switcher */}
         <div className="flex items-center gap-4 flex-wrap">
           <Link
-            href="/admin/debug"
+            href="/about-us"
             className="hover:text-zinc-900 dark:hover:text-zinc-400 transition-colors"
           >
-            {t("Debug Panel")}
+            {t("About Us")}
           </Link>
           <span className="text-zinc-300 dark:text-zinc-800">&bull;</span>
           <Link
-            href="/admin"
+            href="/terms"
             className="hover:text-zinc-900 dark:hover:text-zinc-400 transition-colors"
           >
-            {t("Recruiter Access")}
+            {t("Terms & Conditions")}
+          </Link>
+          <span className="text-zinc-300 dark:text-zinc-800">&bull;</span>
+          <Link
+            href="/privacy"
+            className="hover:text-zinc-900 dark:hover:text-zinc-400 transition-colors"
+          >
+            {t("Privacy Policy")}
           </Link>
           <span className="text-zinc-300 dark:text-zinc-800">&bull;</span>
           

@@ -43,7 +43,11 @@ def serialize_user(user: User) -> Optional[Dict[str, Any]]:
                 "has_embedding": cv.embedding is not None,
             }
             for cv in user.cvs
-        ] if user.cvs else []
+        ] if user.cvs else [],
+        "partner": {
+            "id": user.partner.id,
+            "name": user.partner.name,
+        } if user.partner else None
     }
 
 def check_identity_node(state: AgentState) -> dict:
@@ -65,7 +69,8 @@ def check_identity_node(state: AgentState) -> dict:
             joinedload(UserIdentity.user).joinedload(User.profile),
             joinedload(UserIdentity.user).joinedload(User.identities),
             joinedload(UserIdentity.user).joinedload(User.role),
-            joinedload(UserIdentity.user).joinedload(User.cvs)
+            joinedload(UserIdentity.user).joinedload(User.cvs),
+            joinedload(UserIdentity.user).joinedload(User.partner)
         ).first()
         
         if identity and identity.user:

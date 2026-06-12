@@ -66,7 +66,8 @@ def registrarse_candidato(full_name: str, email: str, phone: str, provider: str,
             joinedload(User.profile),
             joinedload(User.identities),
             joinedload(User.role),
-            joinedload(User.cvs)
+            joinedload(User.cvs),
+            joinedload(User.partner)
         ).first()
         
         return json.dumps(serialize_user(user_with_relations))

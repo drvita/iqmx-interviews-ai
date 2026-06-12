@@ -1,19 +1,28 @@
 from .registrarse_candidato import registrarse_candidato
+from .registrarse_entrevistador import registrarse_entrevistador
 from .completar_perfil import completar_perfil
 from .buscar_vacantes import buscar_vacantes
 from .obtener_notificaciones import obtener_notificaciones
+from .consultar_informacion_empresa import consultar_informacion_empresa
+from .obtener_url_portal import obtener_url_portal
 
 tools_list = [
     registrarse_candidato,
+    registrarse_entrevistador,
     completar_perfil,
     buscar_vacantes,
-    obtener_notificaciones
+    obtener_notificaciones,
+    consultar_informacion_empresa,
+    obtener_url_portal
 ]
 
 __all__ = [
     "registrarse_candidato",
+    "registrarse_entrevistador",
     "completar_perfil",
     "buscar_vacantes",
     "obtener_notificaciones",
+    "consultar_informacion_empresa",
+    "obtener_url_portal",
     "tools_list"
 ]

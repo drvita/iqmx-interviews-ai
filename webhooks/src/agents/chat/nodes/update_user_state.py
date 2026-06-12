@@ -12,7 +12,7 @@ def update_user_state_node(state: AgentState) -> dict:
         return {}
         
     last_msg = messages[-1]
-    if isinstance(last_msg, ToolMessage) and last_msg.name in ("registrarse_candidato", "completar_perfil"):
+    if isinstance(last_msg, ToolMessage) and last_msg.name in ("registrarse_candidato", "registrarse_entrevistador", "completar_perfil"):
         try:
             user_data = json.loads(last_msg.content)
             if user_data:

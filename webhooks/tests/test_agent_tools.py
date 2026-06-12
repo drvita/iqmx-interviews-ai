@@ -3,7 +3,7 @@ from unittest.mock import patch
 from contextlib import contextmanager
 from src.models import Role, User, Profile
 from src.models.user_identity import UserIdentity
-from src.agents.candidate.tools.completar_perfil import completar_perfil
+from src.agents.chat.tools.completar_perfil import completar_perfil
 
 @contextmanager
 def mock_session_local(session):
@@ -38,7 +38,7 @@ def test_save_profile_details_tool(db_session):
     db_session.commit()
 
     # Patch SessionLocal to use our transactional test db_session
-    with patch("src.agents.candidate.tools.completar_perfil.SessionLocal", lambda: mock_session_local(db_session)):
+    with patch("src.agents.chat.tools.completar_perfil.SessionLocal", lambda: mock_session_local(db_session)):
         # Call the tool function with preferred_language="en"
         res_str = completar_perfil.invoke({
             "birth_date": "1998-04-12",
@@ -64,7 +64,7 @@ def test_save_profile_details_tool(db_session):
     assert profile.preferred_language == "en"
 
     # Patch SessionLocal again for update test
-    with patch("src.agents.candidate.tools.completar_perfil.SessionLocal", lambda: mock_session_local(db_session)):
+    with patch("src.agents.chat.tools.completar_perfil.SessionLocal", lambda: mock_session_local(db_session)):
         # Call again with preferred_language="es" to test update
         res_str_2 = completar_perfil.invoke({
             "birth_date": "1998-04-12",
@@ -84,7 +84,7 @@ def test_save_profile_details_tool(db_session):
     assert profile_updated.preferred_language == "es"
 
 
-from src.agents.candidate.tools.buscar_vacantes import buscar_vacantes
+from src.agents.chat.tools.buscar_vacantes import buscar_vacantes
 from src.models.candidate_cv import CandidateCV
 
 def test_buscar_vacantes_no_cv(db_session):
@@ -115,7 +115,7 @@ def test_buscar_vacantes_no_cv(db_session):
     db_session.add(identity)
     db_session.commit()
 
-    with patch("src.agents.candidate.tools.buscar_vacantes.SessionLocal", lambda: mock_session_local(db_session)):
+    with patch("src.agents.chat.tools.buscar_vacantes.SessionLocal", lambda: mock_session_local(db_session)):
         res_str = buscar_vacantes.invoke({
             "provider": "telegram",
             "provider_user_id": "777777"
@@ -164,7 +164,7 @@ def test_buscar_vacantes_cv_no_embedding(db_session):
     db_session.add(cv)
     db_session.commit()
 
-    with patch("src.agents.candidate.tools.buscar_vacantes.SessionLocal", lambda: mock_session_local(db_session)):
+    with patch("src.agents.chat.tools.buscar_vacantes.SessionLocal", lambda: mock_session_local(db_session)):
         res_str = buscar_vacantes.invoke({
             "provider": "telegram",
             "provider_user_id": "888888"
@@ -173,3 +173,114 @@ def test_buscar_vacantes_cv_no_embedding(db_session):
     res = json.loads(res_str)
     assert "error" in res
     assert "procesando actualmente" in res["error"]
+
+
+from src.agents.chat.tools.registrarse_entrevistador import registrarse_entrevistador
+from src.models.partner import Partner
+
+def test_registrarse_entrevistador_tool(db_session):
+    # Get or create interviewer role
+    role = db_session.query(Role).filter(Role.name.ilike("interviewer")).first()
+    if not role:
+        role = Role(name="Interviewer", description="Interviewer Role")
+        db_session.add(role)
+        db_session.commit()
+
+    # 1. Run registration tool (creates partner and user)
+    with patch("src.agents.chat.tools.registrarse_entrevistador.SessionLocal", lambda: mock_session_local(db_session)):
+        res_str = registrarse_entrevistador.invoke({
+            "full_name": "Salvador Gonzalez Galindo",
+            "email": "salvador@iqissmexico.com",
+            "phone": "5512345678",
+            "company_name": "IQISSMexico",
+            "provider": "telegram",
+            "provider_user_id": "111222"
+        })
+
+    res = json.loads(res_str)
+    assert res["full_name"] == "Salvador Gonzalez Galindo"
+    assert res["email"] == "salvador@iqissmexico.com"
+    assert res["phone"] == "5512345678"
+    assert res["role_name"] == "Interviewer"
+    assert res["partner"] is not None
+    assert res["partner"]["name"] == "IQISSMexico"
+
+    # Query DB directly to verify persistence of Partner and User
+    db_session.expire_all()
+    partner = db_session.query(Partner).filter(Partner.name == "IQISSMexico").first()
+    assert partner is not None
+    assert partner.is_active is True
+
+    user = db_session.query(User).filter(User.email == "salvador@iqissmexico.com").first()
+    assert user is not None
+    assert user.partner_id == partner.id
+    assert user.role.name == "Interviewer"
+
+    # 2. Test registration with existing user identity and same partner
+    with patch("src.agents.chat.tools.registrarse_entrevistador.SessionLocal", lambda: mock_session_local(db_session)):
+        res_str_2 = registrarse_entrevistador.invoke({
+            "full_name": "Salvador Gonzalez Galindo",
+            "email": "salvador@iqissmexico.com",
+            "phone": "5512345678",
+            "company_name": "IQISSMexico",
+            "provider": "telegram",
+            "provider_user_id": "111222"
+        })
+
+    res_2 = json.loads(res_str_2)
+    assert res_2["id"] == res["id"]
+    assert res_2["partner"]["id"] == res["partner"]["id"]
+
+
+from src.agents.chat.tools.consultar_informacion_empresa import consultar_informacion_empresa
+
+def test_consultar_informacion_empresa_tool():
+    # 1. Test fallback behavior (no network / default)
+    res_about = consultar_informacion_empresa.invoke({"seccion": "about-us"})
+    assert "IQISSMexico" in res_about
+    assert "314 156 0219" in res_about
+
+    res_terms = consultar_informacion_empresa.invoke({"seccion": "terms"})
+    assert "Términos y Condiciones" in res_terms
+
+    res_privacy = consultar_informacion_empresa.invoke({"seccion": "privacy"})
+    assert "Aviso de Privacidad" in res_privacy
+
+    # 2. Test invalid section validation
+    res_invalid = consultar_informacion_empresa.invoke({"seccion": "invalid-section"})
+    assert "no es válida" in res_invalid
+
+    # 3. Test mock HTTP success
+    class MockResponse:
+        status_code = 200
+        text = ("<html><body><h1>Sobre Nosotros</h1><p>Esta es la información corporativa mock de la empresa. "
+                "Tiene más de cien caracteres de longitud para pasar la validación de longitud mínima de la "
+                "herramienta de consulta corporativa de IQISSMexico y asegurar que el scraping fue exitoso.</p></body></html>")
+
+    with patch("httpx.Client.get", return_value=MockResponse()):
+        res_mock = consultar_informacion_empresa.invoke({"seccion": "about-us"})
+        assert "información corporativa mock" in res_mock
+
+
+from src.agents.chat.tools.obtener_url_portal import obtener_url_portal
+
+def test_obtener_url_portal_tool():
+    # Test valid mappings
+    assert obtener_url_portal.invoke({"destino": "login"}) == "https://interview.iqissmexico.com/auth/login"
+    assert obtener_url_portal.invoke({"destino": "registro"}) == "https://interview.iqissmexico.com/auth/create"
+    assert obtener_url_portal.invoke({"destino": "inicio"}) == "https://interview.iqissmexico.com/"
+    assert obtener_url_portal.invoke({"destino": "terms"}) == "https://interview.iqissmexico.com/terms"
+    
+    # Test case insensitivity and substring matching
+    assert obtener_url_portal.invoke({"destino": "  Iniciar_Sesion  "}) == "https://interview.iqissmexico.com/auth/login"
+    assert obtener_url_portal.invoke({"destino": "crear_cuenta"}) == "https://interview.iqissmexico.com/auth/create"
+    
+    # Test fallback instructions for unknown destinations
+    res_unknown = obtener_url_portal.invoke({"destino": "unknown_path"})
+    assert "no encontrado" in res_unknown
+    assert "login" in res_unknown
+    assert "registro" in res_unknown
+
+
+
+

@@ -59,7 +59,8 @@ def completar_perfil(birth_date: str, gender: str, provider: str, provider_user_
             joinedload(User.profile),
             joinedload(User.identities),
             joinedload(User.role),
-            joinedload(User.cvs)
+            joinedload(User.cvs),
+            joinedload(User.partner)
         ).first()
         
         return json.dumps(serialize_user(user_with_relations))

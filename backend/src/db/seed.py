@@ -117,6 +117,11 @@ def seed_db():
             users_map[user_in["role_name"]] = user.id
 
         # 6. Seed Job Profiles
+        if is_prod:
+            print("Production environment detected. Skipping Job Profiles and Candidate CV seeding.")
+            print("Database seeding completed successfully!")
+            return
+
         interviewer_id = users_map["Interviewer"]
         job_profiles_data = [
             {
