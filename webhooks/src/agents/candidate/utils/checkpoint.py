@@ -11,16 +11,10 @@ def get_checkpointer() -> Any:
     Uses SQLiteSaver for local development by default, but is structured
     to allow easily switching to PostgreSQL (PostgresSaver) in production.
     """
-    # Import inside block to prevent import errors in local environments without postgres deps
-        
-    db_url = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URI")
-    if not db_url:
-        raise ValueError(
-             "DATABASE_URL or POSTGRES_URI environment variable is required when DATABASE_TYPE=postgres."
-        )
+    from src.db.session import DATABASE_URL
             
     # Create a connection pool for Postgres
-    pool = ConnectionPool(conninfo=db_url, max_size=10, kwargs={"autocommit": True})
+    pool = ConnectionPool(conninfo=DATABASE_URL, max_size=10, kwargs={"autocommit": True})
     saver = PostgresSaver(pool)
     saver.setup()
             

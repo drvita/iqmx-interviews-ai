@@ -5,9 +5,11 @@ load_dotenv()
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker, declarative_base
 
+import urllib.parse
+
 # Construct dynamic database URL fallback from individual env vars if DATABASE_URL is not set
-db_user = os.getenv("POSTGRES_USER", "admin")
-db_password = os.getenv("POSTGRES_PASSWORD", "password123")
+db_user = urllib.parse.quote_plus(os.getenv("POSTGRES_USER", "admin"))
+db_password = urllib.parse.quote_plus(os.getenv("POSTGRES_PASSWORD", "password123"))
 db_host = os.getenv("POSTGRES_HOST", "localhost")
 db_port = os.getenv("POSTGRES_PORT", "5432")
 db_name = os.getenv("POSTGRES_DB", "ai_interviewer")

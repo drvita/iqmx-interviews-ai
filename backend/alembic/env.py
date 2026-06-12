@@ -28,10 +28,11 @@ import src.models  # Ensures all models are registered on Base.metadata
 target_metadata = Base.metadata
 
 def get_db_url():
+    import urllib.parse
     # Construct dynamic database URL from env vars or DATABASE_URL
     # Matches src/db/session.py behavior
-    db_user = os.getenv("POSTGRES_USER", "admin")
-    db_password = os.getenv("POSTGRES_PASSWORD", "password123")
+    db_user = urllib.parse.quote_plus(os.getenv("POSTGRES_USER", "admin"))
+    db_password = urllib.parse.quote_plus(os.getenv("POSTGRES_PASSWORD", "password123"))
     db_host = os.getenv("POSTGRES_HOST", "localhost")
     db_port = os.getenv("POSTGRES_PORT", "5432")
     db_name = os.getenv("POSTGRES_DB", "ai_interviewer")
