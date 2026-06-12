@@ -49,17 +49,20 @@ function RegisterForm({ onRoleChange }: { onRoleChange: (role: "Candidate" | "In
   const redirect = searchParams.get("redirect") || "/";
   const { t } = useTranslation();
 
+  const queryRole = searchParams.get("role");
+  const defaultRole = (queryRole === "Interviewer" || queryRole === "interviewer") ? "Interviewer" : "Candidate";
+
   const initialState: RegisterState = {
     success: false,
     error: null,
     email: "",
     fullName: "",
-    role: "Candidate",
+    role: defaultRole,
     companyName: "",
   };
 
   const [state, formAction, isPending] = useActionState(registerAction, initialState);
-  const [role, setRole] = useState<"Candidate" | "Interviewer">("Candidate");
+  const [role, setRole] = useState<"Candidate" | "Interviewer">(defaultRole);
   const [showPassword, setShowPassword] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
