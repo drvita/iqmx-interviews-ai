@@ -7,6 +7,9 @@ services:
     restart: always
     volumes:
       - media_data:/app/media
+    networks:
+      - default
+      - coolify
     environment:
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
@@ -26,6 +29,9 @@ services:
       dockerfile: Dockerfile
     container_name: ${PROJECT_NAME:-ai_interviewer}_webhooks
     restart: always
+    networks:
+      - default
+      - coolify
     environment:
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
@@ -47,9 +53,16 @@ services:
       dockerfile: Dockerfile
     container_name: ${PROJECT_NAME:-ai_interviewer}_frontend
     restart: always
+    networks:
+      - default
+      - coolify
     environment:
       - NODE_ENV=production
       - NEXT_API_URL=${NEXT_API_URL}
 
 volumes:
   media_data:
+
+networks:
+  coolify:
+    external: true
