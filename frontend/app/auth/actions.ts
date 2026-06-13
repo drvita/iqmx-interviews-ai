@@ -80,6 +80,21 @@ export async function loginAction(prevState: LoginState, formData: FormData): Pr
         path: "/",
       });
 
+      // Set language cookie based on user's profile preference
+      try {
+        const me = await request<UserMeResponse>("auth/me", { method: "GET" });
+        const lang = me?.profile?.preferred_language;
+        if (lang === "en" || lang === "es") {
+          cookieStore.set("lang", lang, {
+            path: "/",
+            maxAge: 60 * 60 * 24 * 365,
+            sameSite: "lax",
+          });
+        }
+      } catch {
+        // Non-blocking: login still succeeds if language fetch fails
+      }
+
       const role = payload?.role; // "Admin", "Interviewer", "Candidate"
 
       let redirectPath = "";
@@ -277,6 +292,21 @@ export async function inlineLoginAction(email: string, password: string): Promis
         sameSite: "lax",
         path: "/",
       });
+
+      // Set language cookie based on user's profile preference
+      try {
+        const me = await request<UserMeResponse>("auth/me", { method: "GET" });
+        const lang = me?.profile?.preferred_language;
+        if (lang === "en" || lang === "es") {
+          cookieStore.set("lang", lang, {
+            path: "/",
+            maxAge: 60 * 60 * 24 * 365,
+            sameSite: "lax",
+          });
+        }
+      } catch {
+        // Non-blocking: login still succeeds if language fetch fails
+      }
 
       return {
         success: true,
