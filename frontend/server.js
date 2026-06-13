@@ -4,7 +4,7 @@ const next = require('next')
 const httpProxy = require('http-proxy')
 
 const dev = process.env.NODE_ENV !== 'production'
-const hostname = process.env.HOSTNAME || '0.0.0.0'
+const hostname = '0.0.0.0'
 const port = parseInt(process.env.PORT, 10) || 3000
 
 // Initialize Next.js application instance

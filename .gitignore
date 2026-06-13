@@ -54,6 +54,7 @@ debug_*.log
 *.sqlite3
 *.db
 backend/media/
+media
 *.webm
 *.wav
 *.mp3
