@@ -1,6 +1,6 @@
 from datetime import timedelta
 from fastapi import APIRouter, Depends, HTTPException, status, Request
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from pydantic import BaseModel
 
 from src.db.session import get_db
@@ -8,9 +8,8 @@ from src.crud import user as crud_user
 from src.schemas.auth import LoginRequest, Token
 from src.core.security import verify_password, create_access_token
 from src.models.role import Role
-from src.schemas.user import UserCreate, UserResponse
+from src.schemas.user import UserCreate, UserResponse, UserDetailResponse
 from src.api.deps import get_current_user
-from src.schemas.user import UserResponse
 from src.models.user import User
 
 import unicodedata
@@ -110,12 +109,20 @@ def login_endpoint(
     
     return {"access_token": access_token, "token_type": "bearer"}
 
-@router.get("/me", response_model=UserResponse)
-def get_me_endpoint(current_user: User = Depends(get_current_user)):
+@router.get("/me", response_model=UserDetailResponse)
+def get_me_endpoint(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
     """
     Endpoint that returns the current authenticated user details.
     """
-    return current_user
+    return db.query(User).options(
+        joinedload(User.role),
+        joinedload(User.partner),
+        joinedload(User.profile),
+        joinedload(User.identities)
+    ).filter(User.id == current_user.id).first()
 
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 def register_endpoint(payload: RegisterRequest, db: Session = Depends(get_db)):

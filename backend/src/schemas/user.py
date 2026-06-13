@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date
 from pydantic import BaseModel, Field, ConfigDict
 from src.schemas.role import RoleResponse
 from src.schemas.partner import PartnerResponse
@@ -20,6 +20,9 @@ class UserUpdate(BaseModel):
     email: str | None = Field(None, max_length=255, description="Unique email address")
     is_active: bool | None = Field(None, description="Whether the user account is active")
     password: str | None = Field(None, min_length=6, max_length=255, description="Optional new plain text password to update")
+    birth_date: date | None = Field(None, description="Optional birth date update")
+    gender: str | None = Field(None, description="Optional gender update ('male', 'female', 'other', 'prefer_not_to_say')")
+    preferred_language: str | None = Field(None, description="Optional preferred language update ('en', 'es')")
 
 
 class UserResponse(UserBase):
@@ -32,7 +35,6 @@ class UserResponse(UserBase):
     model_config = ConfigDict(from_attributes=True)
 
 
-from datetime import date
 from pydantic import field_validator
 
 class ProfileBase(BaseModel):
@@ -64,12 +66,31 @@ class ProfileBase(BaseModel):
 class ProfileCreateUpdate(ProfileBase):
     full_name: str | None = Field(None, max_length=255, description="User's full name")
 
-class ProfileResponse(ProfileBase):
+class ProfileResponse(BaseModel):
+    """
+    Response schema — inherits directly from BaseModel (NOT ProfileBase)
+    to avoid running input validators on serialization of legacy/historic DB data.
+    """
     id: int
     user_id: int
+    birth_date: date | None = None
+    preferred_language: str = "es"
+    gender: str | None = None
     created_at: datetime
     updated_at: datetime
     model_config = ConfigDict(from_attributes=True)
+
+
+class UserIdentityResponse(BaseModel):
+    id: int
+    provider: str
+    provider_user_id: str
+    created_at: datetime
+    model_config = ConfigDict(from_attributes=True)
+
+class UserDetailResponse(UserResponse):
+    profile: ProfileResponse | None = None
+    identities: list[UserIdentityResponse] = []
 
 
 class CandidateCVBase(BaseModel):

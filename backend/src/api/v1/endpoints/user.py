@@ -3,7 +3,7 @@ import os
 import uuid
 import shutil
 from datetime import datetime
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from sqlalchemy.exc import IntegrityError
 from src.db.session import get_db
 from src.schemas.user import (
@@ -14,7 +14,8 @@ from src.schemas.user import (
     ProfileCreateUpdate,
     ProfileResponse,
     CandidateCVResponse,
-    PasswordChangeRequest
+    PasswordChangeRequest,
+    UserDetailResponse
 )
 from src.schemas.role import RoleResponse
 from src.crud import user as crud_user
@@ -434,7 +435,7 @@ def get_matching_jobs(
     return matches
 
 
-@router.get("/{user_id}", response_model=UserResponse)
+@router.get("/{user_id}", response_model=UserDetailResponse)
 def read_user_endpoint(
     user_id: int, 
     db: Session = Depends(get_db),
@@ -449,7 +450,12 @@ def read_user_endpoint(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Role not authorized to access this resource"
         )
-    db_user = crud_user.get_user(db, user_id=user_id)
+    db_user = db.query(User).options(
+        joinedload(User.role),
+        joinedload(User.partner),
+        joinedload(User.profile),
+        joinedload(User.identities)
+    ).filter(User.id == user_id).first()
     if not db_user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -469,7 +475,8 @@ def read_user_endpoint(
     return db_user
 
 
-@router.put("/{user_id}", response_model=UserResponse)
+
+@router.put("/{user_id}", response_model=UserDetailResponse)
 def update_user_endpoint(
     user_id: int, 
     user_in: UserUpdate, 
@@ -485,7 +492,12 @@ def update_user_endpoint(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Role not authorized to access this resource"
         )
-    db_user = crud_user.get_user(db, user_id=user_id)
+    db_user = db.query(User).options(
+        joinedload(User.role),
+        joinedload(User.partner),
+        joinedload(User.profile),
+        joinedload(User.identities)
+    ).filter(User.id == user_id).first()
     if not db_user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -523,7 +535,7 @@ def update_user_endpoint(
     else:
         # Role is not being updated, retrieve current role to perform partner validations
         role = db.query(Role).filter(Role.id == db_user.role_id).first()
-
+ 
     # 3. Check Interviewer partner constraints
     if role.name == "Interviewer":
         target_partner_id = user_in.partner_id if user_in.partner_id is not None else db_user.partner_id
@@ -547,8 +559,35 @@ def update_user_endpoint(
         # Force set partner_id to None for non-interviewers to keep DB clean
         db_user.partner_id = None
         user_in.partner_id = None
-
-    return crud_user.update_user(db=db, db_user=db_user, user=user_in)
+ 
+    # 4. Update Profile fields if provided
+    if user_in.birth_date is not None or user_in.gender is not None or user_in.preferred_language is not None:
+        profile = db_user.profile
+        if not profile:
+            profile = Profile(user_id=db_user.id)
+            db.add(profile)
+        if user_in.birth_date is not None:
+            profile.birth_date = user_in.birth_date
+        if user_in.gender is not None:
+            profile.gender = user_in.gender
+        if user_in.preferred_language is not None:
+            profile.preferred_language = user_in.preferred_language
+ 
+    # Extract only the user fields that were set in the request, excluding profile fields
+    update_data = user_in.model_dump(exclude_unset=True)
+    for field in ["birth_date", "gender", "preferred_language"]:
+        update_data.pop(field, None)
+    
+    crud_payload = UserUpdate.model_validate(update_data)
+    
+    updated_user = crud_user.update_user(db=db, db_user=db_user, user=crud_payload)
+    db.expire(updated_user)
+    return db.query(User).options(
+        joinedload(User.role),
+        joinedload(User.partner),
+        joinedload(User.profile),
+        joinedload(User.identities)
+    ).filter(User.id == updated_user.id).first()
 
 
 @router.delete("/{user_id}", response_model=UserResponse)

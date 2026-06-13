@@ -12,9 +12,10 @@ export default async function InterviewerPage() {
   const { t } = await getTranslator();
 
   // Fetch statistics in parallel on the server
+  // Each call has its own .catch() to prevent a single failure from crashing the page with 500
   const [interviewsRes, jobProfilesRes, candidatesRes, currentUser] = await Promise.all([
-    getInterviewsAction({ limit: 1, offset: 0 }),
-    getJobProfilesAction(),
+    getInterviewsAction({ limit: 1, offset: 0 }).catch(() => ({ total: 0, items: [] })),
+    getJobProfilesAction().catch(() => ({ total: 0, items: [] })),
     listUsersAction({
       roles: process.env.CANDIDATE_ROLE_ID || "3",
       limit: 1000,

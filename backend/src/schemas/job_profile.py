@@ -27,6 +27,11 @@ def validate_start_end_dates(start: datetime | None, end: datetime | None):
         if end < start:
             raise ValueError("La fecha de vencimiento (fin) no puede ser menor que la fecha de inicio.")
 
+
+# ---------------------------------------------------------------------------
+# Input schemas (validators run only here, on CREATE and UPDATE requests)
+# ---------------------------------------------------------------------------
+
 class JobProfileBase(BaseModel):
     title: str = Field(..., max_length=255, description="Title of the job profile/position")
     description: str | None = Field(None, description="Optional description of the position")
@@ -84,13 +89,34 @@ class JobProfileUpdate(BaseModel):
         validate_start_end_dates(self.start_at, self.end_at)
         return self
 
+
 import uuid
 
 
-class JobProfileResponse(JobProfileBase):
+# ---------------------------------------------------------------------------
+# Response schema (NO validators — avoids crashing on historic/past dates)
+# ---------------------------------------------------------------------------
+
+class JobProfileResponse(BaseModel):
+    """
+    Response schema for JobProfile.
+    Inherits directly from BaseModel (NOT JobProfileBase) to avoid running
+    input validators (date-in-the-past checks) during response serialization.
+    Records already saved in the DB may have start_at/end_at in the past,
+    which is perfectly valid for historical data.
+    """
     id: int
     uuid: uuid.UUID
-    created_by: int | None = Field(None, description="ID of the user who created this job profile")
+    title: str
+    description: str | None = None
+    short_description: str | None = None
+    max_messages: int | None = None
+    system_prompt: str | None = None
+    is_active: bool
+    partner_id: int | None = None
+    start_at: datetime | None = None
+    end_at: datetime | None = None
+    created_by: int | None = None
     created_at: datetime
     updated_at: datetime
     partner: PartnerResponse | None = None

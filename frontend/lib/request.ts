@@ -84,8 +84,8 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
         ? (typeof errorData.detail === 'string' ? errorData.detail : JSON.stringify(errorData.detail))
         : errorData.message || `Request failed with status ${res.status}`;
       // if (path.startsWith("auth/me")) {
-      //   console.log("[DEBUG] default headers", defaultHeaders);
-      //   console.log("[request] Error:", url, errMsg);
+        // console.log("[DEBUG] default headers", defaultHeaders);
+        // console.log("[DEBUG] Error:", url, errMsg);
       // }
       throw new Error(errMsg);
     }

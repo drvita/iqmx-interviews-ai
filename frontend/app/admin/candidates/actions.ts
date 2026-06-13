@@ -43,12 +43,45 @@ export async function createCandidateAction(
   });
 }
 
+export interface UserIdentityResponse {
+  id: number;
+  provider: string;
+  provider_user_id: string;
+  created_at: string;
+}
+
+export interface ProfileResponse {
+  id: number;
+  birth_date: string | null;
+  gender: string | null;
+  preferred_language: string;
+}
+
+export interface UserDetailResponse extends UserResponse {
+  profile?: ProfileResponse;
+  identities?: UserIdentityResponse[];
+}
+
+export interface CandidateUpdateRequest extends Omit<UserUpdateRequest, "role_id"> {
+  birth_date?: string | null;
+  gender?: string | null;
+  preferred_language?: string | null;
+}
+
+// Server Action: Get candidate detail with profile and identities
+export async function getCandidateDetailAction(id: number): Promise<UserDetailResponse> {
+  return request<UserDetailResponse>(`user/${id}`, {
+    method: "GET",
+    next: { revalidate: 0 },
+  });
+}
+
 // Server Action: Update candidate details
 export async function updateCandidateAction(
   id: number,
-  payload: Omit<UserUpdateRequest, "role_id">
-): Promise<UserResponse> {
-  return request<UserResponse>(`user/${id}`, {
+  payload: CandidateUpdateRequest
+): Promise<UserDetailResponse> {
+  return request<UserDetailResponse>(`user/${id}`, {
     method: "PUT",
     body: JSON.stringify(payload),
   });
@@ -60,3 +93,4 @@ export async function deleteCandidateAction(id: number): Promise<UserResponse> {
     method: "DELETE",
   });
 }
+

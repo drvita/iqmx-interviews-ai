@@ -25,6 +25,13 @@ export interface RegisterState {
   companyName?: string;
 }
 
+export interface UserIdentityResponse {
+  id: number;
+  provider: string;
+  provider_user_id: string;
+  created_at: string;
+}
+
 export interface UserMeResponse {
   id: number;
   role_id: number;
@@ -36,6 +43,8 @@ export interface UserMeResponse {
     name: string;
     description: string | null;
   };
+  profile?: ProfileResponse;
+  identities?: UserIdentityResponse[];
 }
 
 export async function loginAction(prevState: LoginState, formData: FormData): Promise<LoginState> {

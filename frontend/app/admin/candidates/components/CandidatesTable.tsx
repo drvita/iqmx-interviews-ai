@@ -1,21 +1,18 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { UserResponse } from "../../users/actions";
 import { useTranslation } from "@/context/LanguageContext";
 
 interface CandidatesTableProps {
   candidates: UserResponse[];
-  onEdit: (candidate: UserResponse) => void;
   onDelete: (candidate: UserResponse) => void;
-  onSchedule?: (candidate: UserResponse) => void;
 }
 
 export default function CandidatesTable({
   candidates,
-  onEdit,
   onDelete,
-  onSchedule,
 }: CandidatesTableProps) {
   const { t, lang } = useTranslation();
 
@@ -97,24 +94,13 @@ export default function CandidatesTable({
                 </td>
                 <td className="admin-table-td text-right">
                   <div className="inline-flex gap-2">
-                    {onSchedule && (
-                      <button
-                        onClick={() => onSchedule(candidate)}
-                        className="admin-action-btn"
-                        title={t("Schedule Interview")}
-                        type="button"
-                      >
-                        📅
-                      </button>
-                    )}
-                    <button
-                      onClick={() => onEdit(candidate)}
+                    <Link
+                      href={`/admin/candidates/${candidate.id}`}
                       className="admin-action-btn"
-                      title={t("Edit")}
-                      type="button"
+                      title={t("View Details")}
                     >
-                      ✏️
-                    </button>
+                      👁️
+                    </Link>
                     <button
                       onClick={() => onDelete(candidate)}
                       className="admin-action-btn-danger"

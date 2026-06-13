@@ -3,10 +3,8 @@
 import React, { useState } from "react";
 import { UserResponse } from "../../users/actions";
 import { JobProfileResponse } from "../../interviews/actions";
-import CreateInterviewDialog from "../../interviews/components/CreateInterviewDialog";
 import CandidatesTable from "./CandidatesTable";
 import CreateCandidateDialog from "./CreateCandidateDialog";
-import EditCandidateDialog from "./EditCandidateDialog";
 import DeleteCandidateDialog from "./DeleteCandidateDialog";
 import { useTranslation } from "@/context/LanguageContext";
 
@@ -23,9 +21,7 @@ export default function CandidatesContainer({
   const [candidates, setCandidates] = useState<UserResponse[]>(initialCandidates);
   const [searchQuery, setSearchQuery] = useState("");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-  const [isScheduleOpen, setIsScheduleOpen] = useState(false);
   const [selectedCandidate, setSelectedCandidate] = useState<UserResponse | null>(null);
   const [notification, setNotification] = useState<string | null>(null);
 
@@ -39,16 +35,7 @@ export default function CandidatesContainer({
     showNotification(t("Candidate created successfully!"));
   };
 
-  const handleEditSuccess = (updatedCandidate: UserResponse) => {
-    const candidateWithRole = {
-      ...updatedCandidate,
-      role: { id: updatedCandidate.role_id, name: "Candidate", description: "Job Candidate undergoing interviews" },
-    };
-    setCandidates((prev) =>
-      prev.map((c) => (c.id === updatedCandidate.id ? candidateWithRole : c))
-    );
-    showNotification(t("Candidate updated successfully!"));
-  };
+
 
   const handleDeleteSuccess = (deletedId: number) => {
     setCandidates((prev) => prev.filter((c) => c.id !== deletedId));
@@ -122,17 +109,9 @@ export default function CandidatesContainer({
       {/* Candidates Table */}
       <CandidatesTable
         candidates={filteredCandidates}
-        onEdit={(candidate) => {
-          setSelectedCandidate(candidate);
-          setIsEditOpen(true);
-        }}
         onDelete={(candidate) => {
           setSelectedCandidate(candidate);
           setIsDeleteOpen(true);
-        }}
-        onSchedule={(candidate) => {
-          setSelectedCandidate(candidate);
-          setIsScheduleOpen(true);
         }}
       />
 
@@ -143,14 +122,6 @@ export default function CandidatesContainer({
         onSuccess={handleCreateSuccess}
       />
 
-      {/* Edit Modal */}
-      <EditCandidateDialog
-        isOpen={isEditOpen}
-        onClose={() => setIsEditOpen(false)}
-        onSuccess={handleEditSuccess}
-        candidate={selectedCandidate}
-      />
-
       {/* Delete Modal */}
       <DeleteCandidateDialog
         isOpen={isDeleteOpen}
@@ -158,25 +129,6 @@ export default function CandidatesContainer({
         onSuccess={handleDeleteSuccess}
         candidate={selectedCandidate}
       />
-
-      {/* Schedule Modal */}
-      {isScheduleOpen && selectedCandidate && (
-        <CreateInterviewDialog
-          isOpen={isScheduleOpen}
-          onClose={() => {
-            setIsScheduleOpen(false);
-            setSelectedCandidate(null);
-          }}
-          onSuccess={() => {
-            showNotification(
-              t("Interview for {name} scheduled successfully!").replace("{name}", selectedCandidate.full_name)
-            );
-          }}
-          jobProfiles={jobProfiles}
-          candidates={candidates}
-          fixedCandidateId={selectedCandidate.id.toString()}
-        />
-      )}
     </div>
   );
 }

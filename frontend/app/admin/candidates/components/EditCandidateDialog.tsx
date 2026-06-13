@@ -1,16 +1,15 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { UserResponse } from "../../users/actions";
-import { updateCandidateAction } from "../actions";
+import { UserDetailResponse, updateCandidateAction } from "../actions";
 import AdminDialog from "../../components/AdminDialog";
 import { useTranslation } from "@/context/LanguageContext";
 
 interface EditCandidateDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: (data: any) => void;
-  candidate: UserResponse | null;
+  onSuccess: (data: UserDetailResponse) => void;
+  candidate: UserDetailResponse | null;
 }
 
 export default function EditCandidateDialog({
@@ -24,6 +23,9 @@ export default function EditCandidateDialog({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isActive, setIsActive] = useState(true);
+  const [birthDate, setBirthDate] = useState("");
+  const [gender, setGender] = useState("");
+  const [preferredLanguage, setPreferredLanguage] = useState("es");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -34,6 +36,12 @@ export default function EditCandidateDialog({
       setEmail(candidate.email);
       setIsActive(candidate.is_active);
       setPassword(""); // Password should default empty for updates
+      
+      // Load profile fields
+      setBirthDate(candidate.profile?.birth_date || "");
+      setGender(candidate.profile?.gender || "");
+      setPreferredLanguage(candidate.profile?.preferred_language || "es");
+      
       setError(null);
     }
   }, [candidate]);
@@ -61,6 +69,9 @@ export default function EditCandidateDialog({
       full_name: fullName,
       email,
       is_active: isActive,
+      birth_date: birthDate ? birthDate : null,
+      gender: gender ? gender : null,
+      preferred_language: preferredLanguage,
     };
 
     if (password && password.trim()) {
@@ -116,6 +127,54 @@ export default function EditCandidateDialog({
               placeholder="candidate@example.com"
               className="admin-form-input"
             />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 block">
+              {t("Birth Date")}
+            </label>
+            <input
+              type="date"
+              disabled={isLoading}
+              value={birthDate}
+              onChange={(e) => setBirthDate(e.target.value)}
+              className="admin-form-input"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 block">
+                {t("Gender")}
+              </label>
+              <select
+                disabled={isLoading}
+                value={gender}
+                onChange={(e) => setGender(e.target.value)}
+                className="admin-form-input"
+              >
+                <option value="">{t("Select gender")}</option>
+                <option value="male">{t("Male")}</option>
+                <option value="female">{t("Female")}</option>
+                <option value="other">{t("Other")}</option>
+                <option value="prefer_not_to_say">{t("Prefer not to say")}</option>
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 block">
+                {t("Preferred Language")}
+              </label>
+              <select
+                disabled={isLoading}
+                value={preferredLanguage}
+                onChange={(e) => setPreferredLanguage(e.target.value)}
+                className="admin-form-input"
+              >
+                <option value="es">{t("Spanish")}</option>
+                <option value="en">{t("English")}</option>
+              </select>
+            </div>
           </div>
 
           <div className="space-y-1.5">

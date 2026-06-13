@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { getCurrentUserAction, getUserProfileAction } from "@/app/auth/actions";
+import { getCurrentUserAction } from "@/app/auth/actions";
 import Navbar from "@/components/Navbar";
 import { getLanguage, getTranslator } from "@/lib/i18n";
 import { LanguageProvider } from "@/context/LanguageContext";
@@ -67,15 +67,8 @@ export default async function RootLayout({
   const currentUser = await getCurrentUserAction();
   let lang = await getLanguage();
 
-  if (currentUser) {
-    try {
-      const profile = await getUserProfileAction();
-      if (profile?.preferred_language) {
-        lang = profile.preferred_language;
-      }
-    } catch (err) {
-      console.error("Failed to load user profile in layout:", err);
-    }
+  if (currentUser?.profile?.preferred_language) {
+    lang = currentUser.profile.preferred_language;
   }
 
   const dictionary = lang === "es" ? es : {};
