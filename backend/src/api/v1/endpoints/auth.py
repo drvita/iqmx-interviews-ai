@@ -17,6 +17,7 @@ import unicodedata
 import re
 from src.core.security import hash_password
 from src.models.partner import Partner
+from src.lib.mailer import MailtrapMailer
 
 def clean_and_normalize_name(name: str) -> str:
     """Collapses multiple spaces to a single space and strips whitespace."""
@@ -190,6 +191,21 @@ def register_endpoint(payload: RegisterRequest, db: Session = Depends(get_db)):
         db.add(db_user)
         db.commit()
         db.refresh(db_user)
+
+        # Send welcome email via Mailtrap
+        try:
+            mailer = MailtrapMailer()
+            mailer.send_welcome_email(
+                to_email=payload.email,
+                full_name=payload.full_name,
+                role=payload.role,  # "Candidate" or "Interviewer"
+                company_name=payload.company_name
+            )
+        except Exception as email_err:
+            # Do not block registration if email fails
+            import logging
+            logging.getLogger(__name__).error(f"Error sending welcome email in backend registration: {email_err}")
+
         return db_user
     except Exception as e:
         db.rollback()

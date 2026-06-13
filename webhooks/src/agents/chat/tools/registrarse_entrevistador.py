@@ -6,6 +6,8 @@ from src.models.user import User
 from src.models.user_identity import UserIdentity
 from src.models.role import Role
 from src.models.partner import Partner
+from src.lib.mailer import MailtrapMailer
+from src.lib.security import generate_random_password, hash_password
 from ..nodes.check_identity import serialize_user
 
 @tool
@@ -44,7 +46,14 @@ def registrarse_entrevistador(full_name: str, email: str, phone: str, company_na
             (User.email == email) | (User.phone == phone)
         ).first()
         
+        user_existed = user is not None
+        was_password_sent = False
+        
         if not user:
+            # Generate random 16-digit password
+            password = generate_random_password()
+            pwd_hash = hash_password(password)
+            
             # Create user as interviewer
             user = User(
                 role_id=role.id,
@@ -52,11 +61,26 @@ def registrarse_entrevistador(full_name: str, email: str, phone: str, company_na
                 full_name=full_name,
                 email=email,
                 phone=phone,
+                password_hash=pwd_hash,
                 is_active=True
             )
             db.add(user)
             db.commit()
             db.refresh(user)
+            
+            # Send welcome email using MailtrapMailer
+            try:
+                mailer = MailtrapMailer()
+                was_password_sent = mailer.send_welcome_email(
+                    to_email=email,
+                    full_name=full_name,
+                    password=password,
+                    role="interviewer",
+                    company_name=normalized_company
+                )
+            except Exception as e:
+                # Log but do not block user creation flow
+                print(f"Error dispatching welcome email: {e}")
         else:
             # Update role and partner if not set, or ensure interviewer role is set
             user.role_id = role.id
@@ -90,4 +114,9 @@ def registrarse_entrevistador(full_name: str, email: str, phone: str, company_na
             joinedload(User.partner)
         ).first()
         
-        return json.dumps(serialize_user(user_with_relations))
+        result = {
+            "status": "already_registered" if user_existed else "registered",
+            "user": serialize_user(user_with_relations),
+            "password_sent_to_email": was_password_sent
+        }
+        return json.dumps(result)

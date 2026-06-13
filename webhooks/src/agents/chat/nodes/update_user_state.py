@@ -16,6 +16,8 @@ def update_user_state_node(state: AgentState) -> dict:
         try:
             user_data = json.loads(last_msg.content)
             if user_data:
+                if last_msg.name in ("registrarse_candidato", "registrarse_entrevistador") and "user" in user_data:
+                    return {"user": user_data["user"]}
                 return {"user": user_data}
         except Exception:
             pass

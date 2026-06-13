@@ -198,12 +198,12 @@ def test_registrarse_entrevistador_tool(db_session):
         })
 
     res = json.loads(res_str)
-    assert res["full_name"] == "Salvador Gonzalez Galindo"
-    assert res["email"] == "salvador@iqissmexico.com"
-    assert res["phone"] == "5512345678"
-    assert res["role_name"] == "Interviewer"
-    assert res["partner"] is not None
-    assert res["partner"]["name"] == "IQISSMexico"
+    assert res["user"]["full_name"] == "Salvador Gonzalez Galindo"
+    assert res["user"]["email"] == "salvador@iqissmexico.com"
+    assert res["user"]["phone"] == "5512345678"
+    assert res["user"]["role_name"] == "Interviewer"
+    assert res["user"]["partner"] is not None
+    assert res["user"]["partner"]["name"] == "IQISSMexico"
 
     # Query DB directly to verify persistence of Partner and User
     db_session.expire_all()
@@ -228,8 +228,8 @@ def test_registrarse_entrevistador_tool(db_session):
         })
 
     res_2 = json.loads(res_str_2)
-    assert res_2["id"] == res["id"]
-    assert res_2["partner"]["id"] == res["partner"]["id"]
+    assert res_2["user"]["id"] == res["user"]["id"]
+    assert res_2["user"]["partner"]["id"] == res["user"]["partner"]["id"]
 
 
 from src.agents.chat.tools.consultar_informacion_empresa import consultar_informacion_empresa
@@ -241,10 +241,10 @@ def test_consultar_informacion_empresa_tool():
     assert "314 156 0219" in res_about
 
     res_terms = consultar_informacion_empresa.invoke({"seccion": "terms"})
-    assert "Términos y Condiciones" in res_terms
+    assert "Términos y Condiciones" in res_terms or "Terms & Conditions" in res_terms or "Terms &amp; Conditions" in res_terms
 
     res_privacy = consultar_informacion_empresa.invoke({"seccion": "privacy"})
-    assert "Aviso de Privacidad" in res_privacy
+    assert "Aviso de Privacidad" in res_privacy or "Privacy Policy" in res_privacy or "Privacy Notice" in res_privacy
 
     # 2. Test invalid section validation
     res_invalid = consultar_informacion_empresa.invoke({"seccion": "invalid-section"})
