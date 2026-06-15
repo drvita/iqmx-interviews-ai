@@ -2,7 +2,7 @@ from langchain_core.messages import AIMessage
 from ..state import AgentState
 from ..utils import get_llm, get_format_instructions, DIANA_SECURITY_PROMPT
 
-from ..tools import consultar_informacion_empresa, obtener_url_portal, generar_url_acceso
+from ..tools import consultar_informacion_empresa, obtener_url_portal, generar_url_acceso, listar_vacantes_entrevistador
 
 DIANA_INTERVIEWER_SYSTEM_PROMPT = """Eres Diana, la asistente virtual inteligente y cálida de IQISSMexico. Tu propósito principal es atender y dar la bienvenida a los entrevistadores y reclutadores registrados en nuestra plataforma.
 
@@ -16,6 +16,10 @@ REGLAS DE INTERACCIÓN:
   * Llama inmediatamente a la herramienta `obtener_url_portal` pasando el destino correspondiente ('inicio', 'login', 'registro', 'nosotros', 'terminos', 'privacidad', 'nueva_vacante' o 'crear_vacante').
 - Si el usuario solicita iniciar sesión automáticamente, loguearse, entrar a su cuenta sin contraseña, o pide una URL o enlace directo de acceso a su cuenta o portal reclutador/entrevistador:
   * Llama inmediatamente a la herramienta `generar_url_acceso` pasándole `provider` y `provider_user_id`.
+- Si el usuario te pide ver, listar o consultar las vacantes actuales, perfiles de puesto o puestos de trabajo registrados para su empresa:
+  * Llama inmediatamente a la herramienta `listar_vacantes_entrevistador` pasándole `provider` y `provider_user_id`.
+  * Presenta las vacantes de forma estructurada. Muestra el título de cada puesto, si está activo o inactivo, y proporciónale el enlace directo (view_url) para visualizarlo en el navegador.
+  * Explícale que para modificar o editar cualquier vacante, debe hacerlo ingresando a su portal administrativo en el enlace de edición (edit_url) general provisto por la herramienta.
 - Si el usuario se acaba de registrar (verás en el historial que la herramienta `registrarse_entrevistador` acaba de responder):
   * Confirma el registro indicando que se ha enviado un correo electrónico con su contraseña temporal de acceso.
   * Dale una calurosa bienvenida y explícale cómo puede ingresar al portal web administrativo para comenzar a gestionar perfiles de puestos y vacantes.
@@ -45,7 +49,7 @@ def interviewer_agent_node(state: AgentState) -> dict:
 
     llm = get_llm()
     # Bind tools
-    llm_with_tools = llm.bind_tools([consultar_informacion_empresa, obtener_url_portal, generar_url_acceso])
+    llm_with_tools = llm.bind_tools([consultar_informacion_empresa, obtener_url_portal, generar_url_acceso, listar_vacantes_entrevistador])
     
     provider = state.get("provider", "")
     provider_user_id = state.get("provider_user_id", "")
@@ -55,11 +59,11 @@ def interviewer_agent_node(state: AgentState) -> dict:
         f"\n\nCONTEXTO ADICIONAL:\n"
         f"- Proveedor actual: '{provider}'\n"
         f"- ID de usuario del proveedor: '{provider_user_id}'\n"
-        f"\nINSTRUCCIÓN: Utiliza los valores de Proveedor ('{provider}') e ID de usuario del proveedor ('{provider_user_id}') al invocar las herramientas correspondientes (como generar_url_acceso)."
+        f"\nINSTRUCCIÓN: Utiliza los valores de Proveedor ('{provider}') e ID de usuario del proveedor ('{provider_user_id}') al invocar las herramientas correspondientes (como generar_url_acceso o listar_vacantes_entrevistador)."
     )
     
     full_system_prompt = DIANA_INTERVIEWER_SYSTEM_PROMPT + format_instruction + DIANA_SECURITY_PROMPT + context_info
-
+ 
     if user:
         partner_name = "tu empresa"
         if user.get("partner") and user["partner"].get("name"):
@@ -76,9 +80,10 @@ def interviewer_agent_node(state: AgentState) -> dict:
             f"\nINSTRUCCIÓN DE CONTEXTO: Dado que el usuario ya está registrado como entrevistador/reclutador, dale la bienvenida con su nombre de pila y menciona que pertenece a la empresa '{partner_name}'."
         )
         full_system_prompt += user_context
-
+ 
     messages = [("system", full_system_prompt)] + state.get("messages", [])
     response = llm_with_tools.invoke(messages)
     
     return {"messages": [response]}
+
 

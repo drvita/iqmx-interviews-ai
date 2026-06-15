@@ -1,7 +1,7 @@
 import json
 from unittest.mock import patch
 from contextlib import contextmanager
-from src.models import Role, User, Profile
+from src.models import Role, User, Profile, JobProfile, Partner
 from src.models.user_identity import UserIdentity
 from src.agents.chat.tools.completar_perfil import completar_perfil
 
@@ -329,6 +329,81 @@ def test_vincular_cuenta_existente_tool(db_session):
     res_missing = json.loads(res_str_missing)
     assert res_missing["status"] == "error"
     assert "no está registrado" in res_missing["message"]
+
+
+from src.agents.chat.tools.listar_vacantes_entrevistador import listar_vacantes_entrevistador
+
+def test_listar_vacantes_entrevistador_tool(db_session):
+    # Get or create interviewer role
+    role = db_session.query(Role).filter(Role.name.ilike("interviewer")).first()
+    if not role:
+        role = Role(name="Interviewer", description="Interviewer Role")
+        db_session.add(role)
+        db_session.commit()
+
+    # Create partner
+    partner = Partner(name="Recruitment Corp", is_active=True)
+    db_session.add(partner)
+    db_session.commit()
+
+    # Create interviewer user
+    user = User(
+        role_id=role.id,
+        partner_id=partner.id,
+        full_name="Recruiter One",
+        email="recruiter@example.com",
+        password_hash="mock_hash",
+        is_active=True
+    )
+    db_session.add(user)
+    db_session.commit()
+
+    # Create user identity
+    identity = UserIdentity(
+        user_id=user.id,
+        provider="telegram",
+        provider_user_id="888111"
+    )
+    db_session.add(identity)
+    db_session.commit()
+
+    # Create job profiles
+    job_profile_1 = JobProfile(
+        partner_id=partner.id,
+        title="Software Engineer",
+        system_prompt="Test Prompt",
+        is_active=True
+    )
+    job_profile_2 = JobProfile(
+        partner_id=partner.id,
+        title="Product Manager",
+        system_prompt="Test Prompt 2",
+        is_active=False
+    )
+    db_session.add(job_profile_1)
+    db_session.add(job_profile_2)
+    db_session.commit()
+
+    # Invoke tool
+    with patch("src.agents.chat.tools.listar_vacantes_entrevistador.SessionLocal", lambda: mock_session_local(db_session)):
+        res_str = listar_vacantes_entrevistador.invoke({
+            "provider": "telegram",
+            "provider_user_id": "888111"
+        })
+
+    res = json.loads(res_str)
+    assert isinstance(res, list)
+    assert len(res) == 2
+    
+    titles = [item["title"] for item in res]
+    assert "Software Engineer" in titles
+    assert "Product Manager" in titles
+    
+    # Verify view_url contains the uuid
+    item_se = next(item for item in res if item["title"] == "Software Engineer")
+    assert "job-profile/" in item_se["view_url"]
+    assert "interviewer/profiles" in item_se["edit_url"]
+
 
 
 

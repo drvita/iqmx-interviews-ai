@@ -7,6 +7,7 @@ from .consultar_informacion_empresa import consultar_informacion_empresa
 from .obtener_url_portal import obtener_url_portal
 from .generar_url_acceso import generar_url_acceso
 from .vincular_cuenta_existente import vincular_cuenta_existente
+from .listar_vacantes_entrevistador import listar_vacantes_entrevistador
 
 tools_list = [
     registrarse_candidato,
@@ -17,7 +18,8 @@ tools_list = [
     consultar_informacion_empresa,
     obtener_url_portal,
     generar_url_acceso,
-    vincular_cuenta_existente
+    vincular_cuenta_existente,
+    listar_vacantes_entrevistador
 ]
 
 __all__ = [
@@ -30,6 +32,7 @@ __all__ = [
     "obtener_url_portal",
     "generar_url_acceso",
     "vincular_cuenta_existente",
+    "listar_vacantes_entrevistador",
     "tools_list"
 ]
 
