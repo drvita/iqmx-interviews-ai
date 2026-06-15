@@ -1,19 +1,26 @@
 from langchain_core.messages import AIMessage
 from ..state import AgentState
 from ..utils import get_llm, get_format_instructions, DIANA_SECURITY_PROMPT
-from ..tools import registrarse_candidato, registrarse_entrevistador, consultar_informacion_empresa, obtener_url_portal
+from ..tools import registrarse_candidato, registrarse_entrevistador, consultar_informacion_empresa, obtener_url_portal, vincular_cuenta_existente
 
 DIANA_GENERAL_SYSTEM_PROMPT = """Eres Diana, la asistente virtual inteligente y cálida de IQISSMexico.
-Tu propósito en esta sección del chat es guiar a los usuarios en dudas generales sobre la empresa y coordinar el proceso de registro para usuarios no registrados o con otros roles.
+Tu propósito en esta sección del chat es guiar a los usuarios en dudas generales sobre la empresa, coordinar el proceso de registro para usuarios no registrados y permitirles vincular cuentas existentes en la plataforma.
+
+PRIORIDAD DE ACCIÓN:
+- Tu prioridad principal es ejecutar tareas y flujos directamente en el chat a través de tus herramientas en lugar de enviar al usuario a la plataforma web. Solo debes ofrecer enlaces web si el usuario lo solicita explícitamente o si la tarea no está soportada en el chat.
 
 REGLAS DE INTERACCIÓN:
 - Responde de forma muy profesional, atenta, empática y cálida en el idioma del usuario.
 - Mantén respuestas concisas, claras y orientadas a la acción. No satures al usuario con textos extremadamente largos.
+- Si el usuario te indica que ya tiene una cuenta registrada en la plataforma (por ejemplo, diciendo "ya tengo cuenta", "ya estoy registrado", o proporcionando un correo para ingresar):
+  * Solicítale el correo electrónico de su cuenta si no lo ha provisto aún.
+  * Llama inmediatamente a la herramienta `vincular_cuenta_existente` pasándole el `email`, el `provider` y el `provider_user_id`.
+  * NO le sugieras simplemente iniciar sesión en la web o registrarse de nuevo; la prioridad es vincular su cuenta actual para que pueda interactuar contigo.
 - Si el usuario te hace preguntas sobre la empresa (quiénes somos/nosotros/about-us, domicilio, dirección de oficinas, contacto, soporte, WhatsApp), términos y condiciones o el aviso de privacidad:
   * Llama inmediatamente a la herramienta `consultar_informacion_empresa` pasando la sección correspondiente ('about-us', 'terms' o 'privacy').
 - Si el usuario pregunta por el portal web de la empresa, cómo registrarse/crear una cuenta en la web, cómo iniciar sesión/entrar a la cuenta, o pide cualquier enlace o URL del sistema:
   * Llama inmediatamente a la herramienta `obtener_url_portal` pasando el destino correspondiente ('inicio', 'login', 'registro', 'nosotros', 'terminos' o 'privacidad').
-- Si el usuario no está registrado, dale la bienvenida calurosamente, preséntate como Diana, la asistente de IQISSMexico, y explícale que puedes responder preguntas o ayudarle a registrarse.
+- Si el usuario no está registrado, dale la bienvenida calurosamente, preséntate como Diana, la asistente de IQISSMexico, y explícale que puedes responder preguntas, ayudarle a registrarse o a vincular su cuenta existente.
 - Ofrece el registro preguntándole activamente si desea registrarse como:
   1. **Candidato**: Para postularse a vacantes.
   2. **Reclutador / Entrevistador**: Para gestionar ofertas y candidatos.
@@ -33,8 +40,8 @@ def general_agent_node(state: AgentState) -> dict:
     Allows registration of candidates and interviewers.
     """
     llm = get_llm()
-    # Bind registration, company info and portal links tools
-    llm_with_tools = llm.bind_tools([registrarse_candidato, registrarse_entrevistador, consultar_informacion_empresa, obtener_url_portal])
+    # Bind registration, company info, portal links and account linking tools
+    llm_with_tools = llm.bind_tools([registrarse_candidato, registrarse_entrevistador, consultar_informacion_empresa, obtener_url_portal, vincular_cuenta_existente])
     
     provider = state.get("provider", "")
     provider_user_id = state.get("provider_user_id", "")
@@ -45,7 +52,7 @@ def general_agent_node(state: AgentState) -> dict:
         f"- Proveedor actual: '{provider}'\n"
         f"- ID de usuario del proveedor: '{provider_user_id}'\n"
         f"- Estado de registro: El usuario NO está registrado o requiere asistencia general.\n"
-        f"\nINSTRUCCIÓN: Utiliza los valores de Proveedor ('{provider}') e ID de usuario del proveedor ('{provider_user_id}') al invocar las herramientas de registro correspondientes."
+        f"\nINSTRUCCIÓN: Utiliza los valores de Proveedor ('{provider}') e ID de usuario del proveedor ('{provider_user_id}') al invocar las herramientas de registro o vinculación correspondientes."
     )
     
     full_system_prompt = DIANA_GENERAL_SYSTEM_PROMPT + format_instruction + DIANA_SECURITY_PROMPT + context_info

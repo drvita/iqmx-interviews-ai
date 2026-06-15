@@ -52,7 +52,7 @@ def test_save_profile_details_tool(db_session):
     res = json.loads(res_str)
     assert res["profile"] is not None
     assert res["profile"]["birth_date"] == "1998-04-12"
-    assert res["profile"]["gender"] == "Masculino"
+    assert res["profile"]["gender"] == "male"
     assert res["profile"]["preferred_language"] == "en"
 
     # Query DB directly to verify persistence
@@ -60,7 +60,7 @@ def test_save_profile_details_tool(db_session):
     profile = db_session.query(Profile).filter_by(user_id=user.id).first()
     assert profile is not None
     assert profile.birth_date.strftime("%Y-%m-%d") == "1998-04-12"
-    assert profile.gender == "Masculino"
+    assert profile.gender == "male"
     assert profile.preferred_language == "en"
 
     # Patch SessionLocal again for update test
@@ -75,12 +75,12 @@ def test_save_profile_details_tool(db_session):
         })
 
     res_2 = json.loads(res_str_2)
-    assert res_2["profile"]["gender"] == "Otro"
+    assert res_2["profile"]["gender"] == "other"
     assert res_2["profile"]["preferred_language"] == "es"
 
     db_session.expire_all()
     profile_updated = db_session.query(Profile).filter_by(user_id=user.id).first()
-    assert profile_updated.gender == "Otro"
+    assert profile_updated.gender == "other"
     assert profile_updated.preferred_language == "es"
 
 
@@ -280,6 +280,56 @@ def test_obtener_url_portal_tool():
     assert "no encontrado" in res_unknown
     assert "login" in res_unknown
     assert "registro" in res_unknown
+
+
+from src.agents.chat.tools.vincular_cuenta_existente import vincular_cuenta_existente
+
+def test_vincular_cuenta_existente_tool(db_session):
+    # Get or create candidate role
+    role = db_session.query(Role).filter(Role.name == "Candidate").first()
+    if not role:
+        role = Role(name="Candidate", description="Candidate role")
+        db_session.add(role)
+        db_session.commit()
+
+    # Create user
+    user = User(
+        role_id=role.id,
+        full_name="Existing User",
+        email="existing_user@example.com",
+        password_hash="mock_hash",
+        is_active=True
+    )
+    db_session.add(user)
+    db_session.commit()
+
+    # Link existing user via tool
+    with patch("src.agents.chat.tools.vincular_cuenta_existente.SessionLocal", lambda: mock_session_local(db_session)):
+        res_str = vincular_cuenta_existente.invoke({
+            "email": "existing_user@example.com",
+            "provider": "telegram",
+            "provider_user_id": "123456789"
+        })
+
+    res = json.loads(res_str)
+    assert res["status"] == "linked"
+    assert res["user"]["email"] == "existing_user@example.com"
+    assert len(res["user"]["identities"]) == 1
+    assert res["user"]["identities"][0]["provider"] == "telegram"
+    assert res["user"]["identities"][0]["provider_user_id"] == "123456789"
+
+    # Try linking a non-existent email
+    with patch("src.agents.chat.tools.vincular_cuenta_existente.SessionLocal", lambda: mock_session_local(db_session)):
+        res_str_missing = vincular_cuenta_existente.invoke({
+            "email": "missing@example.com",
+            "provider": "telegram",
+            "provider_user_id": "123456789"
+        })
+
+    res_missing = json.loads(res_str_missing)
+    assert res_missing["status"] == "error"
+    assert "no está registrado" in res_missing["message"]
+
 
 
 

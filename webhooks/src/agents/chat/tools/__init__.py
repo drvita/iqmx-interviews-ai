@@ -6,6 +6,7 @@ from .obtener_notificaciones import obtener_notificaciones
 from .consultar_informacion_empresa import consultar_informacion_empresa
 from .obtener_url_portal import obtener_url_portal
 from .generar_url_acceso import generar_url_acceso
+from .vincular_cuenta_existente import vincular_cuenta_existente
 
 tools_list = [
     registrarse_candidato,
@@ -15,7 +16,8 @@ tools_list = [
     obtener_notificaciones,
     consultar_informacion_empresa,
     obtener_url_portal,
-    generar_url_acceso
+    generar_url_acceso,
+    vincular_cuenta_existente
 ]
 
 __all__ = [
@@ -27,6 +29,7 @@ __all__ = [
     "consultar_informacion_empresa",
     "obtener_url_portal",
     "generar_url_acceso",
+    "vincular_cuenta_existente",
     "tools_list"
 ]
 
