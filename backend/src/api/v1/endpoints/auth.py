@@ -1,9 +1,14 @@
 from datetime import timedelta
-from fastapi import APIRouter, Depends, HTTPException, status, Request
+import os
+import hmac
+import hashlib
+import json
+from fastapi import APIRouter, Depends, HTTPException, status, Request, Header
 from sqlalchemy.orm import Session, joinedload
 from pydantic import BaseModel
 
 from src.db.session import get_db
+from src.db.redis import get_redis_client
 from src.crud import user as crud_user
 from src.schemas.auth import LoginRequest, Token
 from src.core.security import verify_password, create_access_token
@@ -220,3 +225,138 @@ def register_endpoint(payload: RegisterRequest, db: Session = Depends(get_db)):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error registering user: {str(e)}"
         )
+
+class MagicLoginRequest(BaseModel):
+    token: str
+
+@router.post("/magic-login", response_model=Token)
+async def magic_login_endpoint(
+    payload: MagicLoginRequest,
+    request: Request,
+    x_internal_secret: str | None = Header(None, alias="X-Internal-Secret"),
+    db: Session = Depends(get_db)
+):
+    """
+    Endpoint that consumes a secure magic login token from Redis,
+    verifies its HMAC signature, expiration, and generates a JWT.
+    """
+    internal_secret = os.getenv("INTERNAL_API_SECRET", "super-secret-key-change-it-in-production")
+    magic_link_secret = os.getenv("MAGIC_LINK_SECRET", "super-secret-key-change-it-in-production")
+
+    # 1. Verify internal secret to prevent external direct usage
+    if not x_internal_secret or x_internal_secret != internal_secret:
+        import logging
+        logging.getLogger(__name__).warning(
+            f"Magic login validation failed: X-Internal-Secret header is "
+            f"{'missing' if not x_internal_secret else 'incorrect'}."
+        )
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Forbidden"
+        )
+
+    # 2. Retrieve payload from Redis and DELETE immediately (single-use)
+    redis_client = get_redis_client()
+    redis_key = f"magic:{payload.token}"
+    
+    try:
+        async with redis_client as client:
+            stored_data = await client.get(redis_key)
+            if not stored_data:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Invalid or expired access link"
+                )
+            await client.delete(redis_key)
+    except Exception as e:
+        import logging
+        logging.getLogger(__name__).error(f"Redis error in magic login: {e}")
+        if isinstance(e, HTTPException):
+            raise e
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired access link"
+        )
+
+    # 3. Parse JSON and verify HMAC signature
+    try:
+        data = json.loads(stored_data)
+        sig = data.pop("sig", None)
+        if not sig:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid or expired access link"
+            )
+
+        # Re-create signature over sorted payload keys
+        msg = json.dumps(data, sort_keys=True).encode()
+        expected_sig = hmac.new(magic_link_secret.encode(), msg, hashlib.sha256).hexdigest()
+
+        if not hmac.compare_digest(sig, expected_sig):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid or expired access link"
+            )
+
+        # Verify expiration
+        from datetime import datetime, timezone
+        exp = data.get("exp")
+        if not exp or datetime.now(timezone.utc).timestamp() > exp:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid or expired access link"
+            )
+
+        user_id = data.get("user_id")
+    except Exception as e:
+        if isinstance(e, HTTPException):
+            raise e
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired access link"
+        )
+
+    # 4. Query DB for active user
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user or not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired access link"
+        )
+
+    # 5. Generate JWT token (24 hours)
+    role_name = user.role.name if user.role else "candidate"
+    token_data = {
+        "sub": str(user.id),
+        "role": role_name
+    }
+    expires = timedelta(minutes=1440)
+    access_token = create_access_token(data=token_data, expires_delta=expires)
+
+    # 6. Resolve client IP and User-Agent, and register the Session in DB
+    x_forwarded_for = request.headers.get("x-forwarded-for")
+    if x_forwarded_for:
+        ip_address = x_forwarded_for.split(",")[0].strip()
+    else:
+        ip_address = request.headers.get("x-real-ip") or (request.client.host if request.client else None)
+        
+    user_agent = request.headers.get("user-agent")
+
+    from src.models import Session as UserSession
+    from datetime import datetime as dt
+
+    expires_at = dt.utcnow() + expires
+
+    db_session = UserSession(
+        user_id=user.id,
+        ip_address=ip_address,
+        user_agent=user_agent,
+        token=access_token,
+        is_active=True,
+        expires_at=expires_at
+    )
+    db.add(db_session)
+    db.commit()
+
+    return {"access_token": access_token, "token_type": "bearer"}
+

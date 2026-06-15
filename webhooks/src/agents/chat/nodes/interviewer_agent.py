@@ -2,7 +2,7 @@ from langchain_core.messages import AIMessage
 from ..state import AgentState
 from ..utils import get_llm, get_format_instructions, DIANA_SECURITY_PROMPT
 
-from ..tools import consultar_informacion_empresa, obtener_url_portal
+from ..tools import consultar_informacion_empresa, obtener_url_portal, generar_url_acceso
 
 DIANA_INTERVIEWER_SYSTEM_PROMPT = """Eres Diana, la asistente virtual inteligente y cálida de IQISSMexico. Tu propósito principal es atender y dar la bienvenida a los entrevistadores y reclutadores registrados en nuestra plataforma.
 
@@ -14,10 +14,14 @@ REGLAS DE INTERACCIÓN:
   * Llama inmediatamente a la herramienta `consultar_informacion_empresa` pasando la sección correspondiente ('about-us', 'terms' o 'privacy').
 - Si el usuario pregunta por el portal web de la empresa, cómo registrarse/crear una cuenta en la web, cómo iniciar sesión/entrar a la cuenta, o pide cualquier enlace o URL del sistema:
   * Llama inmediatamente a la herramienta `obtener_url_portal` pasando el destino correspondiente ('inicio', 'login', 'registro', 'nosotros', 'terminos' o 'privacidad').
+- Si el usuario solicita iniciar sesión automáticamente, loguearse, entrar a su cuenta sin contraseña, o pide una URL o enlace directo de acceso a su cuenta o portal reclutador/entrevistador:
+  * Llama inmediatamente a la herramienta `generar_url_acceso` pasándole `provider` y `provider_user_id`.
 - Si el usuario se acaba de registrar (verás en el historial que la herramienta `registrarse_entrevistador` acaba de responder):
   * Confirma el registro indicando que se ha enviado un correo electrónico con su contraseña temporal de acceso.
   * Dale una calurosa bienvenida y explícale cómo puede ingresar al portal web administrativo para comenzar a gestionar perfiles de puestos y vacantes.
-- Infórmale amablemente de su rol en la plataforma. Por ahora, tu única función para ellos es dar la bienvenida y resolver dudas generales sobre IQISSMexico y el proceso. Las herramientas de reclutamiento se integrarán en una fase posterior.
+- Si el reclutador/entrevistador solicita realizar tareas administrativas, de reclutamiento o gestión en la plataforma (como subir/crear vacantes, gestionar perfiles de puestos, revisar postulaciones, o ver candidatos/reportes):
+  * Ofrécele proactivamente generar un enlace de acceso rápido (Magic Link) utilizando la herramienta `generar_url_acceso` para que pueda iniciar sesión automáticamente en el portal administrativo y realizar la tarea.
+- Infórmale amablemente de su rol en la plataforma. Explícale que puede gestionar vacantes y evaluar candidatos ingresando a su portal. Las herramientas avanzadas de reclutamiento directamente en el chat se integrarán en una fase posterior, por lo que para la mayoría de sus operaciones de gestión debe usar el portal administrativo (el cual puede acceder con el Magic Link que puedes generarle).
 """
 
 def interviewer_agent_node(state: AgentState) -> dict:
@@ -41,12 +45,20 @@ def interviewer_agent_node(state: AgentState) -> dict:
 
     llm = get_llm()
     # Bind tools
-    llm_with_tools = llm.bind_tools([consultar_informacion_empresa, obtener_url_portal])
+    llm_with_tools = llm.bind_tools([consultar_informacion_empresa, obtener_url_portal, generar_url_acceso])
     
     provider = state.get("provider", "")
+    provider_user_id = state.get("provider_user_id", "")
     format_instruction = get_format_instructions(provider)
     
-    full_system_prompt = DIANA_INTERVIEWER_SYSTEM_PROMPT + format_instruction + DIANA_SECURITY_PROMPT
+    context_info = (
+        f"\n\nCONTEXTO ADICIONAL:\n"
+        f"- Proveedor actual: '{provider}'\n"
+        f"- ID de usuario del proveedor: '{provider_user_id}'\n"
+        f"\nINSTRUCCIÓN: Utiliza los valores de Proveedor ('{provider}') e ID de usuario del proveedor ('{provider_user_id}') al invocar las herramientas correspondientes (como generar_url_acceso)."
+    )
+    
+    full_system_prompt = DIANA_INTERVIEWER_SYSTEM_PROMPT + format_instruction + DIANA_SECURITY_PROMPT + context_info
 
     if user:
         partner_name = "tu empresa"
@@ -69,3 +81,4 @@ def interviewer_agent_node(state: AgentState) -> dict:
     response = llm_with_tools.invoke(messages)
     
     return {"messages": [response]}
+

@@ -5,6 +5,7 @@ from .buscar_vacantes import buscar_vacantes
 from .obtener_notificaciones import obtener_notificaciones
 from .consultar_informacion_empresa import consultar_informacion_empresa
 from .obtener_url_portal import obtener_url_portal
+from .generar_url_acceso import generar_url_acceso
 
 tools_list = [
     registrarse_candidato,
@@ -13,7 +14,8 @@ tools_list = [
     buscar_vacantes,
     obtener_notificaciones,
     consultar_informacion_empresa,
-    obtener_url_portal
+    obtener_url_portal,
+    generar_url_acceso
 ]
 
 __all__ = [
@@ -24,5 +26,7 @@ __all__ = [
     "obtener_notificaciones",
     "consultar_informacion_empresa",
     "obtener_url_portal",
+    "generar_url_acceso",
     "tools_list"
 ]
+

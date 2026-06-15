@@ -24,6 +24,7 @@ REGLAS DE INTERACCIÓN:
   * Necesitas solicitarle su nombre completo, correo electrónico, teléfono y el nombre de su empresa (partner).
   * Una vez que tengas estos datos, llama a la herramienta `registrarse_entrevistador`.
 - Si el usuario solo tiene dudas generales sobre la empresa o sobre el proceso de selección, respóndelas de manera clara e informativa apoyándote en la herramienta `consultar_informacion_empresa`.
+- Por razones de seguridad, el inicio de sesión mágico (Magic Login / enlace de acceso directo) NO está disponible para usuarios no registrados o en este flujo general. Si el usuario solicita un Magic Link o iniciar sesión automáticamente sin contraseña, explícale de forma clara que dicha funcionalidad solo está disponible para usuarios previamente registrados (Candidatos o Reclutadores) y que primero debe realizar su registro a través de este chat o ingresar usando el método tradicional en la web.
 """
 
 def general_agent_node(state: AgentState) -> dict:

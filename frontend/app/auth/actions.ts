@@ -501,3 +501,83 @@ export async function downloadCvAction(filePath: string): Promise<string> {
     throw new Error(err instanceof Error ? err.message : "Failed to download CV file");
   }
 }
+
+export interface MagicLoginState {
+  success: boolean;
+  error: string | null;
+  redirectPath?: string;
+}
+
+export async function magicLoginAction(token: string): Promise<MagicLoginState> {
+  if (!token) {
+    return {
+      success: false,
+      error: "No access token provided.",
+    };
+  }
+
+  try {
+    const res = await request<LoginResponse>("auth/magic-login", {
+      method: "POST",
+      headers: {
+        "X-Internal-Secret": process.env.INTERNAL_API_SECRET || "",
+      },
+      body: JSON.stringify({ token }),
+    });
+
+    if (res && res.access_token) {
+      const payload = decodeJwt(res.access_token);
+      const exp = payload?.exp;
+      const maxAge = exp ? Math.max(0, exp - Math.floor(Date.now() / 1000)) : 60 * 60 * 24;
+
+      const cookieStore = await cookies();
+      cookieStore.set("auth_token", res.access_token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        maxAge,
+        sameSite: "lax",
+        path: "/",
+      });
+
+      // Set language cookie based on user's profile preference
+      try {
+        const me = await request<UserMeResponse>("auth/me", { method: "GET" });
+        const lang = me?.profile?.preferred_language;
+        if (lang === "en" || lang === "es") {
+          cookieStore.set("lang", lang, {
+            path: "/",
+            maxAge: 60 * 60 * 24 * 365,
+            sameSite: "lax",
+          });
+        }
+      } catch {
+        // Non-blocking
+      }
+
+      const role = payload?.role; // "Admin", "Interviewer", "Candidate"
+      let redirectPath = "/candidate";
+      if (role === "Admin") {
+        redirectPath = "/admin";
+      } else if (role === "Interviewer") {
+        redirectPath = "/interviewer";
+      }
+
+      return {
+        success: true,
+        error: null,
+        redirectPath,
+      };
+    }
+
+    return {
+      success: false,
+      error: "Invalid or expired access link.",
+    };
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "Invalid or expired access link.",
+    };
+  }
+}
+

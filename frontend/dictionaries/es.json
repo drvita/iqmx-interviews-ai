@@ -720,5 +720,14 @@
   "Linked:": "Vinculado:",
   "Prefer not to say": "Prefiero no decirlo",
   "English": "Inglés",
-  "Spanish": "Español"
+  "Spanish": "Español",
+  "No access token provided.": "No se proporcionó ningún token de acceso.",
+  "Invalid or expired access link.": "Enlace de acceso inválido o expirado.",
+  "Validating secure access...": "Validando acceso seguro...",
+  "Please wait while we set up your session": "Por favor espera mientras configuramos tu sesión",
+  "Access Failed": "Error de Acceso",
+  "Go to Login": "Ir a Iniciar Sesión",
+  "Magic Access": "Acceso Mágico",
+  "Secure passwordless authentication": "Autenticación segura sin contraseña",
+  "Initializing secure handshake...": "Iniciando conexión segura..."
 }

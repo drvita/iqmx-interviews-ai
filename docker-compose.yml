@@ -22,6 +22,9 @@ services:
       - REDIS_PORT=${REDIS_PORT:-6379}
       - REDIS_DB=${REDIS_DB:-0}
       - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - MAGIC_LINK_SECRET=${MAGIC_LINK_SECRET}
+      - INTERNAL_API_SECRET=${INTERNAL_API_SECRET}
+      - FRONTEND_BASE_URL=${FRONTEND_BASE_URL}
 
   webhooks:
     build:
@@ -46,6 +49,9 @@ services:
       - REDIS_DB=${REDIS_DB:-0}
       - DEBOUNCE_WAIT_SECONDS=${DEBOUNCE_WAIT_SECONDS:-20}
       - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - MAGIC_LINK_SECRET=${MAGIC_LINK_SECRET}
+      - INTERNAL_API_SECRET=${INTERNAL_API_SECRET}
+      - FRONTEND_BASE_URL=${FRONTEND_BASE_URL}
 
   frontend:
     build:
@@ -59,6 +65,7 @@ services:
     environment:
       - NODE_ENV=production
       - NEXT_API_URL=${NEXT_API_URL}
+      - INTERNAL_API_SECRET=${INTERNAL_API_SECRET}
 
 volumes:
   media_data:

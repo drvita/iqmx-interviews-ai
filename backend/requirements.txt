@@ -14,5 +14,4 @@ pyjwt>=2.8.0
 python-multipart>=0.0.9
 alembic>=1.13.1
 pgvector>=0.3.1
-
-
+redis>=5.0.0
