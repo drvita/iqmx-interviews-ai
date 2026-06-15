@@ -67,7 +67,7 @@ export default function JobProfileDetailContainer({
             </span>
           </div>
           <p className="text-xs text-zinc-400 dark:text-zinc-500 font-mono">
-            {t("UUID")}: {data.uuid} • {t("Creado el")} {formatDate(data.created_at)}
+            {t("UUID")}: {data.uuid} • {t("Created on")} {formatDate(data.created_at)}
           </p>
         </div>
 
@@ -77,7 +77,7 @@ export default function JobProfileDetailContainer({
             type="button"
             className="admin-btn-secondary"
           >
-            ← {t("Volver")}
+            ← {t("Back")}
           </button>
           <button onClick={onEdit} type="button" className="admin-btn-primary">
             ✏️ {t("Edit Profile")}
@@ -92,16 +92,16 @@ export default function JobProfileDetailContainer({
           {/* Section 1: Datos Básicos */}
           <div className="bg-white dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl p-6 space-y-4 shadow-sm">
             <h3 className="text-sm font-bold text-zinc-400 dark:text-zinc-550 uppercase tracking-wider flex items-center gap-2">
-              <span>💼</span> {t("Información Básica")}
+              <span>💼</span> {t("Basic Information")}
             </h3>
 
             <div className="space-y-2">
               <strong className="text-xs text-zinc-400 dark:text-zinc-500 block">
-                {t("Descripción Corta")}
+                {t("Short Description")}
               </strong>
               <p className="text-zinc-700 dark:text-zinc-300 text-sm leading-relaxed font-medium">
                 {data.short_description ||
-                  t("— Sin descripción corta registrada —")}
+                  t("No short description provided")}
               </p>
             </div>
           </div>
@@ -109,12 +109,12 @@ export default function JobProfileDetailContainer({
           {/* Section 2: Descripción Completa */}
           <div className="bg-white dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl p-6 space-y-4 shadow-sm">
             <h3 className="text-sm font-bold text-zinc-400 dark:text-zinc-555 uppercase tracking-wider flex items-center gap-2">
-              <span>📄</span> {t("Descripción Completa de la Vacante")}
+              <span>📄</span> {t("Full Description")}
             </h3>
 
             <div className="space-y-2">
               <strong className="text-xs text-zinc-400 dark:text-zinc-500 block">
-                {t("Detalle de Requisitos, Roles y Beneficios")}
+                {t("Details of Requirements, Roles, and Benefits")}
               </strong>
               {data.description ? (
                 <div className="text-zinc-750 dark:text-zinc-300 text-sm leading-relaxed whitespace-pre-wrap prose dark:prose-invert max-w-none">
@@ -122,7 +122,7 @@ export default function JobProfileDetailContainer({
                 </div>
               ) : (
                 <p className="text-zinc-400 dark:text-zinc-600 text-sm italic">
-                  {t("— No se proporcionó una descripción extendida —")}
+                  {t("No description provided")}
                 </p>
               )}
             </div>
@@ -134,13 +134,13 @@ export default function JobProfileDetailContainer({
           {/* Section 3: Especificaciones de IA (System Prompt) */}
           <div className="bg-emerald-50/20 dark:bg-emerald-955/5 border border-emerald-100/50 dark:border-emerald-900/20 rounded-2xl p-6 space-y-4 shadow-sm">
             <h3 className="text-sm font-bold text-emerald-700 dark:text-emerald-450 uppercase tracking-wider flex items-center gap-2">
-              <span>🤖</span> {t("Especificaciones de IA (Privado)")}
+              <span>🤖</span> {t("AI Specifications (Private)")}
             </h3>
 
             <div className="space-y-2">
               <p className="text-[10px] text-zinc-400 dark:text-zinc-500 leading-relaxed">
                 {t(
-                  "Criterios de evaluación y comportamiento del entrevistador virtual. No visible para candidatos.",
+                  "Evaluation criteria and behavior of the virtual interviewer. Not visible to candidates.",
                 )}
               </p>
               <div className="bg-zinc-900 dark:bg-zinc-950 p-4 rounded-xl border border-zinc-800/80 mt-2 max-h-[300px] overflow-y-auto">
@@ -154,41 +154,41 @@ export default function JobProfileDetailContainer({
           {/* Section 4: Parámetros del Proceso */}
           <div className="bg-white dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl p-6 space-y-4 shadow-sm">
             <h3 className="text-sm font-bold text-zinc-400 dark:text-zinc-555 uppercase tracking-wider flex items-center gap-2">
-              <span>⚙️</span> {t("Ajustes de la Evaluación")}
+              <span>⚙️</span> {t("Evaluation Settings")}
             </h3>
 
             <div className="grid grid-cols-2 gap-4 text-xs">
               <div className="space-y-1">
                 <span className="text-zinc-400 dark:text-zinc-500 block">
-                  {t("Límite de Preguntas")}
+                  {t("Questions Limit")}
                 </span>
                 <strong className="text-sm text-zinc-850 dark:text-white block font-bold">
                   {data.max_messages !== null
-                    ? `${data.max_messages} ${t("preguntas")}`
-                    : t("Ilimitado")}
+                    ? `${data.max_messages} ${t("questions")}`
+                    : t("Unlimited")}
                 </strong>
               </div>
 
               <div className="space-y-1">
                 <span className="text-zinc-400 dark:text-zinc-500 block">
-                  {t("Vigencia")}
+                  {t("Validity")}
                 </span>
                 <strong className="text-sm text-zinc-850 dark:text-white block font-bold">
                   {data.start_at || data.end_at ? (
                     <span className="space-y-1 block">
                       {data.start_at && (
                         <span className="block text-[11px]">
-                          {t("Desde")}: {formatDateOnly(data.start_at)}
+                          {t("From")}: {formatDateOnly(data.start_at)}
                         </span>
                       )}
                       {data.end_at && (
                         <span className="block text-[11px]">
-                          {t("Hasta")}: {formatDateOnly(data.end_at)}
+                          {t("To")}: {formatDateOnly(data.end_at)}
                         </span>
                       )}
                     </span>
                   ) : (
-                    t("Ilimitada")
+                    t("Unlimited")
                   )}
                 </strong>
               </div>

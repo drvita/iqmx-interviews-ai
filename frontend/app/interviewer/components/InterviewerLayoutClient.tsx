@@ -2,8 +2,8 @@
 
 import React, { useState } from "react";
 import InterviewerSidebarNav from "./InterviewerSidebarNav";
-
 import InterviewerHeaderBreadcrumb from "./InterviewerHeaderBreadcrumb";
+import { useTranslation } from "@/context/LanguageContext";
 
 interface InterviewerLayoutClientProps {
   children: React.ReactNode;
@@ -19,6 +19,7 @@ export default function InterviewerLayoutClient({
   userRoleName,
 }: InterviewerLayoutClientProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { t } = useTranslation();
 
   const closeMenu = () => setIsMobileMenuOpen(false);
 
@@ -71,12 +72,12 @@ export default function InterviewerLayoutClient({
         {/* Mobile Drawer Header with Close Button */}
         <div className="p-4 flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800">
           <span className="font-semibold text-sm tracking-wide text-zinc-900 dark:text-white">
-            Menu
+            {t("Menu")}
           </span>
           <button
             onClick={closeMenu}
             className="p-1.5 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800 focus:outline-none"
-            aria-label="Cerrar menú"
+            aria-label={t("Close Menu")}
           >
             <svg
               className="w-5 h-5"
@@ -129,7 +130,7 @@ export default function InterviewerLayoutClient({
           <button
             onClick={() => setIsMobileMenuOpen(true)}
             className="p-1.5 mr-3 rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white lg:hidden focus:outline-none"
-            aria-label="Abrir menú"
+            aria-label={t("Open Menu")}
           >
             <svg
               className="w-5 h-5"

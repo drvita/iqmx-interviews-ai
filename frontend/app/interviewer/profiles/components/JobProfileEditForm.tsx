@@ -59,7 +59,7 @@ export default function JobProfileEditForm({
       today.setHours(0, 0, 0, 0);
       const start = new Date(startDate + "T00:00:00");
       if (start < today) {
-        setError(t("La fecha de inicio no puede estar en el pasado."));
+        setError(t("Start date cannot be in the past."));
         return;
       }
     }
@@ -69,7 +69,7 @@ export default function JobProfileEditForm({
       today.setHours(0, 0, 0, 0);
       const end = new Date(endDate + "T23:59:59");
       if (end < today) {
-        setError(t("La fecha de vencimiento no puede estar en el pasado."));
+        setError(t("Expiration date cannot be in the past."));
         return;
       }
     }
@@ -78,7 +78,7 @@ export default function JobProfileEditForm({
       const start = new Date(startDate + "T00:00:00");
       const end = new Date(endDate + "T23:59:59");
       if (end < start) {
-        setError(t("La fecha de vencimiento (fin) no puede ser menor que la fecha de inicio."));
+        setError(t("Expiration date (end) cannot be before start date."));
         return;
       }
     }
@@ -116,7 +116,7 @@ export default function JobProfileEditForm({
           {t("Edit Job Profile Template")}
         </h2>
         <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-          {t("Modifique los campos correspondientes a la plantilla del puesto por secciones lógicas.")}
+          {t("Modify the corresponding fields of the job template by logical sections")}
         </p>
       </div>
 
@@ -138,7 +138,7 @@ export default function JobProfileEditForm({
             {/* Card 1: Datos Básicos */}
             <div className="bg-white dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl p-6 space-y-4 shadow-sm">
               <h3 className="text-sm font-bold text-zinc-900 dark:text-white border-b border-zinc-150 dark:border-zinc-800 pb-2">
-                {t("1. Información Básica")}
+                {t("1. Basic Information")}
               </h3>
 
               {/* Title */}
@@ -148,7 +148,7 @@ export default function JobProfileEditForm({
                 </label>
                 <input
                   type="text"
-                  placeholder={t("Ej. Auxiliar de Intendencia o Recepcionista")}
+                  placeholder={t("e.g. Janitorial Assistant or Receptionist")}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   required
@@ -163,7 +163,7 @@ export default function JobProfileEditForm({
                 </label>
                 <input
                   type="text"
-                  placeholder={t("Ej. Buscamos chofer con licencia vigente para entregas en CDMX.")}
+                  placeholder={t("e.g. We are looking for a driver with a valid license for deliveries in CDMX.")}
                   value={shortDescription}
                   onChange={(e) => setShortDescription(e.target.value)}
                   className="admin-form-input text-sm"
@@ -174,7 +174,7 @@ export default function JobProfileEditForm({
             {/* Card 2: Descripción Extendida */}
             <div className="bg-white dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl p-6 space-y-4 shadow-sm">
               <h3 className="text-sm font-bold text-zinc-900 dark:text-white border-b border-zinc-150 dark:border-zinc-800 pb-2">
-                {t("2. Descripción Completa de la Vacante")}
+                {t("2. Full Job Description")}
               </h3>
 
               {/* Description */}
@@ -183,7 +183,7 @@ export default function JobProfileEditForm({
                   {t("Description (Optional)")}
                 </label>
                 <textarea
-                  placeholder={t("Mencione las tareas del día a día, la zona de trabajo, el horario laboral, los requisitos mínimos (secundaria terminada, licencia mercantil) y las prestaciones ofrecidas...")}
+                  placeholder={t("Mention day-to-day tasks, work area, working hours, minimum requirements, and benefits...")}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   rows={8}
@@ -199,24 +199,24 @@ export default function JobProfileEditForm({
             {/* Card 3: Especificaciones de IA */}
             <div className="bg-emerald-50/10 dark:bg-emerald-955/5 border border-emerald-100/30 dark:border-emerald-900/20 rounded-2xl p-6 space-y-4 shadow-sm">
               <h3 className="text-sm font-bold text-emerald-700 dark:text-emerald-450 border-b border-emerald-100/40 dark:border-emerald-900/20 pb-2 flex items-center gap-1.5">
-                <span>🤖</span> {t("3. Especificaciones de la IA *")}
+                <span>🤖</span> {t("3. AI Specifications *")}
               </h3>
 
               {/* System Prompt */}
               <div className="space-y-1.5">
-                <label className="block text-[10px] font-semibold text-zinc-450 dark:text-zinc-500 uppercase tracking-wider">
-                  {t("System Prompt Confidencial")}
+                <label className="block text-[10px] font-semibold text-zinc-455 dark:text-zinc-500 uppercase tracking-wider">
+                  {t("Confidential System Prompt")}
                 </label>
                 <textarea
-                  placeholder={t("Ej. Evalúa si tiene trato amable con el cliente, pregúntale sobre su experiencia manejando conmutadores, o haz una simulación sobre cómo reaccionaría ante una entrega de mercancía retrasada...")}
+                  placeholder={t("e.g. Evaluate if they have a friendly treatment of clients, ask about experience...")}
                   value={systemPrompt}
                   onChange={(e) => setSystemPrompt(e.target.value)}
                   required
                   rows={10}
                   className="admin-form-input text-xs font-mono"
                 />
-                <p className="text-[10px] text-zinc-450 dark:text-zinc-500 leading-relaxed mt-1">
-                  {t("Este prompt determina las preguntas y criterios de evaluación. Los candidatos NO lo ven.")}
+                <p className="text-[10px] text-zinc-455 dark:text-zinc-500 leading-relaxed mt-1">
+                  {t("This prompt determines the questions and evaluation criteria. Candidates do NOT see it.")}
                 </p>
               </div>
             </div>
@@ -224,7 +224,7 @@ export default function JobProfileEditForm({
             {/* Card 4: Configuración */}
             <div className="bg-white dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl p-6 space-y-4 shadow-sm">
               <h3 className="text-sm font-bold text-zinc-900 dark:text-white border-b border-zinc-150 dark:border-zinc-800 pb-2 flex items-center gap-1.5">
-                <span>⚙️</span> {t("4. Ajustes del Proceso")}
+                <span>⚙️</span> {t("4. Process Settings")}
               </h3>
 
               {/* Max Messages */}

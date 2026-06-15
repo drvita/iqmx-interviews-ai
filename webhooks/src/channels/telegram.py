@@ -13,7 +13,7 @@ class TelegramChannel(BaseChannel):
             print("TELEGRAM_BOT_TOKEN is not set.")
             return
         url = f"{self.api_url}/sendMessage"
-        payload = {"chat_id": recipient_id, "text": text}
+        payload = {"chat_id": recipient_id, "text": text, "parse_mode": "MarkdownV2"}
         async with httpx.AsyncClient() as client:
             try:
                 response = await client.post(url, json=payload)

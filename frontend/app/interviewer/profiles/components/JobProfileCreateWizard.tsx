@@ -77,7 +77,7 @@ export default function JobProfileCreateWizard() {
       today.setHours(0, 0, 0, 0);
       const start = new Date(startDate + "T00:00:00");
       if (start < today) {
-        setError(t("La fecha de inicio no puede estar en el pasado."));
+        setError(t("Start date cannot be in the past."));
         setStep(4);
         return;
       }
@@ -88,7 +88,7 @@ export default function JobProfileCreateWizard() {
       today.setHours(0, 0, 0, 0);
       const end = new Date(endDate + "T23:59:59");
       if (end < today) {
-        setError(t("La fecha de vencimiento no puede estar en el pasado."));
+        setError(t("Expiration date cannot be in the past."));
         setStep(4);
         return;
       }
@@ -98,7 +98,7 @@ export default function JobProfileCreateWizard() {
       const start = new Date(startDate + "T00:00:00");
       const end = new Date(endDate + "T23:59:59");
       if (end < start) {
-        setError(t("La fecha de vencimiento (fin) no puede ser menor que la fecha de inicio."));
+        setError(t("Expiration date (end) cannot be before start date."));
         setStep(4);
         return;
       }
@@ -132,61 +132,61 @@ export default function JobProfileCreateWizard() {
     switch (step) {
       case 1:
         return {
-          title: t("Paso 1: Datos Básicos"),
-          subtitle: t("Identificación y Visibilidad"),
+          title: t("Step 1: Position Basics"),
+          subtitle: t("Identification and Visibility"),
           emoji: "💡",
           suggestions: [
             {
-              field: t("Título del puesto"),
-              text: t("Defina el nombre del puesto de forma clara y sencilla (por ejemplo, 'Auxiliar de Intendencia' o 'Recepcionista Bilingüe'). Evite siglas o términos complejos de oficina. Este es el principal título que verán los candidatos."),
+              field: t("Position Title"),
+              text: t("Define the position name clearly and simply (for example, 'Janitorial Assistant' or 'Bilingual Receptionist'). Avoid acronyms or complex office terms. This is the main title candidates will see."),
             },
             {
-              field: t("Descripción corta"),
-              text: t("Es una breve oración (1 o 2 renglones) que resume el puesto para mostrarse en el portal público de vacantes y búsquedas rápidas. Optimícela para llamar la atención."),
+              field: t("Short Description"),
+              text: t("It is a brief sentence (1 or 2 lines) summarizing the position to be shown on the public vacancies portal and quick searches. Optimize it to catch attention."),
             },
           ],
         };
       case 2:
         return {
-          title: t("Paso 2: Descripción Completa"),
-          subtitle: t("Detalles del Rol y Requisitos"),
+          title: t("Step 2: Full Job Description"),
+          subtitle: t("Role Details and Requirements"),
           emoji: "📝",
           suggestions: [
             {
-              field: t("Actividades y Requisitos"),
-              text: t("Especifique claramente qué actividades hará en el día a día (por ejemplo: limpieza de áreas comunes, entrega de mercancía, atención de conmutador) y qué requiere del candidato (licencia de conducir tipo A, secundaria terminada). Esto ayuda a la IA a guiar la entrevista."),
+              field: t("Activities and Requirements"),
+              text: t("Clearly specify what daily activities they will do (for example: cleaning common areas, delivery of goods, switchboard attendance) and what they require from the candidate (driver license type A, high school completed). This helps the AI guide the interview."),
             },
             {
-              field: t("Horarios y Beneficios"),
-              text: t("Mencione el sueldo mensual ofrecido, el horario laboral (por ejemplo, de lunes a viernes de 9 a 6) y las prestaciones (IMSS, vales de despensa, caja de ahorro)."),
+              field: t("Schedules and Benefits"),
+              text: t("Mention the monthly salary offered, the working hours (for example, Monday to Friday from 9 to 6) and benefits (IMSS, grocery vouchers, savings fund)."),
             },
           ],
         };
       case 3:
         return {
-          title: t("Paso 3: Especificaciones de la IA"),
-          subtitle: t("Guías del Entrevistador Virtual"),
+          title: t("Step 3: AI Interviewer Specifications"),
+          subtitle: t("Virtual Interviewer Guidelines"),
           emoji: "🤖",
           suggestions: [
             {
-              field: t("¿Qué son las especificaciones?"),
-              text: t("Este campo dicta cómo se comportará la IA con el candidato. A diferencia de la descripción del puesto, esta sección es CONFIDENCIAL; los candidatos nunca la verán."),
+              field: t("What are the specifications?"),
+              text: t("This field dictates how the AI will behave with the candidate. Unlike the job description, this section is CONFIDENCIAL; candidates will never see it."),
             },
             {
-              field: t("Sugerencias de guía"),
-              text: t("Indique a la IA qué cualidades o habilidades evaluar (por ejemplo: 'evalúa su facilidad de palabra y trato amable, pregúntale por sus rutas y tiempos de transporte habituales, o simula la llamada de un cliente molesto para ver cómo reacciona')."),
+              field: t("Guideline suggestions"),
+              text: t("Instruct the AI on what qualities or skills to evaluate (e.g. 'evaluate their ease of speech and friendly treatment, ask them about their usual routes and transport times, or simulate a call from an angry client to see how they react')."),
             },
           ],
         };
       case 4:
         return {
-          title: t("Paso 4: Configuraciones"),
-          subtitle: t("Límites del Proceso de Evaluación"),
+          title: t("Step 4: Settings"),
+          subtitle: t("Evaluation Process Limits"),
           emoji: "⚙️",
           suggestions: [
             {
-              field: t("Límite de preguntas"),
-              text: t("Determine cuántas preguntas le hará la IA al candidato. Para puestos generales o de servicios, de 8 a 10 preguntas son ideales para una entrevista rápida de 10 a 15 minutos."),
+              field: t("Questions Limit"),
+              text: t("Determine how many questions the AI will ask the candidate. For general or service positions, 8 to 10 questions are ideal for a quick 10 to 15 minute interview."),
             },
           ],
         };
@@ -205,7 +205,7 @@ export default function JobProfileCreateWizard() {
           {t("Configure New Job Profile")}
         </h2>
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          {t("Cree una nueva plantilla guiada paso a paso para configurar los parámetros de evaluación de la IA.")}
+          {t("Create a new vacancy profile step-by-step to configure AI evaluation settings.")}
         </p>
       </div>
 
@@ -253,19 +253,19 @@ export default function JobProfileCreateWizard() {
               <span
                 className={`text-[9px] font-bold uppercase tracking-wider transition-colors duration-300 ${
                   isActive
-                    ? "text-emerald-600 dark:text-emerald-505"
+                    ? "text-emerald-600 dark:text-emerald-550"
                     : isCompleted
                     ? "text-emerald-500"
                     : "text-zinc-400 dark:text-zinc-500"
                 }`}
               >
                 {currentStepIdx === 1
-                  ? t("Básicos")
+                  ? t("Basics")
                   : currentStepIdx === 2
-                  ? t("Descripción")
+                  ? t("Description")
                   : currentStepIdx === 3
-                  ? t("Especificaciones")
-                  : t("Ajustes")}
+                  ? t("Specifications")
+                  : t("Settings")}
               </span>
             </button>
           );
@@ -300,7 +300,7 @@ export default function JobProfileCreateWizard() {
                   </label>
                   <input
                     type="text"
-                    placeholder={t("Ej. Auxiliar de Intendencia o Recepcionista")}
+                    placeholder={t("e.g. Janitorial Assistant or Receptionist")}
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     required
@@ -315,7 +315,7 @@ export default function JobProfileCreateWizard() {
                   </label>
                   <input
                     type="text"
-                    placeholder={t("Ej. Buscamos chofer con licencia vigente para entregas en CDMX.")}
+                    placeholder={t("e.g. We are looking for a driver with a valid license for deliveries in CDMX.")}
                     value={shortDescription}
                     onChange={(e) => setShortDescription(e.target.value)}
                     className="admin-form-input text-sm"
@@ -337,7 +337,7 @@ export default function JobProfileCreateWizard() {
                     {t("Description (Optional)")}
                   </label>
                   <textarea
-                    placeholder={t("Mencione las tareas del día a día, la zona de trabajo, el horario laboral, los requisitos mínimos (secundaria terminada, licencia mercantil) y las prestaciones ofrecidas...")}
+                    placeholder={t("Mention day-to-day tasks, work area, working hours, minimum requirements, and benefits...")}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     rows={8}
@@ -360,7 +360,7 @@ export default function JobProfileCreateWizard() {
                     {t("Specifications (System Prompt) *")}
                   </label>
                   <textarea
-                    placeholder={t("Ej. Evalúa si tiene trato amable con el cliente, pregúntale sobre su experiencia manejando conmutadores, o haz una simulación sobre cómo reaccionaría ante una entrega de mercancía retrasada...")}
+                    placeholder={t("e.g. Evaluate if they have a friendly treatment of clients, ask about experience...")}
                     value={systemPrompt}
                     onChange={(e) => setSystemPrompt(e.target.value)}
                     required
@@ -368,7 +368,7 @@ export default function JobProfileCreateWizard() {
                     className="admin-form-input text-sm font-mono"
                   />
                   <p className="text-[10px] text-zinc-450 dark:text-zinc-500 mt-1 leading-relaxed">
-                    {t("Estas instrucciones configuran el criterio de evaluación de la IA. Son privadas y los candidatos no pueden verlas.")}
+                    {t("These instructions configure the AI evaluation criteria. They are private and candidates cannot see them.")}
                   </p>
                 </div>
               </div>
