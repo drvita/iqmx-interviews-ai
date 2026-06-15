@@ -5,7 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslation } from "@/context/LanguageContext";
 
-export default function InterviewerSidebarNav() {
+interface InterviewerSidebarNavProps {
+  onClose?: () => void;
+}
+
+export default function InterviewerSidebarNav({ onClose }: InterviewerSidebarNavProps) {
   const pathname = usePathname();
   const { t } = useTranslation();
 
@@ -19,6 +23,7 @@ export default function InterviewerSidebarNav() {
       {/* Overview / Dashboard */}
       <Link
         href="/interviewer"
+        onClick={onClose}
         className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all group ${
           isHomeActive
             ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-white"
@@ -48,6 +53,7 @@ export default function InterviewerSidebarNav() {
       {/* Job Profiles / Vacancies */}
       <Link
         href="/interviewer/profiles"
+        onClick={onClose}
         className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all group ${
           isProfilesActive
             ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-white"
@@ -77,6 +83,7 @@ export default function InterviewerSidebarNav() {
       {/* Interviews */}
       <Link
         href="/interviewer/interviews"
+        onClick={onClose}
         className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all group ${
           isInterviewsActive
             ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-white"
@@ -109,6 +116,7 @@ export default function InterviewerSidebarNav() {
       {/* Go to Portal */}
       <Link
         href="/"
+        onClick={onClose}
         className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all group text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-900/50 dark:hover:text-zinc-50"
       >
         <svg
