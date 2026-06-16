@@ -30,19 +30,20 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nextjs
 
-# Install production dependencies only (including full next and proxy modules)
-COPY package.json package-lock.json* ./
-RUN npm ci --only=production
-
-# Copy build output, static assets, and custom server
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/server.js ./server.js
-
-# Set up proper directory permissions
-RUN chown -R nextjs:nodejs /app
+# Ensure the workdir is owned by nextjs
+RUN chown nextjs:nodejs /app
 
 USER nextjs
+
+# Install production dependencies under nextjs user
+COPY --chown=nextjs:nodejs package.json package-lock.json* ./
+RUN npm ci --only=production
+
+# Copy build output, static assets, and custom server with correct ownership
+COPY --chown=nextjs:nodejs --from=builder /app/.next ./.next
+COPY --chown=nextjs:nodejs --from=builder /app/public ./public
+COPY --chown=nextjs:nodejs --from=builder /app/server.js ./server.js
+
 EXPOSE 3000
 ENV PORT=3000
 
