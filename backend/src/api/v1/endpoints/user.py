@@ -551,12 +551,17 @@ async def unlink_provider(
         internal_secret = os.getenv("INTERNAL_API_SECRET", "")
         try:
             async with httpx.AsyncClient() as client:
-                await client.delete(
+                response = await client.delete(
                     f"{webhooks_url}/api/v1/webhooks/internal/delete-thread",
                     json={"thread_id": thread_id},
                     headers={"X-Internal-Secret": internal_secret},
                     timeout=5.0
                 )
+                if response.status_code != 200:
+                    logging.getLogger(__name__).error(
+                        f"Webhook thread deletion failed for {thread_id}. "
+                        f"Status: {response.status_code}, Response: {response.text}"
+                    )
         except Exception as e:
             logging.getLogger(__name__).error(f"Error notifying webhook to delete thread {thread_id}: {e}")
 
@@ -596,12 +601,17 @@ async def delete_user_identity(
     internal_secret = os.getenv("INTERNAL_API_SECRET", "")
     try:
         async with httpx.AsyncClient() as client:
-            await client.delete(
+            response = await client.delete(
                 f"{webhooks_url}/api/v1/webhooks/internal/delete-thread",
                 json={"thread_id": thread_id},
                 headers={"X-Internal-Secret": internal_secret},
                 timeout=5.0
             )
+            if response.status_code != 200:
+                logging.getLogger(__name__).error(
+                    f"Webhook thread deletion failed for {thread_id}. "
+                    f"Status: {response.status_code}, Response: {response.text}"
+                )
     except Exception as e:
         logging.getLogger(__name__).error(f"Error notifying webhook to delete thread {thread_id}: {e}")
 

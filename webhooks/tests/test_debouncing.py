@@ -1,7 +1,7 @@
 import pytest
 import asyncio
 from unittest.mock import patch, MagicMock, AsyncMock
-from src.api.v1.endpoints.webhooks import debounce_and_process
+from src.services.debouncer import debounce_and_process
 
 # Mock Redis class to isolate tests from actual Redis instance
 class MockRedis:
@@ -57,9 +57,9 @@ async def test_debounce_and_process_success():
     mock_response.content = "Hola de vuelta, ¿en qué te puedo ayudar?"
     mock_state = {"messages": [mock_response]}
 
-    with patch("src.api.v1.endpoints.webhooks.get_channel", return_value=mock_channel), \
-         patch("src.api.v1.endpoints.webhooks.get_redis_client", return_value=redis_mock), \
-         patch("src.api.v1.endpoints.webhooks.graph.invoke", return_value=mock_state):
+    with patch("src.services.debouncer.get_channel", return_value=mock_channel), \
+         patch("src.services.debouncer.get_redis_client", return_value=redis_mock), \
+         patch("src.services.debouncer.graph.invoke", return_value=mock_state):
          
         # Execute debouncing worker with a small wait window to run fast
         await debounce_and_process(
@@ -95,8 +95,8 @@ async def test_debounce_and_process_obsolete():
     mock_channel.send_typing = AsyncMock()
     mock_channel.send_message = AsyncMock()
 
-    with patch("src.api.v1.endpoints.webhooks.get_channel", return_value=mock_channel), \
-         patch("src.api.v1.endpoints.webhooks.get_redis_client", return_value=redis_mock):
+    with patch("src.services.debouncer.get_channel", return_value=mock_channel), \
+         patch("src.services.debouncer.get_redis_client", return_value=redis_mock):
          
         # Execute debouncing worker for the old obsolete message
         await debounce_and_process(

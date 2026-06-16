@@ -14,7 +14,7 @@ import {
   downloadCvAction
 } from "@/app/auth/actions";
 import { useTranslation } from "@/context/LanguageContext";
-import LinkedIdentitiesCard from "@/app/admin/profile/components/LinkedIdentitiesCard";
+import TelegramLinkingCard from "@/components/TelegramLinkingCard";
 
 interface ProfileContainerProps {
   currentUser: UserMeResponse;
@@ -32,6 +32,9 @@ export default function ProfileContainer({
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"profile" | "cv" | "security" | "integrations">("profile");
   const { t, setLang } = useTranslation();
+
+  const isTelegramLinked =
+    currentUser.identities?.some((id) => id.provider === "telegram") || false;
   
   // Loading & Message States
   const [loading, setLoading] = useState(false);
@@ -306,7 +309,7 @@ export default function ProfileContainer({
           { key: "profile", label: t("Personal Details"), icon: "👤" },
           { key: "cv", label: t("Curriculum Vitae"), icon: "📄" },
           { key: "security", label: t("Security & Auth"), icon: "🔑" },
-          ...(onDeleteIdentity ? [{ key: "integrations", label: t("Integrations"), icon: "🔗" }] : []),
+          { key: "integrations", label: t("Integrations"), icon: "🔗" },
         ].map((tab) => (
 
           <button
@@ -703,21 +706,8 @@ export default function ProfileContainer({
         )}
 
         {/* TAB 4: Integrations */}
-        {activeTab === "integrations" && onDeleteIdentity && (
-          <div className="space-y-4">
-            <div className="space-y-1.5">
-              <h3 className="text-base font-bold text-slate-950 dark:text-white">
-                {t("Linked Accounts")}
-              </h3>
-              <p className="text-xs text-slate-455 dark:text-slate-500">
-                {t("Manage your external platform integrations. Removing a linked account will also clear your conversation history with the bot.")}
-              </p>
-            </div>
-            <LinkedIdentitiesCard
-              initialIdentities={currentUser.identities ?? []}
-              onDelete={onDeleteIdentity}
-            />
-          </div>
+        {activeTab === "integrations" && (
+          <TelegramLinkingCard initialLinked={isTelegramLinked} telegramUsername="iqissAdminBot" />
         )}
       </div>
     </div>

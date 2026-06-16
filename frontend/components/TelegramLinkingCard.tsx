@@ -2,7 +2,10 @@
 
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "@/context/LanguageContext";
-import { requestTelegramCodeAction, unlinkProviderAction } from "../actions";
+import {
+  requestTelegramCodeAction,
+  unlinkProviderAction,
+} from "@/lib/profile-actions";
 
 interface TelegramLinkingCardProps {
   initialLinked: boolean;
@@ -20,6 +23,11 @@ export default function TelegramLinkingCard({
   const [timeLeft, setTimeLeft] = useState<number>(0); // in seconds
   const [error, setError] = useState<string | null>(null);
 
+  // Sync state if initialLinked prop changes
+  useEffect(() => {
+    setIsLinked(initialLinked);
+  }, [initialLinked]);
+
   // Restore active code from localStorage on mount
   useEffect(() => {
     const savedCode = localStorage.getItem("telegram_link_code");
@@ -28,7 +36,9 @@ export default function TelegramLinkingCard({
     if (savedCode && savedExpiresAt) {
       const expiresAt = new Date(savedExpiresAt);
       const now = new Date();
-      const diffSeconds = Math.floor((expiresAt.getTime() - now.getTime()) / 1000);
+      const diffSeconds = Math.floor(
+        (expiresAt.getTime() - now.getTime()) / 1000,
+      );
 
       if (diffSeconds > 0) {
         setCode(savedCode);
@@ -70,7 +80,9 @@ export default function TelegramLinkingCard({
       setCode(result.code);
       const expiresAt = new Date(result.expires_at);
       const now = new Date();
-      const diffSeconds = Math.floor((expiresAt.getTime() - now.getTime()) / 1000);
+      const diffSeconds = Math.floor(
+        (expiresAt.getTime() - now.getTime()) / 1000,
+      );
       setTimeLeft(diffSeconds > 0 ? diffSeconds : 900);
 
       // Save to localStorage so it persists across page reloads
@@ -89,7 +101,6 @@ export default function TelegramLinkingCard({
   };
 
   const handleUnlink = async () => {
-
     if (!confirm(t("Are you sure you want to unlink your Telegram channel?"))) {
       return;
     }
@@ -120,7 +131,7 @@ export default function TelegramLinkingCard({
   return (
     <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl shadow-xl overflow-hidden relative backdrop-blur-md">
       <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-sky-500/30 to-violet-500/30" />
-      
+
       <div className="p-6 sm:p-8 space-y-6">
         {/* Header */}
         <div className="flex items-center gap-4">
@@ -132,7 +143,7 @@ export default function TelegramLinkingCard({
               {t("Telegram Integration")}
             </h3>
             <p className="text-[11px] text-zinc-400">
-              {t("Link your administrative user account with Telegram for secure alerts.")}
+              {t("Link your user account with Telegram for secure alerts.")}
             </p>
           </div>
         </div>
@@ -158,13 +169,17 @@ export default function TelegramLinkingCard({
                   {t("Active Connection")}
                 </p>
                 <p className="text-[11px] text-zinc-400 mt-0.5 truncate">
-                  {t("Your account is linked with Telegram bot @{username}").replace("{username}", telegramUsername)}
+                  {t(
+                    "Your account is linked with Telegram bot @{username}",
+                  ).replace("{username}", telegramUsername)}
                 </p>
               </div>
             </div>
 
             <p className="text-[11px] text-zinc-400 leading-relaxed">
-              {t("You will receive administrative alerts directly. To transfer the connection to another channel or to stop receiving alerts, unlink your account below.")}
+              {t(
+                "You will receive alerts directly. To transfer the connection to another channel or to stop receiving alerts, unlink your account below.",
+              )}
             </p>
 
             <button
@@ -190,7 +205,12 @@ export default function TelegramLinkingCard({
 
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-[10px] text-zinc-400">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping" />
-                <span>{t("Expires in {time}").replace("{time}", formatTime(timeLeft))}</span>
+                <span>
+                  {t("Expires in {time}").replace(
+                    "{time}",
+                    formatTime(timeLeft),
+                  )}
+                </span>
               </div>
             </div>
 
@@ -215,10 +235,12 @@ export default function TelegramLinkingCard({
                   <code className="px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-white font-mono text-[10px]">
                     /vincular
                   </code>{" "}
-                  {t("or ask Diana: 'Diana, vincula mi cuenta administrativa'.")}
+                  {t("or ask Diana: 'Diana, vincula mi cuenta'.")}
                 </li>
                 <li>
-                  {t("Provide your account email and the 5-character verification code displayed above when prompted.")}
+                  {t(
+                    "Provide your account email and the 5-character verification code displayed above when prompted.",
+                  )}
                 </li>
               </ol>
             </div>
@@ -234,7 +256,9 @@ export default function TelegramLinkingCard({
           /* STATE 1: Not linked, default */
           <div className="space-y-4">
             <p className="text-[11px] text-zinc-400 leading-relaxed">
-              {t("Link your profile to receive administrative updates, candidates evaluations and log notifications directly on your mobile device through our automated AI Telegram bot.")}
+              {t(
+                "Link your profile to receive updates, evaluations and notifications directly on your mobile device through our automated AI Telegram bot.",
+              )}
             </p>
 
             <button

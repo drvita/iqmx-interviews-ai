@@ -1,12 +1,11 @@
 import React from "react";
-import { notFound, redirect } from "next/navigation";
-import { 
-  getCurrentUserAction, 
-  getUserProfileAction, 
-  getUserCvsAction 
+import { redirect } from "next/navigation";
+import {
+  getCurrentUserAction,
+  getUserProfileAction,
+  getUserCvsAction,
 } from "@/app/auth/actions";
 import ProfileContainer from "./components/ProfileContainer";
-import { deleteIdentityAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -23,13 +22,11 @@ export default async function CandidateProfilePage() {
 
   return (
     <div className="max-w-3xl mx-auto px-6 py-12">
-      <ProfileContainer 
+      <ProfileContainer
         currentUser={currentUser}
-        initialProfile={profile} 
+        initialProfile={profile}
         initialCvs={cvs}
-        onDeleteIdentity={deleteIdentityAction}
       />
     </div>
   );
 }
-
