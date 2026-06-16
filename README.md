@@ -105,6 +105,23 @@ El sistema cuenta con tres roles principales que controlan el acceso a los módu
 *   **Instrucciones y Prompting:**
     *   Los prompts de sistema no deben estar hardcodeados en el agente. Deben heredarse dinámicamente del campo `system_prompt` correspondiente al `JobProfile` de la entrevista activa para permitir personalización por vacante.
 
+### 4. Seguridad y Monitoreo de Producción (Fases 1, 2 y 5)
+*   **Freno de Arranque Seguro (Startup Protection):** Si `APP_ENV == "production"`, el sistema valida automáticamente durante el evento de inicio (`startup`) que los secretos críticos (`JWT_SECRET`, `INTERNAL_API_SECRET`, `MAGIC_LINK_SECRET`, `TELEGRAM_WEBHOOK_SECRET`) no contengan valores vacíos ni valores inseguros por defecto (como `"super-secret-key-change-it-in-production"`). En caso de configuraciones inseguras, el arranque fallará inmediatamente previniendo despliegues inseguros.
+*   **CORS y Orígenes Permitidos:** En producción, se restringen los orígenes CORS mediante la variable de entorno `CORS_ORIGINS` (separados por coma). En desarrollo local, se permiten los puertos locales por defecto para facilitar pruebas.
+*   **Firma de Webhooks de Telegram:** Se valida de forma estricta la cabecera `X-Telegram-Bot-Api-Secret-Token` utilizando `hmac.compare_digest` contra `TELEGRAM_WEBHOOK_SECRET`. En producción, cualquier petición sin un token válido es rechazada con un código `HTTP 403 Forbidden`.
+*   **Políticas de Complejidad de Contraseña:** Las contraseñas creadas en el registro de usuarios deben cumplir estrictamente con los siguientes requisitos: mínimo 8 caracteres, al menos una mayúscula, una minúscula, un número y un carácter especial.
+*   **Monitoreo en Tiempo Real (Sentry):** La integración con **Sentry** está activa y configurada en producción.
+    *   Sentry **solo** se inicializará si `SENTRY_DSN` está configurado y el entorno es explícitamente `APP_ENV=production`. En desarrollo local se mantiene apagado para no enviar trazas innecesarias.
+    *   Existe un endpoint seguro `/api/sentry-debug` para gatillar una excepción intencional y validar el monitoreo.
+
+### 5. Gestión de Almacenamiento (Local y S3 - Fase 3)
+*   **Capa de Almacenamiento Unificada:** Toda la persistencia, lectura y eliminación de archivos físicos (CVs de candidatos, audios de la entrevista) debe enrutarse a través del servicio de almacenamiento unificado [storage.py](file:///Users/laclavees12345/code/iqissmexico/Interview/backend/src/services/storage.py) llamando a `get_storage_service()`.
+    *   **Prohibido** realizar operaciones directas de escritura en disco (`open`, `shutil.copyfileobj`) o eliminación directa en disco (`os.remove`) en las rutas de negocio del API.
+*   **Aislamiento por Ambiente:** Cuando se utiliza el almacenamiento en la nube, los archivos se estructuran automáticamente en subcarpetas dentro del bucket de S3 utilizando el entorno de la aplicación como prefijo (`{APP_ENV}/cvs/...` o `{APP_ENV}/audios/...`). Esto permite limpiar los archivos de pruebas (`development/`) sin afectar producción.
+*   **Configuración del Proveedor:**
+    *   `STORAGE_PROVIDER=local`: (Por defecto) Guarda los archivos de manera local en el volumen Docker montado bajo `/media`.
+    *   `STORAGE_PROVIDER=s3`: Sube los archivos directamente a AWS S3 utilizando la librería `boto3`. Requiere configurar `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_S3_BUCKET_NAME` y `AWS_S3_REGION_NAME` en su archivo de variables de entorno.
+
 ---
 
 ## 🛠️ Desarrollo Local (Setup del Proyecto)

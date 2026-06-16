@@ -1,14 +1,42 @@
 import os
 import time
-from fastapi import APIRouter, Request, BackgroundTasks
+import hmac
+import logging
+from fastapi import APIRouter, Request, BackgroundTasks, HTTPException, status
 from src.db.redis import get_redis_client
 from src.services.debouncer import debounce_and_process
+from src.core.config import settings
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
 @router.post("/telegram")
 async def webhook_telegram(request: Request, background_tasks: BackgroundTasks):
-    """Webhook for Telegram"""
+    """Webhook for Telegram with secret token verification"""
+    # Verify Telegram X-Telegram-Bot-Api-Secret-Token header
+    telegram_secret = settings.TELEGRAM_WEBHOOK_SECRET
+    client_token = request.headers.get("X-Telegram-Bot-Api-Secret-Token")
+    
+    if settings.APP_ENV == "production":
+        if not client_token or not hmac.compare_digest(client_token, telegram_secret):
+            logger.warning("Rejected unauthorized Telegram webhook request (token mismatch/missing).")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Forbidden: Invalid webhook secret token"
+            )
+    else:
+        # In development, only validate if secret is configured
+        if telegram_secret:
+            if not client_token or not hmac.compare_digest(client_token, telegram_secret):
+                logger.warning("Rejected Telegram webhook request in dev (token mismatch).")
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Forbidden: Invalid webhook secret token"
+                )
+        else:
+            logger.warning("TELEGRAM_WEBHOOK_SECRET is not configured. Webhook request permitted without validation.")
+
     try:
         data = await request.json()
         print("Data:", data)

@@ -3,6 +3,7 @@ import hmac
 from fastapi import APIRouter, Request, Header, HTTPException, status
 from src.db.session import engine
 from sqlalchemy import text
+from src.core.config import settings
 
 router = APIRouter()
 
@@ -15,7 +16,7 @@ async def delete_thread_checkpoints(
     Internal endpoint to purge all LangGraph checkpoint data for a given thread_id.
     Called by the backend after a user identity is deleted.
     """
-    internal_secret = os.getenv("INTERNAL_API_SECRET", "super-secret-key-change-it-in-production")
+    internal_secret = settings.INTERNAL_API_SECRET
     if not x_internal_secret or not hmac.compare_digest(x_internal_secret, internal_secret):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

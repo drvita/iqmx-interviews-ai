@@ -1,10 +1,13 @@
 import bcrypt
 import os
 import jwt
+import secrets
+import string
 from datetime import datetime, timedelta, timezone
+from src.core.config import settings
 
-SECRET_KEY = os.getenv("JWT_SECRET", "super-secret-key-change-it-in-production")
-ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
+SECRET_KEY = settings.JWT_SECRET
+ALGORITHM = settings.JWT_ALGORITHM
 
 def hash_password(password: str) -> str:
     """
@@ -21,11 +24,8 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
         return False
     return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("utf-8"))
 
-
 def generate_random_password(length: int = 16) -> str:
     """Generates a secure random password containing uppercase, lowercase, numbers, and symbols."""
-    import secrets
-    import string
     alphabet = string.ascii_letters + string.digits + "!@#$%^&*()-_=+"
     while True:
         password = ''.join(secrets.choice(alphabet) for _ in range(length))
@@ -34,8 +34,6 @@ def generate_random_password(length: int = 16) -> str:
                 and any(c.isdigit() for c in password)
                 and any(c in "!@#$%^&*()-_=+" for c in password)):
             return password
-
-
 
 def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
     """

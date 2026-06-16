@@ -14,7 +14,7 @@ def test_login_success(client, db_session):
         role_id=role.id,
         full_name="Alice Recruiter",
         email="alice.recruiter@example.com",
-        password_hash=hash_password("recruiterpassword"),
+        password_hash=hash_password("RecruiterPass123!"),
         is_active=True
     )
     db_session.add(user)
@@ -24,7 +24,7 @@ def test_login_success(client, db_session):
     # 2. Login request with headers
     login_payload = {
         "email": "alice.recruiter@example.com",
-        "password": "recruiterpassword"
+        "password": "RecruiterPass123!"
     }
     headers = {
         "x-forwarded-for": "203.0.113.195",
@@ -61,7 +61,7 @@ def test_login_incorrect_password(client, db_session):
         role_id=role.id,
         full_name="Alice Recruiter",
         email="alice.recruiter@example.com",
-        password_hash=hash_password("recruiterpassword"),
+        password_hash=hash_password("RecruiterPass123!"),
         is_active=True
     )
     db_session.add(user)
@@ -70,7 +70,7 @@ def test_login_incorrect_password(client, db_session):
     # Login with wrong password
     login_payload = {
         "email": "alice.recruiter@example.com",
-        "password": "wrongpassword"
+        "password": "WrongPass123!"
     }
     response = client.post("/api/auth/login", json=login_payload)
     assert response.status_code == 401
@@ -80,7 +80,7 @@ def test_login_user_not_found(client, db_session):
     # Try to login with non-existent email
     login_payload = {
         "email": "ghost@example.com",
-        "password": "somepassword"
+        "password": "SomePass123!"
     }
     response = client.post("/api/auth/login", json=login_payload)
     assert response.status_code == 401
@@ -96,7 +96,7 @@ def test_get_me_success(client, db_session):
         role_id=role.id,
         full_name="John Candidate",
         email="john.candidate@example.com",
-        password_hash=hash_password("candidatepassword"),
+        password_hash=hash_password("CandidatePass123!"),
         is_active=True
     )
     db_session.add(user)
@@ -106,7 +106,7 @@ def test_get_me_success(client, db_session):
     # 2. Authenticate
     login_payload = {
         "email": "john.candidate@example.com",
-        "password": "candidatepassword"
+        "password": "CandidatePass123!"
     }
     login_response = client.post("/api/auth/login", json=login_payload)
     token = login_response.json()["access_token"]
@@ -143,7 +143,7 @@ def test_register_success(client, db_session):
     register_payload = {
         "full_name": "New Candidate",
         "email": "new.candidate@example.com",
-        "password": "candidatepass123"
+        "password": "CandidatePass123!"
     }
 
     # 1. Register candidate
@@ -156,7 +156,7 @@ def test_register_success(client, db_session):
     # 2. Login to verify password hash works
     login_payload = {
         "email": "new.candidate@example.com",
-        "password": "candidatepass123"
+        "password": "CandidatePass123!"
     }
     login_response = client.post("/api/auth/login", json=login_payload)
     assert login_response.status_code == 200
@@ -175,7 +175,7 @@ def test_register_email_exists(client, db_session):
         role_id=role.id,
         full_name="Existing User",
         email="existing@example.com",
-        password_hash=hash_password("password123"),
+        password_hash=hash_password("PasswordPass123!"),
         is_active=True
     )
     db_session.add(user)
@@ -184,7 +184,7 @@ def test_register_email_exists(client, db_session):
     register_payload = {
         "full_name": "Another User",
         "email": "existing@example.com",
-        "password": "newpassword123"
+        "password": "NewPasswordPass123!"
     }
     response = client.post("/api/auth/register", json=register_payload)
     assert response.status_code == 400
@@ -202,7 +202,7 @@ def test_register_interviewer_success(client, db_session):
     register_payload = {
         "full_name": "New Interviewer",
         "email": "new.interviewer@example.com",
-        "password": "interviewerpass123",
+        "password": "InterviewerPass123!",
         "role": "Interviewer",
         "company_name": "IQISSMexico  Inc"
     }
@@ -225,7 +225,7 @@ def test_register_interviewer_missing_company(client, db_session):
     register_payload = {
         "full_name": "New Interviewer",
         "email": "new.interviewer.fail@example.com",
-        "password": "interviewerpass123",
+        "password": "InterviewerPass123!",
         "role": "Interviewer",
         "company_name": "   "  # Empty company name
     }
@@ -251,7 +251,7 @@ def test_register_interviewer_duplicate_company_normalization(client, db_session
     register_payload = {
         "full_name": "New Recruiter",
         "email": "another.recruiter@example.com",
-        "password": "interviewerpass123",
+        "password": "InterviewerPass123!",
         "role": "Interviewer",
         "company_name": "ÍQÍSSMêxícó   Iñc"  # Same normalized name
     }
@@ -264,11 +264,41 @@ def test_register_invalid_role(client, db_session):
     register_payload = {
         "full_name": "Fake Admin",
         "email": "fake.admin@example.com",
-        "password": "adminpass123",
+        "password": "AdminPass123!",
         "role": "Admin"
     }
     response = client.post("/api/auth/register", json=register_payload)
     assert response.status_code == 400
     assert response.json()["detail"] == "Only Candidate and Interviewer roles can register"
+
+
+def test_register_weak_passwords(client, db_session):
+    # Ensure Candidate role exists
+    role = db_session.query(Role).filter(Role.name == "Candidate").first()
+    if not role:
+        role = Role(name="Candidate", description="Interviews candidate")
+        db_session.add(role)
+        db_session.commit()
+
+    weak_passwords = [
+        "short",                # Too short
+        "nouppercase123!",       # Missing uppercase
+        "NOLOWERCASE123!",       # Missing lowercase
+        "NoSpecialChar123",      # Missing special character
+        "NoDigitsHere!"          # Missing digits
+    ]
+
+    for pwd in weak_passwords:
+        register_payload = {
+            "full_name": "Test User",
+            "email": f"test.pwd.{weak_passwords.index(pwd)}@example.com",
+            "password": pwd
+        }
+        response = client.post("/api/auth/register", json=register_payload)
+        assert response.status_code == 422
+        # Verify the error detail mentions the password field
+        errors = response.json()["detail"]
+        assert any("password" in err["loc"] for err in errors)
+
 
 

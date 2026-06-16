@@ -1,12 +1,14 @@
-from datetime import timedelta
 import os
 import hmac
 import hashlib
 import json
+import unicodedata
+import re
+from datetime import timedelta, datetime
 from fastapi import APIRouter, Depends, HTTPException, status, Request, Header
 from sqlalchemy.orm import Session, joinedload
-from pydantic import BaseModel
-
+from pydantic import BaseModel, field_validator
+from src.core.config import settings
 from src.db.session import get_db
 from src.db.redis import get_redis_client
 from src.crud import user as crud_user
@@ -16,14 +18,12 @@ from src.models.role import Role
 from src.schemas.user import UserCreate, UserResponse, UserDetailResponse
 from src.api.deps import get_current_user
 from src.models.user import User
-
-import unicodedata
-import re
 from src.core.security import hash_password, generate_random_password
 from src.models.partner import Partner
 from src.lib.mailer import MailtrapMailer
 from src.schemas.agent_register import AgentRegisterRequest
 from src.models.user_identity import UserIdentity
+from src.models import Session as UserSession
 
 
 def clean_and_normalize_name(name: str) -> str:
@@ -49,6 +49,21 @@ class RegisterRequest(BaseModel):
     password: str
     role: str = "Candidate"
     company_name: str | None = None
+
+    @field_validator("password")
+    @classmethod
+    def validate_password_strength(cls, v: str) -> str:
+        if len(v) < 8:
+            raise ValueError("La contraseña debe tener al menos 8 caracteres.")
+        if not any(c.isupper() for c in v):
+            raise ValueError("La contraseña debe contener al menos una letra mayúscula.")
+        if not any(c.islower() for c in v):
+            raise ValueError("La contraseña debe contener al menos una letra minúscula.")
+        if not any(c.isdigit() for c in v):
+            raise ValueError("La contraseña debe contener al menos un número.")
+        if not any(c in "!@#$%^&*()-_=+" for c in v):
+            raise ValueError("La contraseña debe contener al menos un carácter especial (!@#$%^&*()-_=+).")
+        return v
 
 router = APIRouter()
 
@@ -98,10 +113,6 @@ def login_endpoint(
         ip_address = request.headers.get("x-real-ip") or (request.client.host if request.client else None)
         
     user_agent = request.headers.get("user-agent")
-
-    from src.models import Session as UserSession
-    from datetime import datetime
-    
     expires_at = datetime.utcnow() + expires
     
     db_session = UserSession(
@@ -243,8 +254,8 @@ async def magic_login_endpoint(
     Endpoint that consumes a secure magic login token from Redis,
     verifies its HMAC signature, expiration, and generates a JWT.
     """
-    internal_secret = os.getenv("INTERNAL_API_SECRET", "super-secret-key-change-it-in-production")
-    magic_link_secret = os.getenv("MAGIC_LINK_SECRET", "super-secret-key-change-it-in-production")
+    internal_secret = settings.INTERNAL_API_SECRET
+    magic_link_secret = settings.MAGIC_LINK_SECRET
 
     # 1. Verify internal secret to prevent external direct usage
     if not x_internal_secret or x_internal_secret != internal_secret:
@@ -420,7 +431,7 @@ async def agent_register(
     Sends welcome emails, handles database models, associates identities,
     and forwards notifications to telegram admin chat.
     """
-    internal_secret = os.getenv("INTERNAL_API_SECRET", "super-secret-key-change-it-in-production")
+    internal_secret = settings.INTERNAL_API_SECRET
     if not x_internal_secret or x_internal_secret != internal_secret:
         import logging
         logging.getLogger(__name__).warning("Agent register validation failed: X-Internal-Secret is incorrect.")

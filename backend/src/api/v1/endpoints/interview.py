@@ -13,6 +13,7 @@ from src.schemas.enums import InterviewStatus
 from src.crud import interview as crud_interview
 from src.models import Role, User, JobProfile, Interview, InterviewMessage, CandidateCV
 from src.services.interviewer import AIInterviewerPipeline
+from src.services.storage import get_storage_service
 from src.services.llm import screen_cv_for_job, evaluate_completed_interview
 from src.api.deps import get_current_user
 from src.schemas.interview_feedback import InterviewFeedbackCreate, InterviewFeedbackResponse, InterviewFeedbackDetailResponse
@@ -124,30 +125,26 @@ def create_interview_endpoint(
 
     if payload.candidate_cv_id is not None and cv and cv.file_path:
         try:
-            physical_path = cv.file_path.lstrip("/")
-            if os.path.exists(physical_path):
-                with open(physical_path, "rb") as f:
-                    pdf_bytes = f.read()
-                result = screen_cv_for_job(
-                    pdf_bytes=pdf_bytes,
-                    job_title=job_profile.title,
-                    job_description=job_profile.description
+            storage_service = get_storage_service()
+            pdf_bytes = storage_service.read_file(cv.file_path)
+            result = screen_cv_for_job(
+                pdf_bytes=pdf_bytes,
+                job_title=job_profile.title,
+                job_description=job_profile.description
+            )
+            cv_screening_feedback = result.reason
+            if not result.is_suitable:
+                screening_status = InterviewStatus.REJECTED
+                rejection_reason = result.reason
+                logger.info(
+                    f"CV screening REJECTED candidate {candidate_id} "
+                    f"for job profile {payload.job_profile_id}: {result.reason}"
                 )
-                cv_screening_feedback = result.reason
-                if not result.is_suitable:
-                    screening_status = InterviewStatus.REJECTED
-                    rejection_reason = result.reason
-                    logger.info(
-                        f"CV screening REJECTED candidate {candidate_id} "
-                        f"for job profile {payload.job_profile_id}: {result.reason}"
-                    )
-                else:
-                    logger.info(
-                        f"CV screening APPROVED candidate {candidate_id} "
-                        f"for job profile {payload.job_profile_id}: {result.reason}"
-                    )
             else:
-                logger.warning(f"CV file not found at {physical_path}. Skipping screening.")
+                logger.info(
+                    f"CV screening APPROVED candidate {candidate_id} "
+                    f"for job profile {payload.job_profile_id}: {result.reason}"
+                )
         except Exception as e:
             logger.exception(f"CV screening failed for candidate {candidate_id}: {e}")
             screening_status = InterviewStatus.SCREENING_ERROR

@@ -34,6 +34,8 @@ services:
       - db
       - redis
     environment:
+      - APP_ENV=${APP_ENV:-development}
+      - SENTRY_DSN=${SENTRY_DSN}
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
       - POSTGRES_HOST=db
@@ -45,6 +47,7 @@ services:
       - REDIS_PORT=${REDIS_PORT:-6379}
       - REDIS_DB=${REDIS_DB:-0}
       - MAGIC_LINK_SECRET=${MAGIC_LINK_SECRET}
+      - JWT_SECRET=${JWT_SECRET}
       - INTERNAL_API_SECRET=${INTERNAL_API_SECRET}
       - FRONTEND_BASE_URL=${FRONTEND_BASE_URL}
       - MATCH_THRESHOLD=${MATCH_THRESHOLD:-58}
@@ -63,6 +66,8 @@ services:
       - db
       - redis
     environment:
+      - APP_ENV=${APP_ENV:-development}
+      - SENTRY_DSN=${SENTRY_DSN}
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
       - POSTGRES_HOST=db

@@ -6,11 +6,13 @@ import random
 import string
 import json
 import logging
+from src.core.config import settings
 from datetime import datetime, timedelta
 import httpx
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy.exc import IntegrityError
 from src.db.session import get_db
+from src.services.storage import get_storage_service
 from src.schemas.user import (
     UserCreate, 
     UserUpdate, 
@@ -286,26 +288,18 @@ def upload_current_user_cv(
             detail="Only PDF files are allowed"
         )
         
-    # Ensure media/cvs directory exists
-    upload_dir = "media/cvs"
-    os.makedirs(upload_dir, exist_ok=True)
-    
     # Generate unique filename using UUID
     unique_filename = f"{uuid.uuid4()}.pdf"
-    file_path = os.path.join(upload_dir, unique_filename)
     
-    # Save the file to disk
+    # Save the file using the unified storage service
+    storage_service = get_storage_service()
     try:
-        with open(file_path, "wb") as buffer:
-            shutil.copyfileobj(file.file, buffer)
+        db_file_path = storage_service.save_file("cvs", unique_filename, file.file)
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Could not save file: {str(e)}"
         )
-        
-    # Save to database
-    db_file_path = f"/media/cvs/{unique_filename}"
     
     cv = CandidateCV(
         candidate_id=current_user.id,
@@ -343,12 +337,11 @@ def delete_current_user_cv(
         )
         
     # Delete physically
-    physical_path = cv.file_path.lstrip("/")
-    if os.path.exists(physical_path):
-        try:
-            os.remove(physical_path)
-        except Exception as e:
-            print(f"Failed to delete file {physical_path}: {e}")
+    storage_service = get_storage_service()
+    try:
+        storage_service.delete_file(cv.file_path)
+    except Exception as e:
+        print(f"Failed to delete file {cv.file_path}: {e}")
             
     db.delete(cv)
     db.commit()
@@ -548,7 +541,7 @@ async def unlink_provider(
 
         # Notify webhook to purge LangGraph checkpoints (best-effort, non-blocking)
         webhooks_url = os.getenv("WEBHOOKS_SERVICE_URL", "http://webhooks:8000")
-        internal_secret = os.getenv("INTERNAL_API_SECRET", "")
+        internal_secret = settings.INTERNAL_API_SECRET
         try:
             async with httpx.AsyncClient() as client:
                 response = await client.delete(
@@ -598,7 +591,7 @@ async def delete_user_identity(
 
     # Notify webhook to purge LangGraph checkpoints (best-effort, non-blocking)
     webhooks_url = os.getenv("WEBHOOKS_SERVICE_URL", "http://webhooks:8000")
-    internal_secret = os.getenv("INTERNAL_API_SECRET", "")
+    internal_secret = settings.INTERNAL_API_SECRET
     try:
         async with httpx.AsyncClient() as client:
             response = await client.delete(

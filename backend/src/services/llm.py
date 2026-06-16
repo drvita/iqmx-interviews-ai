@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 from langchain_google_genai import ChatGoogleGenerativeAI
 from src.db.session import SessionLocal
 from src.models.candidate_cv import CandidateCV
+from src.services.storage import get_storage_service
 from google import genai
 from google.genai import types
 
@@ -576,13 +577,12 @@ def process_cv_summary_background(cv_id: int, file_path: str):
     logger.info(f"Starting background CV processing for CV ID: {cv_id}")
     db = SessionLocal()
     try:
-        physical_path = file_path.lstrip("/")
-        if not os.path.exists(physical_path):
-            logger.error(f"CV physical file not found at: {physical_path}")
+        storage_service = get_storage_service()
+        try:
+            pdf_bytes = storage_service.read_file(file_path)
+        except Exception as e:
+            logger.error(f"CV file not found or failed to read at {file_path}: {e}")
             return
-            
-        with open(physical_path, "rb") as f:
-            pdf_bytes = f.read()
             
         summary = generate_cv_summary(pdf_bytes)
         

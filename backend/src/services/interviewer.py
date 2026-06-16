@@ -13,6 +13,7 @@ from src.services.llm import stream_next_question
 from src.services.tts import synthesize_text_to_base64, extract_sentences
 from src.schemas.enums import MessageRole
 from src.db.session import SessionLocal
+from src.services.storage import get_storage_service
 
 logger = logging.getLogger(__name__)
 
@@ -47,14 +48,16 @@ class AIInterviewerPipeline:
         text = re.sub(r'\[end\]', '', text)
         return text.strip()
 
-    def _open_and_write(self, filepath: str, data: bytes):
+    def _open_and_write(self, filepath: str, data: bytes) -> str:
         try:
-            os.makedirs(os.path.dirname(filepath), exist_ok=True)
-            with open(filepath, "wb") as f:
-                f.write(data)
-            logger.info(f"Successfully saved audio file in background: {filepath}")
+            filename = os.path.basename(filepath)
+            storage_service = get_storage_service()
+            import io
+            file_obj = io.BytesIO(data)
+            return storage_service.save_file("audios", filename, file_obj)
         except Exception as e:
-            logger.error(f"Failed to write audio file {filepath} to disk: {e}")
+            logger.error(f"Failed to write audio file {filepath}: {e}")
+            return f"/media/audios/{os.path.basename(filepath)}"
 
     async def _save_audio_file_async(self, filepath: str, audio_bytes: bytes):
         try:
@@ -71,8 +74,7 @@ class AIInterviewerPipeline:
     ):
         bg_db = SessionLocal()
         try:
-            self._open_and_write(current_human_filepath, audio_bytes)
-            human_audio_url = f"/media/audios/{human_filename}"
+            human_audio_url = self._open_and_write(current_human_filepath, audio_bytes)
             crud_interview.create_interview_message(
                 db=bg_db,
                 interview_id=self.interview.id,
@@ -94,8 +96,7 @@ class AIInterviewerPipeline:
     ):
         bg_db = SessionLocal()
         try:
-            self._open_and_write(ai_filepath, audio_bytes)
-            ai_audio_url = f"/media/audios/{ai_filename}"
+            ai_audio_url = self._open_and_write(ai_filepath, audio_bytes)
             crud_interview.create_interview_message(
                 db=bg_db,
                 interview_id=self.interview.id,
@@ -117,10 +118,10 @@ class AIInterviewerPipeline:
     ):
         bg_db = SessionLocal()
         try:
-            self._open_and_write(ai_filepath, ai_audio_bytes)
+            ai_audio_url = self._open_and_write(ai_filepath, ai_audio_bytes)
             db_msg = bg_db.query(InterviewMessage).filter(InterviewMessage.id == last_message_id).first()
             if db_msg:
-                db_msg.audio_url = f"/media/audios/{ai_filename}"
+                db_msg.audio_url = ai_audio_url
                 bg_db.commit()
         except Exception as e:
             logger.error(f"Error saving B1 audio in background: {e}")

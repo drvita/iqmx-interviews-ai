@@ -8,3 +8,4 @@ api_router.include_router(partner.router, prefix="/partners", tags=["partners"])
 api_router.include_router(interview.router, prefix="/interviews", tags=["interviews"])
 api_router.include_router(job_profile.router, prefix="/job-profiles", tags=["job-profiles"])
 
+

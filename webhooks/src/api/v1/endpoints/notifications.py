@@ -2,6 +2,7 @@ import os
 import hmac
 from fastapi import APIRouter, Request, Header, HTTPException, status
 from src.channels import get_channel
+from src.core.config import settings
 
 router = APIRouter()
 
@@ -13,7 +14,7 @@ async def send_admin_notification(
     """
     Internal endpoint to forward admin notifications from backend to the telegram bot channels.
     """
-    internal_secret = os.getenv("INTERNAL_API_SECRET", "super-secret-key-change-it-in-production")
+    internal_secret = settings.INTERNAL_API_SECRET
     if not x_internal_secret or not hmac.compare_digest(x_internal_secret, internal_secret):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
