@@ -17,6 +17,8 @@ export default function InterviewerSidebarNav({ onClose }: InterviewerSidebarNav
     pathname === "/interviewer" || pathname === "/interviewer/";
   const isInterviewsActive = pathname.startsWith("/interviewer/interviews");
   const isProfilesActive = pathname.startsWith("/interviewer/profiles");
+  const isMyProfileActive = pathname.startsWith("/interviewer/profile");
+
 
   return (
     <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
@@ -108,6 +110,36 @@ export default function InterviewerSidebarNav({ onClose }: InterviewerSidebarNav
           />
         </svg>
         <span>{t("Interviews")}</span>
+      </Link>
+
+      {/* My Profile */}
+      <Link
+        href="/interviewer/profile"
+        onClick={onClose}
+        className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all group ${
+          isMyProfileActive
+            ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-white"
+            : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-900/50 dark:hover:text-zinc-50"
+        }`}
+      >
+        <svg
+          className={`w-5 h-5 transition-colors ${
+            isMyProfileActive
+              ? "text-zinc-900 dark:text-white"
+              : "text-zinc-400 group-hover:text-zinc-900 dark:text-zinc-500 dark:group-hover:text-zinc-100"
+          }`}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+          />
+        </svg>
+        <span>{t("My Profile")}</span>
       </Link>
 
       {/* Divider */}

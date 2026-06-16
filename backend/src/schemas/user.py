@@ -138,3 +138,10 @@ class CandidateJobMatchResponse(BaseModel):
     match_percentage: float
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class TelegramCodeResponse(BaseModel):
+    code: str = Field(..., min_length=5, max_length=5, description="Verification code")
+    expires_in: int = Field(..., description="Seconds until expiration")
+    expires_at: datetime = Field(..., description="Absolute expiration datetime")
+

@@ -1167,6 +1167,190 @@ def test_interviewer_access_to_candidates(client, db_session):
             del app.dependency_overrides[get_current_user]
 
 
+def test_generate_telegram_code_success(client, db_session):
+    from src.api.deps import get_current_user
+    from src.main import app
+    from src.models import Role, User
+    from unittest.mock import AsyncMock, MagicMock, patch
+
+    role = db_session.query(Role).filter(Role.name == "Admin").first()
+    if not role:
+        role = Role(name="Admin", description="Admin role")
+        db_session.add(role)
+        db_session.commit()
+
+    admin_user = User(
+        role_id=role.id,
+        full_name="Telegram Code Admin",
+        email="telegram_admin@example.com",
+        password_hash="mock_hash",
+        is_active=True
+    )
+    db_session.add(admin_user)
+    db_session.commit()
+
+    app.dependency_overrides[get_current_user] = lambda: admin_user
+
+    mock_client = AsyncMock()
+    mock_client.get.return_value = None
+    mock_client.exists.return_value = False
+    mock_client.set.return_value = True
+
+    mock_redis = MagicMock()
+    mock_redis.__aenter__.return_value = mock_client
+    mock_redis.__aexit__.return_value = AsyncMock()
+
+    try:
+        with patch("src.api.v1.endpoints.user.get_redis_client", return_value=mock_redis):
+            response = client.post("/api/user/telegram-code")
+            assert response.status_code == 200
+            data = response.json()
+            assert "code" in data
+            assert len(data["code"]) == 5
+            assert "expires_in" in data
+            assert data["expires_in"] == 900
+            
+            # Verify Redis calls
+            mock_client.set.assert_called()
+    finally:
+        if get_current_user in app.dependency_overrides:
+            del app.dependency_overrides[get_current_user]
+
+
+def test_generate_telegram_code_forbidden_for_candidates(client, db_session):
+    from src.api.deps import get_current_user
+    from src.main import app
+    from src.models import Role, User
+
+    role = db_session.query(Role).filter(Role.name == "Candidate").first()
+    if not role:
+        role = Role(name="Candidate", description="Candidate role")
+        db_session.add(role)
+        db_session.commit()
+
+    candidate_user = User(
+        role_id=role.id,
+        full_name="Telegram Code Candidate",
+        email="telegram_cand@example.com",
+        password_hash="mock_hash",
+        is_active=True
+    )
+    db_session.add(candidate_user)
+    db_session.commit()
+
+    app.dependency_overrides[get_current_user] = lambda: candidate_user
+
+    try:
+        response = client.post("/api/user/telegram-code")
+        assert response.status_code == 403
+        assert "Only administrative accounts can link Telegram channels" in response.json()["detail"]
+    finally:
+        if get_current_user in app.dependency_overrides:
+            del app.dependency_overrides[get_current_user]
+
+
+def test_generate_telegram_code_already_linked(client, db_session):
+    from src.api.deps import get_current_user
+    from src.main import app
+    from src.models import Role, User
+    from src.models.user_identity import UserIdentity
+
+    role = db_session.query(Role).filter(Role.name == "Admin").first()
+    if not role:
+        role = Role(name="Admin", description="Admin role")
+        db_session.add(role)
+        db_session.commit()
+
+    admin_user = User(
+        role_id=role.id,
+        full_name="Telegram Linked Admin",
+        email="telegram_linked@example.com",
+        password_hash="mock_hash",
+        is_active=True
+    )
+    db_session.add(admin_user)
+    db_session.commit()
+    db_session.refresh(admin_user)
+
+    # Add active Telegram identity link
+    identity = UserIdentity(
+        user_id=admin_user.id,
+        provider="telegram",
+        provider_user_id="12345678"
+    )
+    db_session.add(identity)
+    db_session.commit()
+
+    app.dependency_overrides[get_current_user] = lambda: admin_user
+
+    try:
+        response = client.post("/api/user/telegram-code")
+        assert response.status_code == 400
+        assert "active Telegram account linked" in response.json()["detail"]
+    finally:
+        if get_current_user in app.dependency_overrides:
+            del app.dependency_overrides[get_current_user]
+
+
+def test_unlink_telegram_success(client, db_session):
+    from src.api.deps import get_current_user
+    from src.main import app
+    from src.models import Role, User
+    from src.models.user_identity import UserIdentity
+
+    role = db_session.query(Role).filter(Role.name == "Admin").first()
+    if not role:
+        role = Role(name="Admin", description="Admin role")
+        db_session.add(role)
+        db_session.commit()
+
+    admin_user = User(
+        role_id=role.id,
+        full_name="Telegram Unlink Admin",
+        email="telegram_unlink@example.com",
+        password_hash="mock_hash",
+        is_active=True
+    )
+    db_session.add(admin_user)
+    db_session.commit()
+    db_session.refresh(admin_user)
+
+    # Add Telegram identity link
+    identity = UserIdentity(
+        user_id=admin_user.id,
+        provider="telegram",
+        provider_user_id="99988877"
+    )
+    db_session.add(identity)
+    db_session.commit()
+
+    app.dependency_overrides[get_current_user] = lambda: admin_user
+
+    try:
+        # Verify identity exists in DB
+        db_identity = db_session.query(UserIdentity).filter(
+            UserIdentity.user_id == admin_user.id,
+            UserIdentity.provider == "telegram"
+        ).first()
+        assert db_identity is not None
+
+        response = client.delete("/api/user/unlink/telegram")
+        assert response.status_code == 200
+        assert response.json() == {"success": True}
+
+        # Verify identity was removed
+        db_session.expire_all()
+        db_identity_after = db_session.query(UserIdentity).filter(
+            UserIdentity.user_id == admin_user.id,
+            UserIdentity.provider == "telegram"
+        ).first()
+        assert db_identity_after is None
+    finally:
+        if get_current_user in app.dependency_overrides:
+            del app.dependency_overrides[get_current_user]
+
+
+
 
 
 

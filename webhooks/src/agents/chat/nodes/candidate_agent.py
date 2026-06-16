@@ -21,7 +21,7 @@ REGLAS DE INTERACCIÓN:
 - Si el usuario pregunta por el portal web de la empresa, cómo registrarse/crear una cuenta en la web, cómo iniciar sesión/entrar a la cuenta, o pide cualquier enlace o URL del sistema:
   * Llama inmediatamente a la herramienta `obtener_url_portal` pasando el destino correspondiente ('inicio', 'login', 'registro', 'nosotros', 'terminos', 'privacidad', 'perfil_candidato' o 'subir_cv').
 - Si el usuario solicita iniciar sesión automáticamente, loguearse, entrar a su cuenta sin contraseña, o pide una URL o enlace directo de acceso a su cuenta o portal candidato:
-  * Llama inmediatamente a la herramienta `generar_url_acceso` pasándole `provider` y `provider_user_id`.
+  * Llama inmediatamente a la herramienta `generar_url_acceso`.
 - Si el candidato desea realizar actividades o utilizar herramientas que no están soportadas directamente a través del chat (como subir/actualizar su CV, modificar información detallada, o revisar su panel completo):
   * Ofrécele proactivamente generar un enlace de acceso rápido (Magic Link) usando `generar_url_acceso` para que pueda ingresar al portal directamente sin necesidad de contraseña.
 - Si el usuario se acaba de registrar (verás en el historial que la herramienta `registrarse_candidato` acaba de responder con `status: registered` o `already_registered`):
@@ -64,14 +64,11 @@ def candidate_agent_node(state: AgentState) -> dict:
     llm_with_tools = llm.bind_tools([buscar_vacantes, completar_perfil, obtener_notificaciones, consultar_informacion_empresa, obtener_url_portal, generar_url_acceso])
     
     provider = state.get("provider", "")
-    provider_user_id = state.get("provider_user_id", "")
     format_instruction = get_format_instructions(provider)
     
     context_info = (
         f"\n\nCONTEXTO ADICIONAL:\n"
-        f"- Proveedor actual: '{provider}'\n"
-        f"- ID de usuario del proveedor: '{provider_user_id}'\n"
-        f"\nINSTRUCCIÓN: Utiliza los valores de Proveedor ('{provider}') e ID de usuario del proveedor ('{provider_user_id}') al invocar las herramientas correspondientes (como completar_perfil, buscar_vacantes o generar_url_acceso)."
+        f"- Estado: El usuario está registrado y autenticado como Candidato.\n"
     )
     
     full_system_prompt = DIANA_CANDIDATE_SYSTEM_PROMPT + format_instruction + DIANA_SECURITY_PROMPT + context_info

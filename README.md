@@ -7,68 +7,122 @@ Este es un proyecto **privado y propietario** de la empresa **IQISSMexico**.
 
 ---
 
-## Descripción del Proyecto
-Este sistema desarrolla un agente con Inteligencia Artificial (Diana) diseñado para realizar entrevistas técnicas y de comportamiento. Automatiza y mejora el proceso de selección de talento utilizando tecnologías avanzadas de LLMs (Gemini), backend modular (FastAPI + LangGraph) y frontend responsivo (Next.js).
+## 📋 Descripción del Proyecto
+Este sistema desarrolla un agente con Inteligencia Artificial (**Diana**) diseñado para realizar entrevistas técnicas y de comportamiento. Automatiza y mejora el proceso de selección de talento utilizando tecnologías avanzadas de LLMs (Gemini), backend modular (FastAPI + LangGraph) y frontend responsivo (Next.js).
 
 ---
 
 ## 🏗️ Arquitectura de Microservicios e Infraestructura
-
 El proyecto está estructurado mediante una **arquitectura basada en microservicios** orquestada con Docker Compose, separando las operaciones del Core API de la lógica conversacional del agente.
 
+```mermaid
+graph TD
+    Frontend[Frontend - Next.js 15] -->|Server Actions via request.ts| API[Core Backend API - FastAPI]
+    Frontend -->|Server Actions via request.ts| Webhooks[Agent Diana - FastAPI + LangGraph]
+    API -->|SQLAlchemy 2.0| DB[(PostgreSQL + pgvector)]
+    Webhooks -->|PostgresSaver Checkpointers| DB
+    Webhooks -->|REST Calls| API
+```
+
 ### Componentes / Servicios:
-1. **`db` (Base de Datos):** Instancia de PostgreSQL con la extensión `pgvector` para realizar búsquedas semánticas vectoriales. Es compartida por todos los microservicios.
+1. **`db` (Base de Datos):** Instancia de PostgreSQL con la extensión `pgvector` para búsquedas semánticas vectoriales (comparación de CVs con perfiles de puesto). Es compartida por todos los microservicios.
 2. **`api` (Core Backend API):**
    - Construido con FastAPI.
-   - Encargado de administrar operaciones de datos (Usuarios, Vacantes, Entrevistas).
+   - Administra el modelo relacional (Usuarios, Vacantes, Entrevistas, Candidatos).
    - **Es el único servicio responsable de aplicar migraciones de esquema de base de datos (`alembic`).**
 3. **`webhooks` (Servicio del Agente / Diana):**
    - Construido con FastAPI y LangGraph.
-   - Aloja el grafo conversacional de la asistente **Diana** (Diana Agent LLM + ToolNode) y los webhooks para las integraciones de chat (como Telegram en `/api/webhooks/telegram`).
+   - Aloja el grafo conversacional del agente (**Diana Agent LLM + ToolNode**) y los webhooks para integraciones de chat (como Telegram en `/api/webhooks/telegram`).
    - Aísla el almacenamiento de checkpointers persistentes de LangGraph (`PostgresSaver`) y las invocaciones al modelo del API principal.
 4. **`frontend` (Interfaz de Usuario):**
    - Panel de administración e interfaz de entrevistas construido en Next.js (App Router), TypeScript y Tailwind CSS.
 
 ---
 
-## 🚀 Despliegue en Producción con Coolify (Reglas Críticas)
+## 🔑 Modelo de Roles del Sistema
+El sistema cuenta con tres roles principales que controlan el acceso a los módulos y las vistas:
 
-Este repositorio está optimizado para su despliegue continuo autohospedado a través de **Coolify** utilizando el archivo `docker-compose.yml`. Al configurar el recurso en Coolify, se deben respetar de forma estricta las siguientes consideraciones:
-
-### 1. No Exponer Puertos en el Host (`ports`)
-Coolify gestiona el tráfico entrante utilizando su propio proxy inverso interno (Traefik/Nginx). Mapear puertos físicos del host puede ocasionar conflictos de red o fallos de enrutamiento.
-- **Acción Obligatoria:** Comentar o remover las secciones `ports:` de los servicios `api`, `webhooks` y `frontend` en la configuración de producción.
-- **Enrutamiento:** Mapear los dominios externos deseados (ej: `api.tudominio.com`, `webhooks.tudominio.com`, `app.tudominio.com`) en la interfaz de Coolify, dirigiéndolos hacia el puerto interno expuesto por cada contenedor (puerto `8000` para backend y webhooks, puerto `3000` para frontend).
-
-### 2. Comunicación Interna entre Servicios
-Los microservicios se comunican de forma interna a través de la red del compose utilizando sus nombres de servicio como hostname.
-- **Acción:** Asegurar que la cadena de conexión `DATABASE_URL` apunte a `db` en lugar de `localhost` o una IP (ejemplo: `postgresql://user:pass@db:5432/db_name`).
-- El DNS interno de Docker resolverá el nombre automáticamente.
-
-### 3. Variables de Entorno
-No incluir valores sensibles directamente en el archivo `docker-compose.yml`. 
-- **Acción:** Copiar los nombres de las variables de [.env.example](file:///Users/laclavees12345/code/iqissmexico/Interview/.env.example) y configurar sus valores correspondientes en la pestaña de **Environment Variables** en la consola de administración de Coolify.
+*   **`Admin` (Administrador del Sistema):** Posee acceso global para administrar usuarios, socios (partners), vacantes, configuración general y ver reportes consolidados.
+*   **`Interviewer` (Reclutador / Entrevistador):** Vinculado opcionalmente a un socio/partner. Administra las vacantes y perfiles de puesto asignados a su cuenta, crea invitaciones de entrevista, y consulta los resultados y la retroalimentación de los candidatos.
+*   **`Candidate` (Candidato):** Rol con acceso restringido. Únicamente puede ver su dashboard de postulaciones, actualizar su información de CV y realizar la entrevista interactiva asociada a su invitación única (UUID).
 
 ---
 
-## 🛠️ Desarrollo Local
+## 🤖 Guía de Desarrollo y Codificación (Especial para Agentes de IA y Desarrolladores)
+
+> [!IMPORTANT]
+> Si eres un agente de desarrollo de IA o un colaborador del proyecto, sigue estrictamente las siguientes directrices y convenciones del repositorio para asegurar la consistencia del código.
+
+### 1. Backend (Core API)
+*   **Tecnologías:** FastAPI, SQLAlchemy 2.0 (declarativo con `Mapped` y `mapped_column`), Pydantic V2.
+*   **Estructura:**
+    *   Modelos de Base de Datos: Centralizados en `backend/src/models/`.
+    *   Esquemas de Entrada/Salida: Definidos en `backend/src/schemas/`.
+    *   Operaciones CRUD: Desacopladas de las rutas en `backend/src/crud/` para mantener las vistas limpias.
+*   **Base de Datos y Migraciones (Alembic):**
+    *   **NUNCA** apliques cambios de base de datos directamente o mediante scripts manuales en producción.
+    *   Cualquier cambio a los modelos requiere generar una migración:
+        ```bash
+        docker exec -it ai-agent-interviewer_api alembic revision --autogenerate -m "descripción_del_cambio"
+        ```
+    *   Para aplicar migraciones localmente:
+        ```bash
+        docker exec -it ai-agent-interviewer_api alembic upgrade head
+        ```
+
+### 2. Frontend (Next.js 15)
+*   **Tecnologías:** Next.js (App Router), TypeScript, Tailwind CSS.
+*   **Consumo de API y Comunicación (Regla Crítica):**
+    *   **Prohibido** usar `fetch` directamente en componentes de cliente o servidor con URLs hardcodeadas.
+    *   Toda la comunicación de red debe centralizarse a través del helper global `request` ubicado en [request.ts](file:///Users/laclavees12345/code/iqissmexico/Interview/frontend/lib/request.ts).
+    *   El helper `request` administra automáticamente la inyección de la cookie `auth_token` como header `Authorization: Bearer <token>`, y propaga las cabeceras del cliente (`X-Forwarded-For`, `User-Agent`) cuando se ejecuta del lado del servidor.
+    *   Las peticiones deben invocarse preferiblemente dentro de **Server Actions** (`"use server"`) creadas en archivos `actions.ts` de cada módulo (ej. `frontend/app/admin/interviews/actions.ts`), y ser llamadas desde los componentes de React.
+*   **Internacionalización (i18n):**
+    *   El frontend soporta multi-idioma mediante un sistema de traducción local.
+    *   Utiliza el contexto de idioma `LanguageContext` y los diccionarios JSON en `frontend/dictionaries/` (ej. `es.json`). Usa la función de traducción `t("clave")` para textos visibles en la UI.
+
+### 3. Agente Diana (LangGraph & Webhooks)
+*   **Tecnologías:** LangGraph, FastAPI, `PostgresSaver`.
+*   **Username del Bot de Telegram:** `@iqissAdminBot`
+*   **Estructura:**
+    *   El grafo del agente está estructurado de manera modular en `webhooks/src/agents/chat/`.
+    *   [main.py](file:///Users/laclavees12345/code/iqissmexico/Interview/webhooks/src/agents/chat/main.py): Define la topología del grafo conversacional, agregando nodos y transiciones condicionales.
+    *   [state.py](file:///Users/laclavees12345/code/iqissmexico/Interview/webhooks/src/agents/chat/state.py): Define la estructura de estado que fluye a través del grafo.
+    *   `nodes/`: Contiene la lógica ejecutada en cada nodo.
+    *   `tools/`: Colección de herramientas a disposición del LLM.
+    *   `utils/`: Funciones de soporte.
+*   **Instrucciones y Prompting:**
+    *   Los prompts de sistema no deben estar hardcodeados en el agente. Deben heredarse dinámicamente del campo `system_prompt` correspondiente al `JobProfile` de la entrevista activa para permitir personalización por vacante.
+
+---
+
+## 🛠️ Desarrollo Local (Setup del Proyecto)
 
 ### Prerrequisitos
-- [Docker](https://www.docker.com/get-started) y [Docker Compose](https://docs.docker.com/compose/install/)
+*   [Docker](https://www.docker.com/get-started) y [Docker Compose](https://docs.docker.com/compose/install/)
 
 ### Iniciar el Entorno
-1. Duplique y configure su archivo de variables:
+1. Duplique y configure el archivo de variables de entorno:
    ```bash
    cp .env.example .env
    ```
+   *Asegúrese de rellenar la variable `GEMINI_API_KEY` con una clave válida.*
+
 2. Construya y levante los contenedores en segundo plano:
    ```bash
    docker compose up --build -d
    ```
-   *   Base de datos PostgreSQL en el puerto `5432`.
-   *   Core REST API en `http://localhost:8000`.
-   *   Webhooks / Agente Diana en `http://localhost:8002`.
-   *   Frontend en `http://localhost:8001`.
+   *Esto iniciará los siguientes servicios:*
+   *   **Base de datos (PostgreSQL + pgvector):** Puerto `5432`.
+   *   **Core API (FastAPI):** `http://localhost:8000`.
+   *   **Webhooks / Agent Diana:** `http://localhost:8002`.
+   *   **Frontend (Next.js):** `http://localhost:8001`.
+
+3. Inicialice y siembre la base de datos (Seed):
+   Para poblar la base de datos local con datos iniciales (roles, usuarios de prueba: administrador, entrevistador, candidato, perfiles de puesto y un CV de ejemplo):
+   ```bash
+   docker exec ai-agent-interviewer_api python src/db/seed.py
+   ```
 
 ### Detener el Entorno
 ```bash
@@ -78,43 +132,48 @@ docker compose down
 ---
 
 ## 📖 Documentación de la API (Swagger UI)
-Ambos microservicios backend de FastAPI generan documentación interactiva accesible en el navegador:
-*   **Core Backend API Docs:** `http://localhost:8000/docs` (Prefijo: `/api`)
-*   **Webhooks / Agent Docs:** `http://localhost:8002/docs` (Prefijo: `/api/webhooks`)
+Ambos microservicios FastAPI autogeneran su documentación interactiva:
+*   **Core Backend API Docs:** `http://localhost:8000/docs` (Prefijo de rutas: `/api`)
+*   **Webhooks / Agent Docs:** `http://localhost:8002/docs` (Prefijo de rutas: `/api/webhooks`)
 
 ---
 
-## 🌱 Inicializar la Base de Datos (Semilla)
-Para cargar datos iniciales de prueba (roles `Admin`, `Interviewer`, `Candidate`, usuarios y vacantes de demostración) en su base de datos local:
-```bash
-docker exec ai-agent-interviewer_api python src/db/seed.py
-```
+## 🧪 Suite de Pruebas Unitarias e Integración (Pytest)
 
----
+> [!TIP]
+> Las pruebas unitarias están configuradas para ejecutarse contra una **base de datos SQLite en memoria** (`sqlite:///:memory:`). Esto garantiza que las pruebas sean rápidas, aisladas y no requieran levantar la base de datos de desarrollo de PostgreSQL.
 
-## 🧪 Pruebas Unitarias e Integración (Pytest)
-
-Las pruebas están configuradas para ejecutarse contra una **base de datos SQLite en memoria** (`sqlite:///:memory:`), lo que asegura rapidez y aislamiento absoluto.
-
-### 1. Ejecutar Pruebas del Backend
+### 1. Ejecutar Pruebas del Backend (`api`)
+Para correr las pruebas unitarias y de integración del Core API dentro del contenedor Docker:
 ```bash
 docker compose run --rm api pytest
 ```
-*O de forma local con el entorno virtual activo:*
+*O localmente si tienes un entorno virtual de Python activo en `/backend`:*
 ```bash
 cd backend
 .venv/bin/pytest
 ```
 
 ### 2. Ejecutar Pruebas del Webhook / Agente
-Ejecute la suite de pruebas unitarias locales para las herramientas y nodos de Diana desde el directorio raíz:
+Para correr las pruebas locales de los nodos, herramientas y el flujo conversacional del agente Diana:
 ```bash
 PYTHONPATH=webhooks/src:webhooks backend/.venv/bin/pytest webhooks/tests
 ```
 
 ---
 
-## 🎨 Estructura del Proyecto
-*   `backend/`: Código de servidor, modelos ORM de SQLAlchemy, esquemas Pydantic y migraciones con Alembic.
-*   `webhooks/`: Grafo LangGraph modularizado del agente Diana (`nodes/`, `tools/`, `utils/`) y controladores de endpoints de mensajería (Telegram).
-*   `frontend/`: Interfaz Next.js 15 que consume las APIs mediante Server Actions de forma segura.
+## 🚀 Despliegue en Producción con Coolify (Reglas Críticas)
+
+Este proyecto está optimizado para despliegue continuo en **Coolify** usando el archivo `docker-compose.yml`. Respete estrictamente estas directrices al configurar Coolify:
+
+### 1. No Exponer Puertos en el Host (`ports`)
+Coolify gestiona el tráfico de red mediante su proxy inverso interno (Traefik/Nginx). Mapear puertos del host causa conflictos.
+*   **Acción Obligatoria:** Comentar o remover las secciones `ports:` de los servicios `api`, `webhooks` y `frontend` en el Compose de producción.
+*   **Enrutamiento:** Asigne los dominios correspondientes en la UI de Coolify hacia los puertos internos de los contenedores (puerto `8000` para `api`, `8000` para `webhooks` y `3000` para `frontend`).
+
+### 2. Comunicación Interna
+Los contenedores se comunican a través de la red del Compose mediante su service name (ej: `db` para conectar a la base de datos, `api` para peticiones internas del frontend).
+*   Use la cadena de conexión de producción apuntando al host `db` en la configuración de la base de datos (`postgresql://user:pass@db:5432/db_name`).
+
+### 3. Variables de Entorno
+Configure todas las variables declaradas en [.env.example](file:///Users/laclavees12345/code/iqissmexico/Interview/.env.example) directamente en la sección **Environment Variables** dentro de la consola de administración de Coolify, evitando hardcodear secretos en la configuración del compose.

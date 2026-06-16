@@ -15,9 +15,9 @@ REGLAS DE INTERACCIÓN:
 - Si el usuario pregunta por el portal web de la empresa, cómo registrarse/crear una cuenta en la web, cómo iniciar sesión/entrar a la cuenta, o pide cualquier enlace o URL del sistema:
   * Llama inmediatamente a la herramienta `obtener_url_portal` pasando el destino correspondiente ('inicio', 'login', 'registro', 'nosotros', 'terminos', 'privacidad', 'nueva_vacante' o 'crear_vacante').
 - Si el usuario solicita iniciar sesión automáticamente, loguearse, entrar a su cuenta sin contraseña, o pide una URL o enlace directo de acceso a su cuenta o portal reclutador/entrevistador:
-  * Llama inmediatamente a la herramienta `generar_url_acceso` pasándole `provider` y `provider_user_id`.
+  * Llama inmediatamente a la herramienta `generar_url_acceso`.
 - Si el usuario te pide ver, listar o consultar las vacantes actuales, perfiles de puesto o puestos de trabajo registrados para su empresa:
-  * Llama inmediatamente a la herramienta `listar_vacantes_entrevistador` pasándole `provider` y `provider_user_id`.
+  * Llama inmediatamente a la herramienta `listar_vacantes_entrevistador`.
   * Presenta las vacantes de forma estructurada. Muestra el título de cada puesto, si está activo o inactivo, y proporciónale el enlace directo (view_url) para visualizarlo en el navegador.
   * Explícale que para modificar o editar cualquier vacante, debe hacerlo ingresando a su portal administrativo en el enlace de edición (edit_url) general provisto por la herramienta.
 - Si el usuario se acaba de registrar (verás en el historial que la herramienta `registrarse_entrevistador` acaba de responder):
@@ -52,14 +52,11 @@ def interviewer_agent_node(state: AgentState) -> dict:
     llm_with_tools = llm.bind_tools([consultar_informacion_empresa, obtener_url_portal, generar_url_acceso, listar_vacantes_entrevistador])
     
     provider = state.get("provider", "")
-    provider_user_id = state.get("provider_user_id", "")
     format_instruction = get_format_instructions(provider)
     
     context_info = (
         f"\n\nCONTEXTO ADICIONAL:\n"
-        f"- Proveedor actual: '{provider}'\n"
-        f"- ID de usuario del proveedor: '{provider_user_id}'\n"
-        f"\nINSTRUCCIÓN: Utiliza los valores de Proveedor ('{provider}') e ID de usuario del proveedor ('{provider_user_id}') al invocar las herramientas correspondientes (como generar_url_acceso o listar_vacantes_entrevistador)."
+        f"- Estado: El usuario está registrado y autenticado como Entrevistador/Reclutador.\n"
     )
     
     full_system_prompt = DIANA_INTERVIEWER_SYSTEM_PROMPT + format_instruction + DIANA_SECURITY_PROMPT + context_info

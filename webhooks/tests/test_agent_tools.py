@@ -405,6 +405,97 @@ def test_listar_vacantes_entrevistador_tool(db_session):
     assert "interviewer/profiles" in item_se["edit_url"]
 
 
+from src.agents.chat.tools.vincular_cuenta_admin import vincular_cuenta_admin
+from unittest.mock import MagicMock
+
+def test_vincular_cuenta_admin_tool(db_session):
+    # 1. Setup Admin role and user
+    role_admin = db_session.query(Role).filter(Role.name == "Admin").first()
+    if not role_admin:
+        role_admin = Role(name="Admin", description="Admin role")
+        db_session.add(role_admin)
+        db_session.commit()
+
+    admin_user = User(
+        role_id=role_admin.id,
+        full_name="Admin Tool Test",
+        email="admin_tool@example.com",
+        password_hash="mock_hash",
+        is_active=True
+    )
+    db_session.add(admin_user)
+    db_session.commit()
+    db_session.refresh(admin_user)
+
+    # Mock Redis client instance
+    mock_redis = MagicMock()
+    
+    # Mocking Redis:
+    # 1. get(f"telegram_link:user:{user_id}") -> "ABCDE"
+    # 2. get(f"telegram_link:code:ABCDE") -> '{"user_id": ..., "attempts": 3}'
+    # 3. ttl(f"telegram_link:code:ABCDE") -> 900
+    mock_redis.get.side_effect = lambda k: (
+        "ABCDE" if f"user:{admin_user.id}" in k 
+        else '{"user_id": 999, "email": "admin_tool@example.com", "attempts": 3}' if "code:ABCDE" in k 
+        else None
+    )
+    mock_redis.ttl.return_value = 900
+
+    # Test Case 1: Link success (Code matches)
+    with patch("src.agents.chat.tools.vincular_cuenta_admin.Redis", return_value=mock_redis):
+        with patch("src.agents.chat.tools.vincular_cuenta_admin.SessionLocal", lambda: mock_session_local(db_session)):
+            res_str = vincular_cuenta_admin.invoke({
+                "email": "admin_tool@example.com",
+                "code": "ABCDE",
+                "provider": "telegram",
+                "provider_user_id": "999222"
+            })
+            
+    res = json.loads(res_str)
+    assert res["status"] == "linked"
+    assert "viculación exitosa" in res["message"].lower() or "vinculación exitosa" in res["message"].lower()
+    assert res["user"]["email"] == "admin_tool@example.com"
+    
+    # Verify DB reflects the new identity
+    db_session.expire_all()
+    identity = db_session.query(UserIdentity).filter_by(
+        user_id=admin_user.id,
+        provider="telegram"
+    ).first()
+    assert identity is not None
+    assert identity.provider_user_id == "999222"
+
+    # Test Case 2: Code mismatch (attempts decrement)
+    # Re-mock to return 3 attempts remaining
+    mock_redis_fail = MagicMock()
+    mock_redis_fail.get.side_effect = lambda k: (
+        "ABCDE" if f"user:{admin_user.id}" in k 
+        else '{"user_id": 999, "email": "admin_tool@example.com", "attempts": 3}' if "code:ABCDE" in k 
+        else None
+    )
+    mock_redis_fail.ttl.return_value = 900
+    
+    # We clean the previous identity from DB to avoid collision error
+    db_session.delete(identity)
+    db_session.commit()
+
+    with patch("src.agents.chat.tools.vincular_cuenta_admin.Redis", return_value=mock_redis_fail):
+        with patch("src.agents.chat.tools.vincular_cuenta_admin.SessionLocal", lambda: mock_session_local(db_session)):
+            res_fail_str = vincular_cuenta_admin.invoke({
+                "email": "admin_tool@example.com",
+                "code": "WRONG",  # Wrong code
+                "provider": "telegram",
+                "provider_user_id": "999222"
+            })
+            
+    res_fail = json.loads(res_fail_str)
+    assert res_fail["status"] == "error"
+    assert "incorrecto" in res_fail["message"].lower()
+    assert "quedan 2 intentos" in res_fail["message"].lower()
+    mock_redis_fail.setex.assert_called()  # Verifies updated attempts were saved back to Redis
+
+
+
 
 
 

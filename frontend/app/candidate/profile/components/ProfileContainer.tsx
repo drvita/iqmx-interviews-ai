@@ -14,20 +14,23 @@ import {
   downloadCvAction
 } from "@/app/auth/actions";
 import { useTranslation } from "@/context/LanguageContext";
+import LinkedIdentitiesCard from "@/app/admin/profile/components/LinkedIdentitiesCard";
 
 interface ProfileContainerProps {
   currentUser: UserMeResponse;
   initialProfile: ProfileResponse | null;
   initialCvs: CandidateCVResponse[];
+  onDeleteIdentity?: (id: number) => Promise<{ success: boolean; error?: string }>;
 }
 
 export default function ProfileContainer({
   currentUser,
   initialProfile,
   initialCvs,
+  onDeleteIdentity,
 }: ProfileContainerProps) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"profile" | "cv" | "security">("profile");
+  const [activeTab, setActiveTab] = useState<"profile" | "cv" | "security" | "integrations">("profile");
   const { t, setLang } = useTranslation();
   
   // Loading & Message States
@@ -303,7 +306,9 @@ export default function ProfileContainer({
           { key: "profile", label: t("Personal Details"), icon: "👤" },
           { key: "cv", label: t("Curriculum Vitae"), icon: "📄" },
           { key: "security", label: t("Security & Auth"), icon: "🔑" },
+          ...(onDeleteIdentity ? [{ key: "integrations", label: t("Integrations"), icon: "🔗" }] : []),
         ].map((tab) => (
+
           <button
             key={tab.key}
             onClick={() => {
@@ -695,6 +700,24 @@ export default function ProfileContainer({
               </button>
             </div>
           </form>
+        )}
+
+        {/* TAB 4: Integrations */}
+        {activeTab === "integrations" && onDeleteIdentity && (
+          <div className="space-y-4">
+            <div className="space-y-1.5">
+              <h3 className="text-base font-bold text-slate-950 dark:text-white">
+                {t("Linked Accounts")}
+              </h3>
+              <p className="text-xs text-slate-455 dark:text-slate-500">
+                {t("Manage your external platform integrations. Removing a linked account will also clear your conversation history with the bot.")}
+              </p>
+            </div>
+            <LinkedIdentitiesCard
+              initialIdentities={currentUser.identities ?? []}
+              onDelete={onDeleteIdentity}
+            />
+          </div>
         )}
       </div>
     </div>

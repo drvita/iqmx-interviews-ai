@@ -4,23 +4,24 @@ import hashlib
 import json
 import uuid
 from datetime import datetime, timezone, timedelta
+from typing import Annotated
 from redis import Redis
 from langchain_core.tools import tool
 
 from src.db.session import SessionLocal
 from src.models.user import User
 from src.models.user_identity import UserIdentity
+from langgraph.prebuilt import InjectedState
 
 @tool
-def generar_url_acceso(provider: str, provider_user_id: str) -> str:
+def generar_url_acceso(
+    provider: Annotated[str, InjectedState("provider")],
+    provider_user_id: Annotated[str, InjectedState("provider_user_id")]
+) -> str:
     """
     Genera una URL firmada de acceso único (Magic Link) para que el candidato o entrevistador actual
     pueda iniciar sesión automáticamente en la plataforma web de interviewAI desde su navegador
     sin necesidad de contraseña.
-    
-    Parámetros obligatorios:
-      - provider: Canal de comunicación (ejemplo: 'telegram').
-      - provider_user_id: ID del usuario dentro del proveedor.
     """
     with SessionLocal() as db:
         # 1. Fetch user identity

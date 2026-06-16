@@ -2,7 +2,12 @@ from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File,
 import os
 import uuid
 import shutil
-from datetime import datetime
+import random
+import string
+import json
+import logging
+from datetime import datetime, timedelta
+import httpx
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy.exc import IntegrityError
 from src.db.session import get_db
@@ -15,11 +20,13 @@ from src.schemas.user import (
     ProfileResponse,
     CandidateCVResponse,
     PasswordChangeRequest,
-    UserDetailResponse
+    UserDetailResponse,
+    TelegramCodeResponse
 )
 from src.schemas.role import RoleResponse
 from src.crud import user as crud_user
 from src.models import Role, User, Partner
+from src.models.user_identity import UserIdentity
 from src.api.deps import get_current_user
 from src.core.security import verify_password, hash_password
 from src.models.profile import Profile
@@ -28,6 +35,7 @@ from src.services.llm import process_cv_summary_background
 from src.schemas.user import CandidateJobMatchResponse
 from src.models.job_profile import JobProfile
 from src.models.interview import Interview
+from src.db.redis import get_redis_client
 import numpy as np
 
 
@@ -435,6 +443,172 @@ def get_matching_jobs(
     return matches
 
 
+@router.post("/telegram-code", response_model=TelegramCodeResponse)
+async def generate_telegram_code(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Generates a 5-character alphanumeric verification code for Telegram linking.
+    Saves it in Redis with a 15-minute TTL.
+    """
+    # 1. Authorize administrative roles only (Admin)
+    role_name = current_user.role.name if current_user.role else ""
+    if role_name not in ["Admin", "Interviewer","candidate"]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only administrative accounts can link Telegram channels."
+        )
+
+    # 2. Check for an existing Telegram link in user_identities
+    existing_link = db.query(UserIdentity).filter(
+        UserIdentity.user_id == current_user.id,
+        UserIdentity.provider == "telegram"
+    ).first()
+    
+    if existing_link:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="You already have an active Telegram account linked. Please unlink it before generating a new code."
+        )
+
+    # 3. Generate a safe 5-character alphanumeric code (excluding ambiguous characters: O, 0, I, 1)
+    safe_alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    redis_client = get_redis_client()
+    
+    # Clean up any previously active code for this user
+    user_key = f"telegram_link:user:{current_user.id}"
+    async with redis_client as client:
+        old_code = await client.get(user_key)
+        if old_code:
+            await client.delete(f"telegram_link:code:{old_code}")
+            await client.delete(user_key)
+
+    # Generate a code and ensure no collision in Redis
+    code = ""
+    max_retries = 10
+    async with redis_client as client:
+        for _ in range(max_retries):
+            candidate_code = "".join(random.choice(safe_alphabet) for _ in range(5))
+            code_key = f"telegram_link:code:{candidate_code}"
+            exists = await client.exists(code_key)
+            if not exists:
+                code = candidate_code
+                break
+                
+        if not code:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Failed to generate a unique verification code. Please try again."
+            )
+
+        # Store code details in Redis (attempts set to 3)
+        code_data = {
+            "user_id": current_user.id,
+            "email": current_user.email,
+            "attempts": 3
+        }
+        
+        # Save both keys with a 15-minute TTL (900 seconds)
+        await client.set(f"telegram_link:code:{code}", json.dumps(code_data), ex=900)
+        await client.set(user_key, code, ex=900)
+
+    expires_in = 900
+    expires_at = datetime.utcnow() + timedelta(seconds=expires_in)
+
+    return TelegramCodeResponse(
+        code=code,
+        expires_in=expires_in,
+        expires_at=expires_at
+    )
+
+
+@router.delete("/unlink/{provider}", status_code=status.HTTP_200_OK)
+async def unlink_provider(
+    provider: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Removes the linked identity for a specific provider (e.g. telegram) from user_identities if it exists.
+    After deletion, notifies the webhook service to delete the LangGraph checkpoints
+    associated with the thread_id of that identity.
+    """
+    existing_link = db.query(UserIdentity).filter(
+        UserIdentity.user_id == current_user.id,
+        UserIdentity.provider == provider.lower()
+    ).first()
+
+    if existing_link:
+        # Build the thread_id before deleting
+        thread_id = f"{existing_link.provider}_{existing_link.provider_user_id}"
+
+        db.delete(existing_link)
+        db.commit()
+
+        # Notify webhook to purge LangGraph checkpoints (best-effort, non-blocking)
+        webhooks_url = os.getenv("WEBHOOKS_SERVICE_URL", "http://webhooks:8000")
+        internal_secret = os.getenv("INTERNAL_API_SECRET", "")
+        try:
+            async with httpx.AsyncClient() as client:
+                await client.delete(
+                    f"{webhooks_url}/api/v1/webhooks/internal/delete-thread",
+                    json={"thread_id": thread_id},
+                    headers={"X-Internal-Secret": internal_secret},
+                    timeout=5.0
+                )
+        except Exception as e:
+            logging.getLogger(__name__).error(f"Error notifying webhook to delete thread {thread_id}: {e}")
+
+    return {"success": True}
+
+
+@router.delete("/identities/{identity_id}", status_code=status.HTTP_200_OK)
+async def delete_user_identity(
+    identity_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Removes a user identity belonging to the current authenticated user.
+    After deletion, notifies the webhook service to delete the LangGraph checkpoints
+    associated with the thread_id of that identity (built as {provider}_{provider_user_id}).
+    """
+    identity = db.query(UserIdentity).filter(
+        UserIdentity.id == identity_id,
+        UserIdentity.user_id == current_user.id
+    ).first()
+
+    if not identity:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Identity not found or does not belong to this user."
+        )
+
+    # Build the thread_id before deleting
+    thread_id = f"{identity.provider}_{identity.provider_user_id}"
+
+    db.delete(identity)
+    db.commit()
+
+    # Notify webhook to purge LangGraph checkpoints (best-effort, non-blocking)
+    webhooks_url = os.getenv("WEBHOOKS_SERVICE_URL", "http://webhooks:8000")
+    internal_secret = os.getenv("INTERNAL_API_SECRET", "")
+    try:
+        async with httpx.AsyncClient() as client:
+            await client.delete(
+                f"{webhooks_url}/api/v1/webhooks/internal/delete-thread",
+                json={"thread_id": thread_id},
+                headers={"X-Internal-Secret": internal_secret},
+                timeout=5.0
+            )
+    except Exception as e:
+        logging.getLogger(__name__).error(f"Error notifying webhook to delete thread {thread_id}: {e}")
+
+    return {"success": True, "deleted_thread_id": thread_id}
+
+
+
 @router.get("/{user_id}", response_model=UserDetailResponse)
 def read_user_endpoint(
     user_id: int, 
@@ -630,4 +804,5 @@ def delete_user_endpoint(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Cannot delete user. It is referenced by other records."
         )
+
 

@@ -6,6 +6,7 @@ import {
   getUserCvsAction 
 } from "@/app/auth/actions";
 import ProfileContainer from "./components/ProfileContainer";
+import { deleteIdentityAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -25,8 +26,10 @@ export default async function CandidateProfilePage() {
       <ProfileContainer 
         currentUser={currentUser}
         initialProfile={profile} 
-        initialCvs={cvs} 
+        initialCvs={cvs}
+        onDeleteIdentity={deleteIdentityAction}
       />
     </div>
   );
 }
+

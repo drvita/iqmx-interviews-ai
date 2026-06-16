@@ -1,4 +1,5 @@
 import json
+from typing import Annotated
 from langchain_core.tools import tool
 from sqlalchemy.orm import joinedload
 from src.db.session import SessionLocal
@@ -8,17 +9,22 @@ from src.models.role import Role
 from src.lib.mailer import MailtrapMailer
 from src.lib.security import generate_random_password, hash_password
 from ..nodes.check_identity import serialize_user
+from langgraph.prebuilt import InjectedState
 
 @tool
-def registrarse_candidato(full_name: str, email: str, phone: str, provider: str, provider_user_id: str) -> str:
+def registrarse_candidato(
+    full_name: str,
+    email: str,
+    phone: str,
+    provider: Annotated[str, InjectedState("provider")],
+    provider_user_id: Annotated[str, InjectedState("provider_user_id")]
+) -> str:
     """
     Registra a un nuevo candidato en la base de datos o asocia su identidad si ya existe.
     Parámetros obligatorios:
       - full_name: Nombre completo del candidato.
       - email: Correo electrónico de contacto.
       - phone: Teléfono celular de contacto.
-      - provider: Canal de comunicación (ejemplo: 'telegram', 'whatsapp').
-      - provider_user_id: ID del usuario dentro de la plataforma del proveedor.
     """
     with SessionLocal() as db:
         # 1. Check if user exists by email or phone
