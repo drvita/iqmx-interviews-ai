@@ -6,9 +6,30 @@ def format_to_legacy_markdown(text: str) -> str:
     """
     Converts standard Markdown (e.g. **bold**) to Telegram's legacy Markdown format.
     Telegram's legacy Markdown uses single asterisks (*bold*) for bold text.
+    It also escapes underscores to prevent crash errors, and converts asterisk-based
+    bullet lists to hyphen-based lists to prevent unmatched asterisks.
     """
-    # Replace standard double asterisks with single asterisks
-    return text.replace("**", "*")
+    if not text:
+        return text
+
+    # 1. Convert bullet lists starting with "* " to "- " to avoid unmatched asterisk crashes
+    lines = []
+    for line in text.splitlines():
+        stripped = line.lstrip()
+        if stripped.startswith("* ") or stripped.startswith("*\t"):
+            # Replace the first "*" with "-"
+            line = line.replace("*", "-", 1)
+        lines.append(line)
+    text = "\n".join(lines)
+
+    # 2. Escape underscores "_" since we only use asterisks for bold/italic.
+    # Legacy Markdown crashes if there is an unmatched "_" anywhere in the text.
+    text = text.replace("_", "\\_")
+
+    # 3. Replace standard double asterisks with single asterisks for bold
+    text = text.replace("**", "*")
+
+    return text
 
 class TelegramChannel(BaseChannel):
     def __init__(self):
@@ -46,5 +67,3 @@ class TelegramChannel(BaseChannel):
                 response.raise_for_status()
             except Exception as e:
                 print(f"Error sending typing action to Telegram: {e}")
-
-

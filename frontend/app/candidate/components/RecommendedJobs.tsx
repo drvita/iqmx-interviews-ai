@@ -41,7 +41,7 @@ export default async function RecommendedJobs() {
       ) : (
         (() => {
           const filteredMatches = matchingJobs.filter(
-            (m) => m.match_percentage >= 58,
+            (m) => m.match_percentage >= parseInt(process.env.MATCH_THRESHOLD || '58', 10),
           );
           if (filteredMatches.length === 0) {
             return (

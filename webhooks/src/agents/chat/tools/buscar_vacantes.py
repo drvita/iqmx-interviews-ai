@@ -1,3 +1,4 @@
+import os
 import json
 from langchain_core.tools import tool
 from sqlalchemy.orm import joinedload
@@ -72,6 +73,12 @@ def buscar_vacantes(provider: str, provider_user_id: str, limit: int = 4) -> str
                 .all()
             )
             
+            # Read Match Threshold from env
+            try:
+                match_threshold = float(os.getenv("MATCH_THRESHOLD", "58"))
+            except ValueError:
+                match_threshold = 58.0
+
             vacancies = []
             for jp, dist in results:
                 sim = 1.0 - dist if dist is not None else 0.0
@@ -86,13 +93,17 @@ def buscar_vacantes(provider: str, provider_user_id: str, limit: int = 4) -> str
                 else:
                     pct = ((sim - min_sim) / (max_sim - min_sim)) * 100.0
                     
-                vacancies.append({
-                    "id": jp.id,
-                    "title": jp.title,
-                    "short_description": jp.short_description,
-                    "description": jp.description[:250] + "..." if jp.description and len(jp.description) > 250 else jp.description,
-                    "match_percentage": round(pct, 2)
-                })
+                match_pct = round(pct, 2)
+                
+                # Only include jobs that meet the match threshold
+                if match_pct >= match_threshold:
+                    vacancies.append({
+                        "id": jp.id,
+                        "title": jp.title,
+                        "short_description": jp.short_description,
+                        "description": jp.description[:250] + "..." if jp.description and len(jp.description) > 250 else jp.description,
+                        "match_percentage": match_pct
+                    })
                 
             return json.dumps(vacancies)
             
