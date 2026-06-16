@@ -485,9 +485,93 @@ def generate_text_embedding(text: str) -> list[float]:
     raise ValueError("Failed to generate embedding from Gemini API.")
 
 
+def validate_and_score_cv(
+    pdf_bytes: bytes,
+    candidate_name: str,
+    candidate_email: str,
+    candidate_phone: str | None,
+    preferred_language: str = "es"
+) -> dict:
+    """
+    Validates if the CV belongs to the candidate (checks candidate_name, candidate_email, candidate_phone)
+    and scores the CV quality (0-100). Feedback will be written in the specified preferred_language.
+    """
+    client = genai.Client(api_key=api_key)
+
+    pdf_part = types.Part.from_bytes(
+        data=pdf_bytes,
+        mime_type="application/pdf"
+    )
+
+    prompt = (
+        "You are an expert HR assistant. Your task is to perform two actions: validate the candidate's CV, and score its content quality.\n\n"
+        "=== CANDIDATE INFORMATION TO VERIFY ===\n"
+        f"Registered Name: {candidate_name}\n"
+        f"Registered Email: {candidate_email}\n"
+        f"Registered Phone: {candidate_phone or 'Not provided'}\n\n"
+        "=== VALIDATION RULES ===\n"
+        "1. Name Match: Verify if the name in the CV matches the Registered Name. "
+        "It does not need to be an exact string match, but must represent the same person. "
+        "For example, 'Juan Hernandez' matches 'Juan Miguel Hernandez Cabrera' (Valid). "
+        "However, 'Juan Hernandez' does NOT match 'Araceli Gonzalez' (Invalid).\n"
+        "2. Contact Info: Verify if the CV contains at least one method of contact (email or phone number).\n"
+        "The CV is considered valid (is_valid = true) ONLY if BOTH rules are met. Otherwise, is_valid = false.\n\n"
+        "=== SCORING CRITERIA ===\n"
+        "Provide a score from 0 to 100 representing the general quality of the CV (completeness, layout/structure, grammar, clarity, professional experience description).\n\n"
+        "=== NOTES ===\n"
+        f"Write constructive feedback in the candidate's preferred language: '{preferred_language}' (e.g. 'es' for Spanish, 'en' for English, etc.) explaining the validation result. "
+        "If is_valid is false, explain clearly why. If it is valid, provide a brief summary of the strengths of the CV.\n\n"
+        "Return your response as a JSON object with exactly these fields:\n"
+        "{\n"
+        '  "is_valid": true/false,\n'
+        '  "score": 0 to 100,\n'
+        f'  "validation_notes": "Feedback in \'{preferred_language}\'"\n'
+        "}"
+    )
+
+    model_name = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+
+    is_prod = os.getenv("APP_ENV", "development") == "production"
+    if not is_prod:
+        logger.info(f"[CV Validation] Initiating validation for candidate: {candidate_name}")
+
+    response = client.models.generate_content(
+        model=model_name,
+        contents=[pdf_part, prompt]
+    )
+
+    raw_text = response.text.strip() if response.text else ""
+
+    if not is_prod:
+        logger.info(f"[CV Validation] Raw LLM response: {raw_text}")
+
+    # Parse JSON from response (handle markdown code blocks)
+    json_text = raw_text
+    if "```" in json_text:
+        match = re.search(r'```(?:json)?\s*\n?(.*?)\n?```', json_text, re.DOTALL)
+        if match:
+            json_text = match.group(1).strip()
+
+    try:
+        parsed = json.loads(json_text)
+        return {
+            "is_valid": bool(parsed.get("is_valid", False)),
+            "score": float(parsed.get("score", 0.0)),
+            "validation_notes": str(parsed.get("validation_notes", "No se generó retroalimentación."))
+        }
+    except Exception as e:
+        logger.warning(f"[CV Validation] Failed to parse LLM validation response: {e}. Raw: {raw_text}")
+        return {
+            "is_valid": True,
+            "score": 70.0,
+            "validation_notes": "El currículum fue cargado exitosamente, pero no se pudo completar el análisis detallado automáticamente."
+        }
+
+
 def process_cv_summary_background(cv_id: int, file_path: str):
     """
     FastAPI BackgroundTask worker to parse CV PDF, save summary, and save embedding to database.
+    Also validates name/contact details and scores the CV, then sends notification email.
     """
     logger.info(f"Starting background CV processing for CV ID: {cv_id}")
     db = SessionLocal()
@@ -515,8 +599,46 @@ def process_cv_summary_background(cv_id: int, file_path: str):
             cv.summary = summary
             if embedding:
                 cv.embedding = embedding
+            
+            # Validation and Scoring
+            try:
+                candidate = cv.candidate
+                if candidate:
+                    pref_lang = "es"
+                    if candidate.profile and candidate.profile.preferred_language:
+                        pref_lang = candidate.profile.preferred_language
+
+                    val_result = validate_and_score_cv(
+                        pdf_bytes=pdf_bytes,
+                        candidate_name=candidate.full_name,
+                        candidate_email=candidate.email,
+                        candidate_phone=candidate.phone,
+                        preferred_language=pref_lang
+                    )
+                    cv.is_valid = val_result["is_valid"]
+                    cv.score = val_result["score"]
+                    cv.validation_notes = val_result["validation_notes"]
+                    
+                    # Send Email Notification
+                    from src.lib.mailer import MailtrapMailer
+                    mailer = MailtrapMailer()
+                    mailer.send_cv_validation_email(
+                        to_email=candidate.email,
+                        full_name=candidate.full_name,
+                        cv_title=cv.title,
+                        is_valid=cv.is_valid,
+                        score=cv.score,
+                        validation_notes=cv.validation_notes,
+                        preferred_language=pref_lang
+                    )
+                    logger.info(f"CV ID {cv_id} validated. Valid: {cv.is_valid}, Score: {cv.score}, Lang: {pref_lang}")
+                else:
+                    logger.warning(f"No candidate user associated with CV ID {cv_id}. Skipping validation.")
+            except Exception as val_err:
+                logger.error(f"Error validating and scoring CV ID {cv_id}: {val_err}")
+
             db.commit()
-            logger.info(f"Successfully updated summary and embedding for CV ID {cv_id}")
+            logger.info(f"Successfully updated summary, validation and embedding for CV ID {cv_id}")
     except Exception as e:
         logger.exception(f"Error processing CV ID {cv_id} summary/embedding in background: {e}")
     finally:

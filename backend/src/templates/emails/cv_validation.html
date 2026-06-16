@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>{subject}</title>
+</head>
+<body style="font-family: sans-serif; color: #333; line-height: 1.6; padding: 20px; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; background-color: #ffffff;">
+    <div style="text-align: center; margin-bottom: 20px;">
+        <span style="font-size: 24px; font-weight: bold; color: #6366f1;">Interviewer AI</span>
+    </div>
+    <hr style="border: 0; border-top: 1px solid #e5e7eb; margin-bottom: 20px;">
+    <h2>{greeting}, {full_name}!</h2>
+    <p>{processed}: <strong>{cv_title}</strong>.</p>
+    
+    <div style="background-color: {bg_color}; border-left: 4px solid {border_color}; padding: 15px; margin: 20px 0; border-radius: 4px;">
+        <p style="margin: 0; font-weight: bold; color: {text_color};">{status_lbl}: {status_text}</p>
+        <p style="margin: 5px 0 0 0; font-size: 20px; font-weight: bold;">{score_lbl}: {score}/100</p>
+    </div>
+
+    <h3>{details_lbl}:</h3>
+    <div style="background-color: #f3f4f6; padding: 15px; border-radius: 8px; font-size: 14px; color: #4b5563;">
+        {validation_notes}
+    </div>
+
+    <p style="margin-top: 25px;">{portal_lbl}:</p>
+    <p style="text-align: center; margin-top: 15px;">
+        <a href="https://interview.iqissmexico.com" style="background-color: #6366f1; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.2);">{btn_lbl}</a>
+    </p>
+    
+    <hr style="border: 0; border-top: 1px solid #e5e7eb; margin-top: 30px; margin-bottom: 15px;">
+    <p style="font-size: 11px; color: #71717a; text-align: center;">
+        {footer}
+    </p>
+</body>
+</html>

@@ -4,65 +4,21 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-CANDIDATE_WELCOME_HTML = """<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="utf-8">
-    <title>Bienvenido a Interviewer AI</title>
-</head>
-<body style="font-family: sans-serif; color: #333; line-height: 1.6; padding: 20px; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; background-color: #ffffff;">
-    <div style="text-align: center; margin-bottom: 20px;">
-        <span style="font-size: 24px; font-weight: bold; color: #6366f1;">Interviewer AI</span>
-    </div>
-    <hr style="border: 0; border-top: 1px solid #e5e7eb; margin-bottom: 20px;">
-    <h2>¡Hola, {full_name}!</h2>
-    <p>Te damos la más cálida bienvenida a <strong>Interviewer AI</strong>, la plataforma inteligente de entrevistas de trabajo operada por IQISSMexico.</p>
-    
-    <p>Se ha creado tu cuenta como <strong>Candidato</strong> con el correo electrónico: <strong>{email}</strong>.</p>
-    
-    <p>Te recomendamos ingresar al portal para completar tu perfil, subir tu currículum y realizar tus simulaciones y evaluaciones de voz:</p>
-    <p style="text-align: center; margin-top: 25px;">
-        <a href="https://interview.iqissmexico.com" style="background-color: #6366f1; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.2);">Acceder al Portal del Candidato</a>
-    </p>
-    
-    <hr style="border: 0; border-top: 1px solid #e5e7eb; margin-top: 30px; margin-bottom: 15px;">
-    <p style="font-size: 11px; color: #71717a; text-align: center;">
-        Este es un correo automático de seguridad. Por favor, no respondas a este mensaje.<br>
-        © 2026 IQISSMexico. Todos los derechos reservados.
-    </p>
-</body>
-</html>
-"""
+def _load_template(filename: str) -> str:
+    """
+    Helper to load HTML template files dynamically from backend/src/templates/emails.
+    """
+    try:
+        current_dir = os.path.dirname(os.path.abspath(__file__))
+        template_path = os.path.join(current_dir, "..", "templates", "emails", filename)
+        if os.path.exists(template_path):
+            with open(template_path, "r", encoding="utf-8") as f:
+                return f.read()
+        logger.error(f"Email template not found at {template_path}")
+    except Exception as e:
+        logger.exception(f"Error loading email template {filename}: {e}")
+    return ""
 
-INTERVIEWER_WELCOME_HTML = """<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="utf-8">
-    <title>Bienvenido a Interviewer AI</title>
-</head>
-<body style="font-family: sans-serif; color: #333; line-height: 1.6; padding: 20px; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; background-color: #ffffff;">
-    <div style="text-align: center; margin-bottom: 20px;">
-        <span style="font-size: 24px; font-weight: bold; color: #059669;">Interviewer AI</span>
-    </div>
-    <hr style="border: 0; border-top: 1px solid #e5e7eb; margin-bottom: 20px;">
-    <h2>¡Estimado/a {full_name}!</h2>
-    <p>Le damos la más cordial bienvenida a <strong>Interviewer AI</strong>, la plataforma de reclutamiento inteligente diseñada para PyMEs y operada por IQISSMexico.</p>
-    
-    <p>Se ha registrado su cuenta y empresa (<strong>{company_name}</strong>) con el rol de <strong>Entrevistador</strong> y el correo electrónico: <strong>{email}</strong>.</p>
-    
-    <p>Le invitamos a ingresar al portal administrativo para comenzar a crear perfiles de vacantes, configurar prompts de evaluación e invitar a sus candidatos:</p>
-    <p style="text-align: center; margin-top: 25px;">
-        <a href="https://interview.iqissmexico.com" style="background-color: #059669; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.2);">Acceder a la Consola Administrativa</a>
-    </p>
-    
-    <hr style="border: 0; border-top: 1px solid #e5e7eb; margin-top: 30px; margin-bottom: 15px;">
-    <p style="font-size: 11px; color: #71717a; text-align: center;">
-        Este es un correo automático de seguridad. Por favor, no respondas a este mensaje.<br>
-        © 2026 IQISSMexico. Todos los derechos reservados.
-    </p>
-</body>
-</html>
-"""
 
 class MailtrapMailer:
     def __init__(self):
@@ -95,7 +51,8 @@ class MailtrapMailer:
         role_clean = role.strip().lower()
         if role_clean == "candidate":
             subject = "Bienvenido a Interviewer AI - Cuenta de Candidato"
-            html_content = CANDIDATE_WELCOME_HTML.format(
+            template = _load_template("candidate_welcome.html")
+            html_content = template.format(
                 full_name=full_name,
                 email=to_email
             )
@@ -104,7 +61,8 @@ class MailtrapMailer:
         elif role_clean == "interviewer":
             subject = "Bienvenido a Interviewer AI - Cuenta de Entrevistador"
             comp_name = company_name or "Su Empresa"
-            html_content = INTERVIEWER_WELCOME_HTML.format(
+            template = _load_template("interviewer_welcome.html")
+            html_content = template.format(
                 full_name=full_name,
                 company_name=comp_name,
                 email=to_email
@@ -121,6 +79,120 @@ class MailtrapMailer:
             html_content=html_content,
             text_content=text_content,
             category=category
+        )
+
+    def send_cv_validation_email(
+        self,
+        to_email: str,
+        full_name: str,
+        cv_title: str,
+        is_valid: bool,
+        score: float,
+        validation_notes: str,
+        preferred_language: str = "es"
+    ) -> bool:
+        """
+        Sends a CV validation and scoring result email in the candidate's preferred language.
+        """
+        lang = preferred_language.strip().lower()
+        if lang not in ["es", "en"]:
+            lang = "es"
+
+        # Translations mapping
+        translations = {
+            "es": {
+                "valid_status": "VÁLIDO",
+                "invalid_status": "REVISIÓN REQUERIDA",
+                "subject": "Resultados del procesamiento de tu currículum",
+                "greeting": "¡Hola",
+                "processed": "Hemos procesado y validado tu currículum",
+                "status_lbl": "Estado de Validación",
+                "score_lbl": "Puntuación de Calidad",
+                "details_lbl": "Detalles y Retroalimentación",
+                "portal_lbl": "Puedes ver más detalles e iniciar simulaciones ingresando al portal",
+                "btn_lbl": "Ir al Portal del Candidato",
+                "footer": "Este es un correo automático de seguridad. Por favor, no respondas a este mensaje.<br>© 2026 IQISSMexico. Todos los derechos reservados.",
+                "no_notes": "No hay notas adicionales.",
+                "text_greeting": "Hola",
+                "text_processed": "Hemos procesado tu CV",
+                "text_status": "Estado",
+                "text_score": "Calificación",
+                "text_notes": "Notas"
+            },
+            "en": {
+                "valid_status": "VALID",
+                "invalid_status": "REVIEW REQUIRED",
+                "subject": "Resume Processing Results",
+                "greeting": "Hello",
+                "processed": "We have processed and validated your resume",
+                "status_lbl": "Validation Status",
+                "score_lbl": "Quality Score",
+                "details_lbl": "Details and Feedback",
+                "portal_lbl": "You can see more details and start simulations by logging into the portal",
+                "btn_lbl": "Go to Candidate Portal",
+                "footer": "This is an automated security email. Please do not reply to this message.<br>© 2026 IQISSMexico. All rights reserved.",
+                "no_notes": "No additional notes.",
+                "text_greeting": "Hello",
+                "text_processed": "We have processed your CV",
+                "text_status": "Status",
+                "text_score": "Score",
+                "text_notes": "Notes"
+            }
+        }
+
+        t = translations[lang]
+
+        status_text = t["valid_status"] if is_valid else t["invalid_status"]
+        if is_valid:
+            bg_color = "#ecfdf5"
+            border_color = "#10b981"
+            text_color = "#065f46"
+        else:
+            bg_color = "#fef2f2"
+            border_color = "#ef4444"
+            text_color = "#991b1b"
+
+        subject = f"{t['subject']} - {status_text}"
+        
+        html_template = _load_template("cv_validation.html")
+        if not html_template:
+            logger.error("Failed to load template 'cv_validation.html'. Aborting email send.")
+            return False
+
+        html_content = html_template.format(
+            subject=subject,
+            greeting=t["greeting"],
+            full_name=full_name,
+            processed=t["processed"],
+            cv_title=cv_title,
+            status_lbl=t["status_lbl"],
+            status_text=status_text,
+            score_lbl=t["score_lbl"],
+            score=int(score) if score is not None else 0,
+            bg_color=bg_color,
+            border_color=border_color,
+            text_color=text_color,
+            details_lbl=t["details_lbl"],
+            validation_notes=validation_notes.replace("\n", "<br>") if validation_notes else t["no_notes"],
+            portal_lbl=t["portal_lbl"],
+            btn_lbl=t["btn_lbl"],
+            footer=t["footer"]
+        )
+
+        text_content = (
+            f"{t['text_greeting']} {full_name},\n\n"
+            f"{t['text_processed']} '{cv_title}'.\n"
+            f"{t['text_status']}: {status_text}\n"
+            f"{t['text_score']}: {score}/100\n\n"
+            f"{t['text_notes']}:\n{validation_notes}"
+        )
+
+        return self._send(
+            to_email=to_email,
+            subject=subject,
+            html_content=html_content,
+            text_content=text_content,
+            category="CV Validation"
         )
 
     def _send(
@@ -168,4 +240,3 @@ class MailtrapMailer:
         except Exception as e:
             logger.error(f"Failed to send email to {to_email} via Mailtrap: {e}")
             return False
-
