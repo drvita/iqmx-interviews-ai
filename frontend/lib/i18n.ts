@@ -12,7 +12,7 @@ export async function getLanguage(): Promise<string> {
     if (cookieLang === "es" || cookieLang === "en") {
       return cookieLang;
     }
-  } catch (e) {
+  } catch {
     // Handle cases where cookies() is called outside request context (e.g. static generation)
   }
 
@@ -22,7 +22,7 @@ export async function getLanguage(): Promise<string> {
     if (acceptLang?.toLowerCase().startsWith("es")) {
       return "es";
     }
-  } catch (e) {
+  } catch {
     // Handle cases where headers() is called outside request context
   }
 

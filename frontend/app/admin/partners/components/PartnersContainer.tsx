@@ -127,20 +127,24 @@ export default function PartnersContainer({
       />
 
       {/* Edit Modal */}
-      <EditPartnerDialog
-        isOpen={isEditOpen}
-        onClose={() => setIsEditOpen(false)}
-        onSuccess={handleEditSuccess}
-        partner={selectedPartner}
-      />
+      {isEditOpen && selectedPartner && (
+        <EditPartnerDialog
+          isOpen={isEditOpen}
+          onClose={() => setIsEditOpen(false)}
+          onSuccess={handleEditSuccess}
+          partner={selectedPartner}
+        />
+      )}
 
       {/* Delete Modal */}
-      <DeletePartnerDialog
-        isOpen={isDeleteOpen}
-        onClose={() => setIsDeleteOpen(false)}
-        onSuccess={handleDeleteSuccess}
-        partner={selectedPartner}
-      />
+      {isDeleteOpen && selectedPartner && (
+        <DeletePartnerDialog
+          isOpen={isDeleteOpen}
+          onClose={() => setIsDeleteOpen(false)}
+          onSuccess={handleDeleteSuccess}
+          partner={selectedPartner}
+        />
+      )}
     </div>
   );
 }

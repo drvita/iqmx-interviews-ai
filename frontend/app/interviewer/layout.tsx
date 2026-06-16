@@ -1,7 +1,5 @@
 import React from "react";
 import { notFound } from "next/navigation";
-import InterviewerSidebarNav from "./components/InterviewerSidebarNav";
-import InterviewerHeaderBreadcrumb from "./components/InterviewerHeaderBreadcrumb";
 import { getCurrentUserAction } from "@/app/auth/actions";
 import { getTranslator } from "@/lib/i18n";
 

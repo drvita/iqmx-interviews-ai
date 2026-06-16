@@ -37,7 +37,6 @@ export default function InterviewLobby({ interview }: Props) {
   };
 
   const requestPermission = async () => {
-    setPermissionStatus("checking");
     try {
       const media = await navigator.mediaDevices.getUserMedia({
         audio: true,
@@ -52,9 +51,13 @@ export default function InterviewLobby({ interview }: Props) {
   };
 
   useEffect(() => {
-    requestPermission();
+    // Defer requestPermission to avoid synchronous setState inside an effect
+    const timer = setTimeout(() => {
+      void requestPermission();
+    }, 0);
 
     return () => {
+      clearTimeout(timer);
       // Clean up the stream if the component unmounts without starting the session
       if (!started && stream) {
         stream.getTracks().forEach((track) => track.stop());

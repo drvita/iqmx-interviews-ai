@@ -447,7 +447,7 @@ export function DebugDashboardProvider({ children }: { children: React.ReactNode
       addLog("Recording started successfully...");
     } catch (err) {
       const errMsg = err instanceof Error ? err.message : String(err);
-      addLog(`Error starting MediaRecorder: ...`);
+      addLog(`Error starting MediaRecorder: ${errMsg}`);
       setStatus("connected");
     }
   };

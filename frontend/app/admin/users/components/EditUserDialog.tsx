@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { RoleResponse, UserResponse, UserUpdateRequest } from "../actions";
 import AdminDialog from "../../components/AdminDialog";
 import PartnerSelect from "../../components/PartnerSelect";
@@ -9,8 +9,8 @@ import { useTranslation } from "@/context/LanguageContext";
 interface EditUserDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: (data: any) => void;
-  user: UserResponse | null;
+  onSuccess: (data: UserResponse) => void;
+  user: UserResponse;
   roles: RoleResponse[];
 }
 
@@ -22,27 +22,14 @@ export default function EditUserDialog({
   roles,
 }: EditUserDialogProps) {
   const { t } = useTranslation();
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
+  const [fullName, setFullName] = useState(user?.full_name || "");
+  const [email, setEmail] = useState(user?.email || "");
   const [password, setPassword] = useState("");
-  const [roleId, setRoleId] = useState(roles[0]?.id || 2);
-  const [partnerId, setPartnerId] = useState("");
-  const [isActive, setIsActive] = useState(true);
+  const [roleId, setRoleId] = useState(user?.role_id || roles[0]?.id || 2);
+  const [partnerId, setPartnerId] = useState(user?.partner_id?.toString() || "");
+  const [isActive, setIsActive] = useState(user?.is_active ?? true);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-
-  // Sync state values when user changes
-  useEffect(() => {
-    if (user) {
-      setFullName(user.full_name);
-      setEmail(user.email);
-      setRoleId(user.role_id);
-      setPartnerId(user.partner_id?.toString() || "");
-      setIsActive(user.is_active);
-      setPassword(""); // Password should default empty for updates
-      setError(null);
-    }
-  }, [user]);
 
   if (!isOpen || !user) return null;
 

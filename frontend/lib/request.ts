@@ -56,7 +56,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
       if (userAgent) {
         defaultHeaders["User-Agent"] = userAgent;
       }
-    } catch (e) {
+    } catch {
       // Ignore or log error if cookies/headers API is unavailable
     }
   }

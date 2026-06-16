@@ -224,12 +224,14 @@ export default function CandidateDetailContainer({
       </div>
 
       {/* Edit Candidate Dialog */}
-      <EditCandidateDialog
-        isOpen={isEditOpen}
-        onClose={() => setIsEditOpen(false)}
-        onSuccess={handleEditSuccess}
-        candidate={candidate}
-      />
+      {isEditOpen && (
+        <EditCandidateDialog
+          isOpen={isEditOpen}
+          onClose={() => setIsEditOpen(false)}
+          onSuccess={handleEditSuccess}
+          candidate={candidate}
+        />
+      )}
     </div>
   );
 }

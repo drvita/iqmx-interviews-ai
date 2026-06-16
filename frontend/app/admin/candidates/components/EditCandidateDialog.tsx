@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { UserDetailResponse, updateCandidateAction } from "../actions";
 import AdminDialog from "../../components/AdminDialog";
 import { useTranslation } from "@/context/LanguageContext";
@@ -19,32 +19,15 @@ export default function EditCandidateDialog({
   candidate,
 }: EditCandidateDialogProps) {
   const { t } = useTranslation();
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
+  const [fullName, setFullName] = useState(candidate?.full_name || "");
+  const [email, setEmail] = useState(candidate?.email || "");
   const [password, setPassword] = useState("");
-  const [isActive, setIsActive] = useState(true);
-  const [birthDate, setBirthDate] = useState("");
-  const [gender, setGender] = useState("");
-  const [preferredLanguage, setPreferredLanguage] = useState("es");
+  const [isActive, setIsActive] = useState(candidate?.is_active ?? true);
+  const [birthDate, setBirthDate] = useState(candidate?.profile?.birth_date || "");
+  const [gender, setGender] = useState(candidate?.profile?.gender || "");
+  const [preferredLanguage, setPreferredLanguage] = useState(candidate?.profile?.preferred_language || "es");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-
-  // Sync state values when candidate changes
-  useEffect(() => {
-    if (candidate) {
-      setFullName(candidate.full_name);
-      setEmail(candidate.email);
-      setIsActive(candidate.is_active);
-      setPassword(""); // Password should default empty for updates
-      
-      // Load profile fields
-      setBirthDate(candidate.profile?.birth_date || "");
-      setGender(candidate.profile?.gender || "");
-      setPreferredLanguage(candidate.profile?.preferred_language || "es");
-      
-      setError(null);
-    }
-  }, [candidate]);
 
   if (!isOpen || !candidate) return null;
 
@@ -65,7 +48,7 @@ export default function EditCandidateDialog({
       return;
     }
 
-    const payload: any = {
+    const payload: import("../actions").CandidateUpdateRequest = {
       full_name: fullName,
       email,
       is_active: isActive,

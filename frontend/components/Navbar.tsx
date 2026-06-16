@@ -19,7 +19,10 @@ export default function Navbar({ initialUser }: NavbarProps) {
   // Close dropdown on click outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
         setIsMenuOpen(false);
       }
     }
@@ -30,7 +33,11 @@ export default function Navbar({ initialUser }: NavbarProps) {
   }, []);
 
   // Hide Navbar completely on the login and sign up pages
-  if (pathname === "/login" || pathname === "/auth/login" || pathname === "/auth/create") {
+  if (
+    pathname === "/login" ||
+    pathname === "/auth/login" ||
+    pathname === "/auth/create"
+  ) {
     return null;
   }
 
@@ -80,7 +87,7 @@ export default function Navbar({ initialUser }: NavbarProps) {
       ? "/candidate/profile"
       : initialUser?.role?.name === "Admin"
         ? "/admin/profile"
-        : "/interviewer";
+        : "/interviewer/profile";
 
   const currentRoleContext =
     initialUser?.role?.name === "Candidate"
@@ -107,8 +114,13 @@ export default function Navbar({ initialUser }: NavbarProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Left Side: Brand Logo & Title */}
         <div className="flex items-center gap-4">
-          <Link href={logoHref} className="flex items-center gap-2.5 hover:opacity-90 transition-opacity">
-            <div className={`w-8 h-8 rounded-xl bg-gradient-to-tr ${logoGradient} flex items-center justify-center font-bold text-white shadow-md`}>
+          <Link
+            href={logoHref}
+            className="flex items-center gap-2.5 hover:opacity-90 transition-opacity"
+          >
+            <div
+              className={`w-8 h-8 rounded-xl bg-gradient-to-tr ${logoGradient} flex items-center justify-center font-bold text-white shadow-md`}
+            >
               AI
             </div>
             <span className="font-bold text-base tracking-tight text-zinc-900 dark:text-zinc-100">
@@ -161,7 +173,7 @@ export default function Navbar({ initialUser }: NavbarProps) {
                 >
                   {getInitials(initialUser.full_name)}
                 </button>
-                
+
                 {isMenuOpen && (
                   <div className="absolute right-0 top-11 w-48 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-xl py-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
                     {/* User Info Header */}
@@ -169,7 +181,10 @@ export default function Navbar({ initialUser }: NavbarProps) {
                       <p className="text-xs font-bold text-zinc-800 dark:text-white truncate">
                         {initialUser.full_name}
                       </p>
-                      <p className="text-[9px] font-medium text-zinc-450 dark:text-zinc-550 truncate mt-0.5" title={initialUser.email}>
+                      <p
+                        className="text-[9px] font-medium text-zinc-450 dark:text-zinc-550 truncate mt-0.5"
+                        title={initialUser.email}
+                      >
                         {initialUser.email}
                       </p>
                       <span className="inline-block px-1.5 py-0.5 mt-1.5 text-[8px] font-extrabold uppercase tracking-wider rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-200/50 dark:border-zinc-700/50">
@@ -190,7 +205,10 @@ export default function Navbar({ initialUser }: NavbarProps) {
                     <div className="border-t border-zinc-100 dark:border-zinc-800/80 my-1" />
 
                     {/* Sign Out Button */}
-                    <form action={logoutAction} onSubmit={() => setIsMenuOpen(false)}>
+                    <form
+                      action={logoutAction}
+                      onSubmit={() => setIsMenuOpen(false)}
+                    >
                       <button
                         type="submit"
                         className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-rose-600 dark:text-rose-455 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors text-left cursor-pointer"

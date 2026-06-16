@@ -26,18 +26,21 @@ export default async function JobProfilePage({ params }: JobProfilePageProps) {
     );
   }
 
+  let jobProfile;
   try {
-    const jobProfile = await getJobProfileByUuidAction(uuid);
-    if (!jobProfile) {
-      return notFound();
-    }
-    return (
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        <JobProfileDetailOrEdit data={jobProfile} />
-      </div>
-    );
+    jobProfile = await getJobProfileByUuidAction(uuid);
   } catch (err) {
     console.error("Error loading job profile by uuid:", err);
     return notFound();
   }
+
+  if (!jobProfile) {
+    return notFound();
+  }
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 py-8">
+      <JobProfileDetailOrEdit data={jobProfile} />
+    </div>
+  );
 }

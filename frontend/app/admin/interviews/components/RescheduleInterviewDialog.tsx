@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { rescheduleInterviewAction } from "../actions";
 import AdminDialog from "../../components/AdminDialog";
 import { useTranslation } from "@/context/LanguageContext";
@@ -43,14 +43,6 @@ export default function RescheduleInterviewDialog({
   const [scheduledAt, setScheduledAt] = useState(formatDatetimeLocal(currentScheduledAt));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // Sync state when open status changes
-  useEffect(() => {
-    if (isOpen) {
-      setScheduledAt(formatDatetimeLocal(currentScheduledAt));
-      setError(null);
-    }
-  }, [isOpen, currentScheduledAt]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -2,7 +2,7 @@ export interface JwtPayload {
   sub: string;
   role: string;
   exp?: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /**

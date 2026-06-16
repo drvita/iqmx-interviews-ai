@@ -2,7 +2,6 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import es from "@/dictionaries/es.json";
 import { setLanguageCookieAction } from "@/app/auth/actions";
 
 interface LanguageContextProps {
@@ -31,8 +30,12 @@ export function LanguageProvider({
 
   // Sync state and cookie when initialLang changes (e.g. on user login or profile save)
   useEffect(() => {
-    setLangState(initialLang);
+    // Defer setState to avoid synchronous state update inside an effect
+    const timer = setTimeout(() => {
+      setLangState((prev) => (prev !== initialLang ? initialLang : prev));
+    }, 0);
     document.cookie = `lang=${initialLang}; path=/; max-age=31536000; SameSite=Lax`;
+    return () => clearTimeout(timer);
   }, [initialLang]);
 
   const setLang = async (newLang: string) => {
@@ -54,7 +57,7 @@ export function LanguageProvider({
 
   const t = (key: string): string => {
     if (lang === "es") {
-      return (es as Record<string, string>)[key] || key;
+      return dictionary[key] || key;
     }
     return key;
   };

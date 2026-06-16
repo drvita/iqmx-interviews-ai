@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { deleteInterviewAction } from "../actions";
 import AdminDialog from "../../components/AdminDialog";
 import { useTranslation } from "@/context/LanguageContext";
@@ -23,13 +23,6 @@ export default function ResetInterviewDialog({
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // Reset error on open
-  useEffect(() => {
-    if (isOpen) {
-      setError(null);
-    }
-  }, [isOpen]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

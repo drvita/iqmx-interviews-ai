@@ -1,0 +1,1099 @@
+
+> frontend@0.1.0 lint
+> eslint
+
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/candidates/[id]/page.tsx
+   2:8   warning  'Link' is defined but never used        @typescript-eslint/no-unused-vars
+  19:11  warning  't' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/candidates/components/CandidatesContainer.tsx
+  18:3  warning  'jobProfiles' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/candidates/components/CreateCandidateDialog.tsx
+  10:21  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/candidates/components/EditCandidateDialog.tsx
+  35:7   error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/candidates/components/EditCandidateDialog.tsx:35:7
+  33 |   useEffect(() => {
+  34 |     if (candidate) {
+> 35 |       setFullName(candidate.full_name);
+     |       ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  36 |       setEmail(candidate.email);
+  37 |       setIsActive(candidate.is_active);
+  38 |       setPassword(""); // Password should default empty for updates  react-hooks/set-state-in-effect
+  68:20  error  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       @typescript-eslint/no-explicit-any
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/components/PartnerSelect.tsx
+  16:3  warning  'required' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/interviews/[id]/page.tsx
+  29:7  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/interviews/[id]/page.tsx:29:7
+  27 |
+  28 |     return (
+> 29 |       <div className="space-y-6">
+     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 30 |         <InterviewDetailContainer interview={interview} />
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 31 |       </div>
+     | ^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  32 |     );
+  33 |   } catch (err) {
+  34 |     console.error("Error loading interview details page:", err);  react-hooks/error-boundaries
+  30:9  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/interviews/[id]/page.tsx:30:9
+  28 |     return (
+  29 |       <div className="space-y-6">
+> 30 |         <InterviewDetailContainer interview={interview} />
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  31 |       </div>
+  32 |     );
+  33 |   } catch (err) {                                                                                                                                               react-hooks/error-boundaries
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/interviews/components/CreateInterviewDialog.tsx
+  44:9  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/interviews/components/CreateInterviewDialog.tsx:44:9
+  42 |     if (isOpen) {
+  43 |       if (fixedCandidateId) {
+> 44 |         setCandidateId(fixedCandidateId);
+     |         ^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  45 |       } else {
+  46 |         setCandidateId(candidates[0]?.id.toString() || "");
+  47 |       }                                                                                                       react-hooks/set-state-in-effect
+  89:9  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/interviews/components/CreateInterviewDialog.tsx:89:9
+  87 |       const isStillVisible = filteredCandidates.some((c) => c.id.toString() === candidateId);
+  88 |       if (!isStillVisible) {
+> 89 |         setCandidateId(filteredCandidates[0].id.toString());
+     |         ^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  90 |       }
+  91 |     }
+  92 |   }, [candidateSearch, filteredCandidates, candidateId, fixedCandidateId]);  react-hooks/set-state-in-effect
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/interviews/components/InterviewDetailModal.tsx
+  142:69  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/interviews/components/RescheduleInterviewDialog.tsx
+  50:7  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/interviews/components/RescheduleInterviewDialog.tsx:50:7
+  48 |   useEffect(() => {
+  49 |     if (isOpen) {
+> 50 |       setScheduledAt(formatDatetimeLocal(currentScheduledAt));
+     |       ^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  51 |       setError(null);
+  52 |     }
+  53 |   }, [isOpen, currentScheduledAt]);  react-hooks/set-state-in-effect
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/interviews/components/ResetInterviewDialog.tsx
+  30:7  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/interviews/components/ResetInterviewDialog.tsx:30:7
+  28 |   useEffect(() => {
+  29 |     if (isOpen) {
+> 30 |       setError(null);
+     |       ^^^^^^^^ Avoid calling setState() directly within an effect
+  31 |     }
+  32 |   }, [isOpen]);
+  33 |  react-hooks/set-state-in-effect
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/partners/components/CreatePartnerDialog.tsx
+  11:21  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/partners/components/EditPartnerDialog.tsx
+  11:21  error  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       @typescript-eslint/no-explicit-any
+  30:7   error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/partners/components/EditPartnerDialog.tsx:30:7
+  28 |   useEffect(() => {
+  29 |     if (partner) {
+> 30 |       setName(partner.name);
+     |       ^^^^^^^ Avoid calling setState() directly within an effect
+  31 |       setIsActive(partner.is_active);
+  32 |       setError(null);
+  33 |     }  react-hooks/set-state-in-effect
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/profile/page.tsx
+  2:8  warning  'Link' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/profiles/components/CreateProfileDialog.tsx
+  41:7  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/profiles/components/CreateProfileDialog.tsx:41:7
+  39 |   useEffect(() => {
+  40 |     if (isOpen) {
+> 41 |       setTitle("");
+     |       ^^^^^^^^ Avoid calling setState() directly within an effect
+  42 |       setDescription("");
+  43 |       setShortDescription("");
+  44 |       setMaxMessages("");  react-hooks/set-state-in-effect
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/profiles/components/EditProfileDialog.tsx
+  41:7  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/profiles/components/EditProfileDialog.tsx:41:7
+  39 |   useEffect(() => {
+  40 |     if (target) {
+> 41 |       setTitle(target.title || "");
+     |       ^^^^^^^^ Avoid calling setState() directly within an effect
+  42 |       setDescription(target.description || "");
+  43 |       setShortDescription(target.short_description || "");
+  44 |       setMaxMessages(target.max_messages !== null && target.max_messages !== undefined ? target.max_messages : "");  react-hooks/set-state-in-effect
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/users/components/CreateUserDialog.tsx
+  12:21  error  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  35:7   error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/users/components/CreateUserDialog.tsx:35:7
+  33 |   useEffect(() => {
+  34 |     if (isOpen) {
+> 35 |       setFullName("");
+     |       ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  36 |       setEmail("");
+  37 |       setPassword("");
+  38 |       setRoleId(roles[0]?.id || 2);  react-hooks/set-state-in-effect
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/users/components/EditUserDialog.tsx
+  12:21  error  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        @typescript-eslint/no-explicit-any
+  37:7   error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/admin/users/components/EditUserDialog.tsx:37:7
+  35 |   useEffect(() => {
+  36 |     if (user) {
+> 37 |       setFullName(user.full_name);
+     |       ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  38 |       setEmail(user.email);
+  39 |       setRoleId(user.role_id);
+  40 |       setPartnerId(user.partner_id?.toString() || "");  react-hooks/set-state-in-effect
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/auth/login/page.tsx
+  23:22  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  44:14  warning  'e' is defined but never used             @typescript-eslint/no-unused-vars
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/auth/magic/page.tsx
+  20:7   error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/auth/magic/page.tsx:20:7
+  18 |   useEffect(() => {
+  19 |     if (!token) {
+> 20 |       setError(t("No access token provided."));
+     |       ^^^^^^^^ Avoid calling setState() directly within an effect
+  21 |       setLoading(false);
+  22 |       return;
+  23 |     }  react-hooks/set-state-in-effect
+  39:16  warning  'err' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  @typescript-eslint/no-unused-vars
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx
+   49:11  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:49:11
+  47 |       if (interview.status === "completed") {
+  48 |         return (
+> 49 |           <div className="flex-1 flex items-center justify-center p-6 bg-zinc-50 dark:bg-zinc-950 min-h-[calc(100vh-4rem)]">
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 50 |             <div className="panel max-w-md w-full text-center p-8 space-y-6">
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 51 |               <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-3xl mx-auto">
+     …
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 68 |             </div>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 69 |           </div>
+     | ^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  70 |         );
+  71 |       }
+  72 |                                                                                                                                                                                                                                                                                                                                                    react-hooks/error-boundaries
+   50:13  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:50:13
+  48 |         return (
+  49 |           <div className="flex-1 flex items-center justify-center p-6 bg-zinc-50 dark:bg-zinc-950 min-h-[calc(100vh-4rem)]">
+> 50 |             <div className="panel max-w-md w-full text-center p-8 space-y-6">
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 51 |               <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-3xl mx-auto">
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 52 |                 ✅
+     …
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 67 |               </Link>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 68 |             </div>
+     | ^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  69 |           </div>
+  70 |         );
+  71 |       }                                                                                                                                              react-hooks/error-boundaries
+   51:15  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:51:15
+  49 |           <div className="flex-1 flex items-center justify-center p-6 bg-zinc-50 dark:bg-zinc-950 min-h-[calc(100vh-4rem)]">
+  50 |             <div className="panel max-w-md w-full text-center p-8 space-y-6">
+> 51 |               <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-3xl mx-auto">
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 52 |                 ✅
+     | ^^^^^^^^^^^^^^^^^
+> 53 |               </div>
+     | ^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  54 |               <div className="space-y-2">
+  55 |                 <h2 className="text-xl font-bold text-zinc-900 dark:text-white">
+  56 |                   {t("Interview Completed")}                                                                                                                                                                                                                                                                                                                                                                                                                                                                              react-hooks/error-boundaries
+   54:15  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:54:15
+  52 |                 ✅
+  53 |               </div>
+> 54 |               <div className="space-y-2">
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 55 |                 <h2 className="text-xl font-bold text-zinc-900 dark:text-white">
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 56 |                   {t("Interview Completed")}
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 57 |                 </h2>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 58 |                 <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 59 |                   {t("This interview has already been completed. Thank you for your time!")}
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 60 |                 </p>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 61 |               </div>
+     | ^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  62 |               <Link
+  63 |                 href="/candidate"
+  64 |                 className="btn-secondary w-full h-11 flex items-center justify-center text-xs font-bold"  react-hooks/error-boundaries
+   55:17  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:55:17
+  53 |               </div>
+  54 |               <div className="space-y-2">
+> 55 |                 <h2 className="text-xl font-bold text-zinc-900 dark:text-white">
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 56 |                   {t("Interview Completed")}
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 57 |                 </h2>
+     | ^^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  58 |                 <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+  59 |                   {t("This interview has already been completed. Thank you for your time!")}
+  60 |                 </p>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               react-hooks/error-boundaries
+   58:17  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:58:17
+  56 |                   {t("Interview Completed")}
+  57 |                 </h2>
+> 58 |                 <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 59 |                   {t("This interview has already been completed. Thank you for your time!")}
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 60 |                 </p>
+     | ^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  61 |               </div>
+  62 |               <Link
+  63 |                 href="/candidate"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             react-hooks/error-boundaries
+   62:15  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:62:15
+  60 |                 </p>
+  61 |               </div>
+> 62 |               <Link
+     |               ^^^^^
+> 63 |                 href="/candidate"
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 64 |                 className="btn-secondary w-full h-11 flex items-center justify-center text-xs font-bold"
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 65 |               >
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 66 |                 {t("Go to Dashboard")}
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 67 |               </Link>
+     | ^^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  68 |             </div>
+  69 |           </div>
+  70 |         );                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                react-hooks/error-boundaries
+   76:11  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:76:11
+   74 |       if (interview.status === "expired") {
+   75 |         return (
+>  76 |           <div className="flex-1 flex items-center justify-center p-6 bg-zinc-50 dark:bg-zinc-950 min-h-[calc(100vh-4rem)]">
+      |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  77 |             <div className="panel max-w-md w-full text-center p-8 space-y-6">
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  78 |               <div className="w-16 h-16 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center text-3xl mx-auto">
+      …
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  98 |             </div>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  99 |           </div>
+      | ^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  100 |         );
+  101 |       }
+  102 |                                                                                                                                                                                                                                                                                                                                               react-hooks/error-boundaries
+   77:13  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:77:13
+   75 |         return (
+   76 |           <div className="flex-1 flex items-center justify-center p-6 bg-zinc-50 dark:bg-zinc-950 min-h-[calc(100vh-4rem)]">
+>  77 |             <div className="panel max-w-md w-full text-center p-8 space-y-6">
+      |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  78 |               <div className="w-16 h-16 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center text-3xl mx-auto">
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  79 |                 ⚠️
+      …
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  97 |               </Link>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  98 |             </div>
+      | ^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+   99 |           </div>
+  100 |         );
+  101 |       }                                                                                                                                                                 react-hooks/error-boundaries
+   78:15  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:78:15
+  76 |           <div className="flex-1 flex items-center justify-center p-6 bg-zinc-50 dark:bg-zinc-950 min-h-[calc(100vh-4rem)]">
+  77 |             <div className="panel max-w-md w-full text-center p-8 space-y-6">
+> 78 |               <div className="w-16 h-16 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center text-3xl mx-auto">
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 79 |                 ⚠️
+     | ^^^^^^^^^^^^^^^^^^
+> 80 |               </div>
+     | ^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  81 |               <div className="space-y-2">
+  82 |                 <h2 className="text-xl font-bold text-zinc-900 dark:text-white">
+  83 |                   {t("Interview Access Expired")}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         react-hooks/error-boundaries
+   81:15  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:81:15
+  79 |                 ⚠️
+  80 |               </div>
+> 81 |               <div className="space-y-2">
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 82 |                 <h2 className="text-xl font-bold text-zinc-900 dark:text-white">
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 83 |                   {t("Interview Access Expired")}
+     …
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 90 |                 </p>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 91 |               </div>
+     | ^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  92 |               <Link
+  93 |                 href="/candidate"
+  94 |                 className="btn-secondary w-full h-11 flex items-center justify-center text-xs font-bold"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              react-hooks/error-boundaries
+   82:17  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:82:17
+  80 |               </div>
+  81 |               <div className="space-y-2">
+> 82 |                 <h2 className="text-xl font-bold text-zinc-900 dark:text-white">
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 83 |                   {t("Interview Access Expired")}
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 84 |                 </h2>
+     | ^^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  85 |                 <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+  86 |                   {t("The access window for this interview has closed.")}
+  87 |                 </p>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        react-hooks/error-boundaries
+   85:17  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:85:17
+  83 |                   {t("Interview Access Expired")}
+  84 |                 </h2>
+> 85 |                 <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 86 |                   {t("The access window for this interview has closed.")}
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 87 |                 </p>
+     | ^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  88 |                 <p className="text-xs text-zinc-400 dark:text-zinc-500">
+  89 |                   {t("Please contact your recruiter or the talent acquisition team to request a reschedule.")}
+  90 |                 </p>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            react-hooks/error-boundaries
+   88:17  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:88:17
+  86 |                   {t("The access window for this interview has closed.")}
+  87 |                 </p>
+> 88 |                 <p className="text-xs text-zinc-400 dark:text-zinc-500">
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 89 |                   {t("Please contact your recruiter or the talent acquisition team to request a reschedule.")}
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 90 |                 </p>
+     | ^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  91 |               </div>
+  92 |               <Link
+  93 |                 href="/candidate"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             react-hooks/error-boundaries
+   92:15  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:92:15
+   90 |                 </p>
+   91 |               </div>
+>  92 |               <Link
+      |               ^^^^^
+>  93 |                 href="/candidate"
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  94 |                 className="btn-secondary w-full h-11 flex items-center justify-center text-xs font-bold"
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  95 |               >
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  96 |                 {t("Go to Dashboard")}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  97 |               </Link>
+      | ^^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+   98 |             </div>
+   99 |           </div>
+  100 |         );                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               react-hooks/error-boundaries
+  111:13  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:111:13
+  109 |         if (now < scheduledTime) {
+  110 |           return (
+> 111 |             <div className="flex-1 flex items-center justify-center p-6 bg-zinc-50 dark:bg-zinc-950 min-h-[calc(100vh-4rem)]">
+      |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 112 |               <div className="panel max-w-md w-full text-center p-8 space-y-6">
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 113 |                 <div className="w-16 h-16 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center text-3xl mx-auto animate-pulse">
+      …
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 133 |               </div>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 134 |             </div>
+      | ^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  135 |           );
+  136 |         }
+  137 |                                                                                                                                                                                                                                                                                                            react-hooks/error-boundaries
+  112:15  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:112:15
+  110 |           return (
+  111 |             <div className="flex-1 flex items-center justify-center p-6 bg-zinc-50 dark:bg-zinc-950 min-h-[calc(100vh-4rem)]">
+> 112 |               <div className="panel max-w-md w-full text-center p-8 space-y-6">
+      |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 113 |                 <div className="w-16 h-16 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center text-3xl mx-auto animate-pulse">
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 114 |                   🕒
+      …
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 132 |                 </Link>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 133 |               </div>
+      | ^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  134 |             </div>
+  135 |           );
+  136 |         }                                                              react-hooks/error-boundaries
+  113:17  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:113:17
+  111 |             <div className="flex-1 flex items-center justify-center p-6 bg-zinc-50 dark:bg-zinc-950 min-h-[calc(100vh-4rem)]">
+  112 |               <div className="panel max-w-md w-full text-center p-8 space-y-6">
+> 113 |                 <div className="w-16 h-16 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center text-3xl mx-auto animate-pulse">
+      |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 114 |                   🕒
+      | ^^^^^^^^^^^^^^^^^^^^
+> 115 |                 </div>
+      | ^^^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  116 |                 <div className="space-y-2">
+  117 |                   <h2 className="text-xl font-bold text-zinc-900 dark:text-white">
+  118 |                     {t("Interview Not Available Yet")}                                                                                                                                                                                                                                                                                                                                                                                                                  react-hooks/error-boundaries
+  116:17  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:116:17
+  114 |                   🕒
+  115 |                 </div>
+> 116 |                 <div className="space-y-2">
+      |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 117 |                   <h2 className="text-xl font-bold text-zinc-900 dark:text-white">
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 118 |                     {t("Interview Not Available Yet")}
+      …
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 125 |                   </p>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 126 |                 </div>
+      | ^^^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  127 |                 <Link
+  128 |                   href="/candidate"
+  129 |                   className="btn-secondary w-full h-11 flex items-center justify-center text-xs font-bold"                                                                                                                                                                                                                                                                                                                                                                                                                                            react-hooks/error-boundaries
+  117:19  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:117:19
+  115 |                 </div>
+  116 |                 <div className="space-y-2">
+> 117 |                   <h2 className="text-xl font-bold text-zinc-900 dark:text-white">
+      |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 118 |                     {t("Interview Not Available Yet")}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 119 |                   </h2>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  120 |                   <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+  121 |                     {t("Your interview is scheduled for {time}.").replace("{time}", scheduledTime.toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }))}
+  122 |                   </p>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        react-hooks/error-boundaries
+  120:19  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:120:19
+  118 |                     {t("Interview Not Available Yet")}
+  119 |                   </h2>
+> 120 |                   <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+      |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 121 |                     {t("Your interview is scheduled for {time}.").replace("{time}", scheduledTime.toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }))}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 122 |                   </p>
+      | ^^^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  123 |                   <p className="text-xs text-zinc-400 dark:text-zinc-500">
+  124 |                     {t("Please return to the lobby at the scheduled time. You will have a 20-minute window to start your session once it begins.")}
+  125 |                   </p>                                                                                                                                                                                                                                                                                    react-hooks/error-boundaries
+  123:19  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:123:19
+  121 |                     {t("Your interview is scheduled for {time}.").replace("{time}", scheduledTime.toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }))}
+  122 |                   </p>
+> 123 |                   <p className="text-xs text-zinc-400 dark:text-zinc-500">
+      |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 124 |                     {t("Please return to the lobby at the scheduled time. You will have a 20-minute window to start your session once it begins.")}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 125 |                   </p>
+      | ^^^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  126 |                 </div>
+  127 |                 <Link
+  128 |                   href="/candidate"                                                                                                                                                                                                                                                                                                                                                                                                                                             react-hooks/error-boundaries
+  127:17  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:127:17
+  125 |                   </p>
+  126 |                 </div>
+> 127 |                 <Link
+      |                 ^^^^^
+> 128 |                   href="/candidate"
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 129 |                   className="btn-secondary w-full h-11 flex items-center justify-center text-xs font-bold"
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 130 |                 >
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 131 |                   {t("Go to Dashboard")}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 132 |                 </Link>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  133 |               </div>
+  134 |             </div>
+  135 |           );                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            react-hooks/error-boundaries
+  140:13  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:140:13
+  138 |         if (now > timeLimit) {
+  139 |           return (
+> 140 |             <div className="flex-1 flex items-center justify-center p-6 bg-zinc-50 dark:bg-zinc-950 min-h-[calc(100vh-4rem)]">
+      |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 141 |               <div className="panel max-w-md w-full text-center p-8 space-y-6">
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 142 |                 <div className="w-16 h-16 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center text-3xl mx-auto">
+      …
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 162 |               </div>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 163 |             </div>
+      | ^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  164 |           );
+  165 |         }
+  166 |       }                                                                                                                                                                                                                                                                                                                         react-hooks/error-boundaries
+  141:15  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:141:15
+  139 |           return (
+  140 |             <div className="flex-1 flex items-center justify-center p-6 bg-zinc-50 dark:bg-zinc-950 min-h-[calc(100vh-4rem)]">
+> 141 |               <div className="panel max-w-md w-full text-center p-8 space-y-6">
+      |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 142 |                 <div className="w-16 h-16 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center text-3xl mx-auto">
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 143 |                   ⚠️
+      …
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 161 |                 </Link>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 162 |               </div>
+      | ^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  163 |             </div>
+  164 |           );
+  165 |         }                                                                                                                                  react-hooks/error-boundaries
+  142:17  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:142:17
+  140 |             <div className="flex-1 flex items-center justify-center p-6 bg-zinc-50 dark:bg-zinc-950 min-h-[calc(100vh-4rem)]">
+  141 |               <div className="panel max-w-md w-full text-center p-8 space-y-6">
+> 142 |                 <div className="w-16 h-16 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center text-3xl mx-auto">
+      |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 143 |                   ⚠️
+      | ^^^^^^^^^^^^^^^^^^^^
+> 144 |                 </div>
+      | ^^^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  145 |                 <div className="space-y-2">
+  146 |                   <h2 className="text-xl font-bold text-zinc-900 dark:text-white">
+  147 |                     {t("Interview Access Expired")}                                                                                                                                                                                                                                                                                                                                                                                                                                                       react-hooks/error-boundaries
+  145:17  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:145:17
+  143 |                   ⚠️
+  144 |                 </div>
+> 145 |                 <div className="space-y-2">
+      |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 146 |                   <h2 className="text-xl font-bold text-zinc-900 dark:text-white">
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 147 |                     {t("Interview Access Expired")}
+      …
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 154 |                   </p>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 155 |                 </div>
+      | ^^^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  156 |                 <Link
+  157 |                   href="/candidate"
+  158 |                   className="btn-secondary w-full h-11 flex items-center justify-center text-xs font-bold"                                                                                                                                                                                                                                                                                                                                                                                                                                               react-hooks/error-boundaries
+  146:19  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:146:19
+  144 |                 </div>
+  145 |                 <div className="space-y-2">
+> 146 |                   <h2 className="text-xl font-bold text-zinc-900 dark:text-white">
+      |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 147 |                     {t("Interview Access Expired")}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 148 |                   </h2>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  149 |                   <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+  150 |                     {t("The access window for this interview closed 20 minutes after the scheduled time of {time}.").replace("{time}", scheduledTime.toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }))}
+  151 |                   </p>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           react-hooks/error-boundaries
+  149:19  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:149:19
+  147 |                     {t("Interview Access Expired")}
+  148 |                   </h2>
+> 149 |                   <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+      |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 150 |                     {t("The access window for this interview closed 20 minutes after the scheduled time of {time}.").replace("{time}", scheduledTime.toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }))}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 151 |                   </p>
+      | ^^^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  152 |                   <p className="text-xs text-zinc-400 dark:text-zinc-500">
+  153 |                     {t("Please contact your recruiter or the talent acquisition team to request a reschedule.")}
+  154 |                   </p>                                                                                                                                                                                                                    react-hooks/error-boundaries
+  152:19  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:152:19
+  150 |                     {t("The access window for this interview closed 20 minutes after the scheduled time of {time}.").replace("{time}", scheduledTime.toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }))}
+  151 |                   </p>
+> 152 |                   <p className="text-xs text-zinc-400 dark:text-zinc-500">
+      |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 153 |                     {t("Please contact your recruiter or the talent acquisition team to request a reschedule.")}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 154 |                   </p>
+      | ^^^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  155 |                 </div>
+  156 |                 <Link
+  157 |                   href="/candidate"                                                                                                                                                                                                                                                                                                                                                                                                                                                                react-hooks/error-boundaries
+  156:17  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:156:17
+  154 |                   </p>
+  155 |                 </div>
+> 156 |                 <Link
+      |                 ^^^^^
+> 157 |                   href="/candidate"
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 158 |                   className="btn-secondary w-full h-11 flex items-center justify-center text-xs font-bold"
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 159 |                 >
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 160 |                   {t("Go to Dashboard")}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 161 |                 </Link>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  162 |               </div>
+  163 |             </div>
+  164 |           );                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            react-hooks/error-boundaries
+  170:7   error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:170:7
+  168 |
+  169 |     return (
+> 170 |       <Suspense fallback={<InterviewSkeleton />}>
+      |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 171 |         <InterviewLobby interview={interview} />
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 172 |       </Suspense>
+      | ^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  173 |     );
+  174 |   } catch (err) {
+  175 |     console.error("Failed to load candidate interview by UUID:", err);                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               react-hooks/error-boundaries
+  170:27  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:170:27
+  168 |
+  169 |     return (
+> 170 |       <Suspense fallback={<InterviewSkeleton />}>
+      |                           ^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  171 |         <InterviewLobby interview={interview} />
+  172 |       </Suspense>
+  173 |     );                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             react-hooks/error-boundaries
+  171:9   error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/interview/[uuid]/page.tsx:171:9
+  169 |     return (
+  170 |       <Suspense fallback={<InterviewSkeleton />}>
+> 171 |         <InterviewLobby interview={interview} />
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  172 |       </Suspense>
+  173 |     );
+  174 |   } catch (err) {                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           react-hooks/error-boundaries
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/profile/components/ProfileContainer.tsx
+   30:3   warning  'onDeleteIdentity' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-unused-vars
+   53:7   error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/profile/components/ProfileContainer.tsx:53:7
+  51 |   React.useEffect(() => {
+  52 |     if (currentUser.full_name) {
+> 53 |       setFullName(currentUser.full_name);
+     |       ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  54 |     }
+  55 |   }, [currentUser.full_name]);
+  56 |  react-hooks/set-state-in-effect
+  133:19  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  195:19  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  221:19  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  263:19  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  318:39  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/wizard/components/WizardContainer.tsx
+   23:3   warning  'initialRequirements' is defined but never used  @typescript-eslint/no-unused-vars
+  124:19  error    Unexpected any. Specify a different type         @typescript-eslint/no-explicit-any
+  184:19  error    Unexpected any. Specify a different type         @typescript-eslint/no-explicit-any
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/candidate/wizard/page.tsx
+  2:10  warning  'notFound' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/interviewer/layout.tsx
+  3:8  warning  'InterviewerSidebarNav' is defined but never used        @typescript-eslint/no-unused-vars
+  4:8  warning  'InterviewerHeaderBreadcrumb' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/interviewer/profiles/[uuid]/page.tsx
+  35:7  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/interviewer/profiles/[uuid]/page.tsx:35:7
+  33 |     }
+  34 |     return (
+> 35 |       <div className="max-w-4xl mx-auto px-4 py-8">
+     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 36 |         <JobProfileDetailOrEdit data={jobProfile} />
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 37 |       </div>
+     | ^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  38 |     );
+  39 |   } catch (err) {
+  40 |     console.error("Error loading job profile by uuid:", err);  react-hooks/error-boundaries
+  36:9  error  Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/interviewer/profiles/[uuid]/page.tsx:36:9
+  34 |     return (
+  35 |       <div className="max-w-4xl mx-auto px-4 py-8">
+> 36 |         <JobProfileDetailOrEdit data={jobProfile} />
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  37 |       </div>
+  38 |     );
+  39 |   } catch (err) {                                                                                                                                                                    react-hooks/error-boundaries
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/app/job-profile/[uuid]/components/ApplyForm.tsx
+  18:9   warning  'router' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  78:19  error    Unexpected any. Specify a different type     @typescript-eslint/no-explicit-any
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/components/CustomMarkdown.tsx
+   5:9   warning  'node' is defined but never used  @typescript-eslint/no-unused-vars
+   6:10  warning  'node' is defined but never used  @typescript-eslint/no-unused-vars
+   7:10  warning  'node' is defined but never used  @typescript-eslint/no-unused-vars
+   8:10  warning  'node' is defined but never used  @typescript-eslint/no-unused-vars
+   9:10  warning  'node' is defined but never used  @typescript-eslint/no-unused-vars
+  10:10  warning  'node' is defined but never used  @typescript-eslint/no-unused-vars
+  11:10  warning  'node' is defined but never used  @typescript-eslint/no-unused-vars
+  12:14  warning  'node' is defined but never used  @typescript-eslint/no-unused-vars
+  13:10  warning  'node' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/components/TelegramLinkingCard.tsx
+  28:5  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/components/TelegramLinkingCard.tsx:28:5
+  26 |   // Sync state if initialLinked prop changes
+  27 |   useEffect(() => {
+> 28 |     setIsLinked(initialLinked);
+     |     ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  29 |   }, [initialLinked]);
+  30 |
+  31 |   // Restore active code from localStorage on mount                            react-hooks/set-state-in-effect
+  44:9  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/components/TelegramLinkingCard.tsx:44:9
+  42 |
+  43 |       if (diffSeconds > 0) {
+> 44 |         setCode(savedCode);
+     |         ^^^^^^^ Avoid calling setState() directly within an effect
+  45 |         setTimeLeft(diffSeconds);
+  46 |       } else {
+  47 |         // Clear expired storage                                                              react-hooks/set-state-in-effect
+  59:9  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/components/TelegramLinkingCard.tsx:59:9
+  57 |       if (code) {
+  58 |         // Code expired, clean up
+> 59 |         setCode(null);
+     |         ^^^^^^^ Avoid calling setState() directly within an effect
+  60 |         localStorage.removeItem("telegram_link_code");
+  61 |         localStorage.removeItem("telegram_link_expires_at");
+  62 |       }  react-hooks/set-state-in-effect
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/components/candidate/InterviewLobby.tsx
+  55:5  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/components/candidate/InterviewLobby.tsx:55:5
+  53 |
+  54 |   useEffect(() => {
+> 55 |     requestPermission();
+     |     ^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  56 |
+  57 |     return () => {
+  58 |       // Clean up the stream if the component unmounts without starting the session  react-hooks/set-state-in-effect
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/components/candidate/InterviewSession.tsx
+  102:5  error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/components/candidate/InterviewSession.tsx:102:5
+  100 |   useEffect(() => {
+  101 |     streamRef.current = initialStream;
+> 102 |     setMediaStream(initialStream);
+      |     ^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  103 |     // NOTE: Do NOT stop tracks here in cleanup.
+  104 |     // React Strict Mode double-mounts in dev, which would kill the stream.
+  105 |     // Track cleanup is handled in the WS effect cleanup and session completion  react-hooks/set-state-in-effect
+  413:9  warning  'jobTitle' is assigned a value but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          @typescript-eslint/no-unused-vars
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/context/DebugDashboardContext.tsx
+  449:13  warning  'errMsg' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/context/LanguageContext.tsx
+  23:3  warning  'dictionary' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    @typescript-eslint/no-unused-vars
+  34:5  error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/context/LanguageContext.tsx:34:5
+  32 |   // Sync state and cookie when initialLang changes (e.g. on user login or profile save)
+  33 |   useEffect(() => {
+> 34 |     setLangState(initialLang);
+     |     ^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  35 |     document.cookie = `lang=${initialLang}; path=/; max-age=31536000; SameSite=Lax`;
+  36 |   }, [initialLang]);
+  37 |  react-hooks/set-state-in-effect
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/lib/auth.ts
+  5:18  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/lib/i18n.ts
+  15:12  warning  'e' is defined but never used  @typescript-eslint/no-unused-vars
+  25:12  warning  'e' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/lib/request.ts
+  59:14  warning  'e' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/laclavees12345/code/iqissmexico/Interview/frontend/server.js
+   1:26  error    A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   2:19  error    A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   3:14  error    A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   4:19  error    A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  25:27  warning  'req' is defined but never used          @typescript-eslint/no-unused-vars
+  25:32  warning  'res' is defined but never used          @typescript-eslint/no-unused-vars
+
+✖ 107 problems (77 errors, 30 warnings)
+

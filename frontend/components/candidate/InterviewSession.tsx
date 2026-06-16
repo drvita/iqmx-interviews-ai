@@ -99,7 +99,11 @@ export default function InterviewSession({ interview, initialStream }: Props) {
   // Bind pre-granted camera and microphone stream
   useEffect(() => {
     streamRef.current = initialStream;
-    setMediaStream(initialStream);
+    const syncStream = () => {
+      setMediaStream(initialStream);
+    };
+    const timer = setTimeout(syncStream, 0);
+    return () => clearTimeout(timer);
     // NOTE: Do NOT stop tracks here in cleanup.
     // React Strict Mode double-mounts in dev, which would kill the stream.
     // Track cleanup is handled in the WS effect cleanup and session completion.
@@ -410,7 +414,6 @@ export default function InterviewSession({ interview, initialStream }: Props) {
   const canRecord = sessionStatus === "ready" && !isSpeaking && !hasReceivedEnd;
   const hasError = sessionStatus === "error";
 
-  const jobTitle = interview.job_profile?.title ?? t("Interview");
   const candidateName = interview.candidate?.full_name ?? t("Candidate");
 
   // Full Screen Completed Layout

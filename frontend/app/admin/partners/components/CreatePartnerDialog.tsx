@@ -1,14 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { PartnerCreateRequest } from "../actions";
+import { PartnerCreateRequest, PartnerResponse } from "../actions";
 import AdminDialog from "../../components/AdminDialog";
 import { useTranslation } from "@/context/LanguageContext";
 
 interface CreatePartnerDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: (data: any) => void;
+  onSuccess: (data: PartnerResponse) => void;
 }
 
 export default function CreatePartnerDialog({

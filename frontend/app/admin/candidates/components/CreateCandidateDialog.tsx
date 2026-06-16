@@ -7,7 +7,7 @@ import { useTranslation } from "@/context/LanguageContext";
 interface CreateCandidateDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: (data: any) => void;
+  onSuccess: (data: unknown) => void;
 }
 
 export default function CreateCandidateDialog({

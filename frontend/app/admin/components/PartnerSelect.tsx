@@ -7,13 +7,11 @@ import { useTranslation } from "@/context/LanguageContext";
 interface PartnerSelectProps {
   value: string; // The selected partner ID (as string)
   onChange: (value: string) => void;
-  required?: boolean;
 }
 
 export default function PartnerSelect({
   value,
   onChange,
-  required = false,
 }: PartnerSelectProps) {
   const { t } = useTranslation();
   const [partners, setPartners] = useState<PartnerResponse[]>([]);

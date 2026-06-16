@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { PartnerResponse, PartnerUpdateRequest } from "../actions";
 import AdminDialog from "../../components/AdminDialog";
 import { useTranslation } from "@/context/LanguageContext";
@@ -8,8 +8,8 @@ import { useTranslation } from "@/context/LanguageContext";
 interface EditPartnerDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: (data: any) => void;
-  partner: PartnerResponse | null;
+  onSuccess: (data: PartnerResponse) => void;
+  partner: PartnerResponse;
 }
 
 export default function EditPartnerDialog({
@@ -19,19 +19,10 @@ export default function EditPartnerDialog({
   partner,
 }: EditPartnerDialogProps) {
   const { t } = useTranslation();
-  const [name, setName] = useState("");
-  const [isActive, setIsActive] = useState(true);
+  const [name, setName] = useState(partner?.name || "");
+  const [isActive, setIsActive] = useState(partner?.is_active ?? true);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-
-  // Sync state values when partner changes
-  useEffect(() => {
-    if (partner) {
-      setName(partner.name);
-      setIsActive(partner.is_active);
-      setError(null);
-    }
-  }, [partner]);
 
   if (!isOpen || !partner) return null;
 

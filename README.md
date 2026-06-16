@@ -77,6 +77,11 @@ El sistema cuenta con tres roles principales que controlan el acceso a los módu
     *   Toda la comunicación de red debe centralizarse a través del helper global `request` ubicado en [request.ts](file:///Users/laclavees12345/code/iqissmexico/Interview/frontend/lib/request.ts).
     *   El helper `request` administra automáticamente la inyección de la cookie `auth_token` como header `Authorization: Bearer <token>`, y propaga las cabeceras del cliente (`X-Forwarded-For`, `User-Agent`) cuando se ejecuta del lado del servidor.
     *   Las peticiones deben invocarse preferiblemente dentro de **Server Actions** (`"use server"`) creadas en archivos `actions.ts` de cada módulo (ej. `frontend/app/admin/interviews/actions.ts`), y ser llamadas desde los componentes de React.
+*   **Componentes de Perfil y Acciones Globales:**
+    *   Para evitar duplicación y garantizar mantenibilidad, las vistas de perfil de todos los roles (`Admin`, `Interviewer`, `Candidate`) se unificaron en base a componentes globales:
+        *   [ProfileSummaryCard](file:///Users/laclavees12345/code/iqissmexico/Interview/frontend/components/ProfileSummaryCard.tsx): Diseñado bajo enfoque *Mobile-First*, gestiona el resumen del perfil y datos personales de manera responsiva.
+        *   [TelegramLinkingCard](file:///Users/laclavees12345/code/iqissmexico/Interview/frontend/components/TelegramLinkingCard.tsx): Centraliza de forma interactiva y asíncrona la vinculación y desvinculación de canales mediante códigos temporales.
+        *   Las Server Actions comunes de vinculación, generación de código y desvinculación por proveedor (`unlinkProviderAction`) se encuentran en [profile-actions.ts](file:///Users/laclavees12345/code/iqissmexico/Interview/frontend/lib/profile-actions.ts).
 *   **Internacionalización (i18n):**
     *   El frontend soporta multi-idioma mediante un sistema de traducción local.
     *   Utiliza el contexto de idioma `LanguageContext` y los diccionarios JSON en `frontend/dictionaries/` (ej. `es.json`). Usa la función de traducción `t("clave")` para textos visibles en la UI.
@@ -84,13 +89,19 @@ El sistema cuenta con tres roles principales que controlan el acceso a los módu
 ### 3. Agente Diana (LangGraph & Webhooks)
 *   **Tecnologías:** LangGraph, FastAPI, `PostgresSaver`.
 *   **Username del Bot de Telegram:** `@iqissAdminBot`
-*   **Estructura:**
+*   **Grafo Conversacional y Estado:**
     *   El grafo del agente está estructurado de manera modular en `webhooks/src/agents/chat/`.
     *   [main.py](file:///Users/laclavees12345/code/iqissmexico/Interview/webhooks/src/agents/chat/main.py): Define la topología del grafo conversacional, agregando nodos y transiciones condicionales.
     *   [state.py](file:///Users/laclavees12345/code/iqissmexico/Interview/webhooks/src/agents/chat/state.py): Define la estructura de estado que fluye a través del grafo.
-    *   `nodes/`: Contiene la lógica ejecutada en cada nodo.
-    *   `tools/`: Colección de herramientas a disposición del LLM.
-    *   `utils/`: Funciones de soporte.
+*   **Checkpoints de Hilos e Integración de Desvinculación:**
+    *   Para persistir el contexto de chat, LangGraph almacena checkpointers (`PostgresSaver`) indexados por el `thread_id` (basado en el identificador de chat del proveedor, e.g., Telegram).
+    *   Cuando un usuario solicita la **desvinculación** desde el panel del frontend, el core backend gatilla una llamada interna segura a `DELETE /api/v1/webhooks/internal/delete-thread` con la firma `X-Internal-Secret` para purgar físicamente los checkpoints en PostgreSQL. Esto reinicia completamente la conversación y asegura que si el usuario se reconecta reciba un mensaje inicial de bienvenida.
+*   **Estructura y Modularidad (Clean Architecture):**
+    *   Para evitar saturación de controladores y cumplir con separación de responsabilidades, la lógica de webhooks se modularizó:
+        *   [debouncer.py](file:///Users/laclavees12345/code/iqissmexico/Interview/webhooks/src/services/debouncer.py): Servicio especializado en encolar, debouncear y coordinar el flujo de mensajes recibidos de los proveedores de chat de forma asíncrona.
+        *   [webhooks.py](file:///Users/laclavees12345/code/iqissmexico/Interview/webhooks/src/api/v1/endpoints/webhooks.py): Controlador expuesto públicamente exclusivo para recepcionar webhooks de mensajería (Telegram, WhatsApp, etc.).
+        *   [notifications.py](file:///Users/laclavees12345/code/iqissmexico/Interview/webhooks/src/api/v1/endpoints/notifications.py): Centraliza operaciones de notificaciones manuales y administrativas.
+        *   [internal.py](file:///Users/laclavees12345/code/iqissmexico/Interview/webhooks/src/api/v1/endpoints/internal.py): Centraliza acciones del sistema internas y seguras (como purgado de checkpoints).
 *   **Instrucciones y Prompting:**
     *   Los prompts de sistema no deben estar hardcodeados en el agente. Deben heredarse dinámicamente del campo `system_prompt` correspondiente al `JobProfile` de la entrevista activa para permitir personalización por vacante.
 

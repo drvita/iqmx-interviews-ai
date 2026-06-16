@@ -25,7 +25,7 @@ export default function CreateInterviewDialog({
 }: CreateInterviewDialogProps) {
   const { t } = useTranslation();
   // Form State
-  const [candidateId, setCandidateId] = useState("");
+  const [candidateId, setCandidateId] = useState(fixedCandidateId || candidates[0]?.id.toString() || "");
   const [candidateSearch, setCandidateSearch] = useState("");
   const [jobProfileId, setJobProfileId] = useState(jobProfiles[0]?.id.toString() || "");
   const [scheduledAt, setScheduledAt] = useState("");
@@ -36,22 +36,6 @@ export default function CreateInterviewDialog({
   // Custom dropdown states
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-
-  // Sync state on open
-  useEffect(() => {
-    if (isOpen) {
-      if (fixedCandidateId) {
-        setCandidateId(fixedCandidateId);
-      } else {
-        setCandidateId(candidates[0]?.id.toString() || "");
-      }
-      setCandidateSearch("");
-      setIsDropdownOpen(false);
-      setJobProfileId(jobProfiles[0]?.id.toString() || "");
-      setScheduledAt("");
-      setError(null);
-    }
-  }, [isOpen, jobProfiles, candidates, fixedCandidateId]);
 
   // Handle click outside dropdown to close it
   useEffect(() => {
@@ -80,16 +64,6 @@ export default function CreateInterviewDialog({
   const selectedCandidateObj = useMemo(() => {
     return candidates.find((c) => c.id.toString() === candidateId) || null;
   }, [candidates, candidateId]);
-
-  // Automatically select the first filtered candidate if current selection is filtered out
-  useEffect(() => {
-    if (!fixedCandidateId && candidateSearch && filteredCandidates.length > 0) {
-      const isStillVisible = filteredCandidates.some((c) => c.id.toString() === candidateId);
-      if (!isStillVisible) {
-        setCandidateId(filteredCandidates[0].id.toString());
-      }
-    }
-  }, [candidateSearch, filteredCandidates, candidateId, fixedCandidateId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

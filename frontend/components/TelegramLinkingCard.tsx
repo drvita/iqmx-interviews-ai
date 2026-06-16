@@ -23,42 +23,45 @@ export default function TelegramLinkingCard({
   const [timeLeft, setTimeLeft] = useState<number>(0); // in seconds
   const [error, setError] = useState<string | null>(null);
 
-  // Sync state if initialLinked prop changes
-  useEffect(() => {
-    setIsLinked(initialLinked);
-  }, [initialLinked]);
-
   // Restore active code from localStorage on mount
   useEffect(() => {
-    const savedCode = localStorage.getItem("telegram_link_code");
-    const savedExpiresAt = localStorage.getItem("telegram_link_expires_at");
+    const checkSavedCode = () => {
+      const savedCode = localStorage.getItem("telegram_link_code");
+      const savedExpiresAt = localStorage.getItem("telegram_link_expires_at");
 
-    if (savedCode && savedExpiresAt) {
-      const expiresAt = new Date(savedExpiresAt);
-      const now = new Date();
-      const diffSeconds = Math.floor(
-        (expiresAt.getTime() - now.getTime()) / 1000,
-      );
+      if (savedCode && savedExpiresAt) {
+        const expiresAt = new Date(savedExpiresAt);
+        const now = new Date();
+        const diffSeconds = Math.floor(
+          (expiresAt.getTime() - now.getTime()) / 1000,
+        );
 
-      if (diffSeconds > 0) {
-        setCode(savedCode);
-        setTimeLeft(diffSeconds);
-      } else {
-        // Clear expired storage
-        localStorage.removeItem("telegram_link_code");
-        localStorage.removeItem("telegram_link_expires_at");
+        if (diffSeconds > 0) {
+          setCode(savedCode);
+          setTimeLeft(diffSeconds);
+        } else {
+          // Clear expired storage
+          localStorage.removeItem("telegram_link_code");
+          localStorage.removeItem("telegram_link_expires_at");
+        }
       }
-    }
+    };
+
+    // Defer execution to avoid sync setState warning and hydration mismatch
+    const timerId = setTimeout(checkSavedCode, 0);
+    return () => clearTimeout(timerId);
   }, []);
 
   // Timer countdown hook
   useEffect(() => {
     if (timeLeft <= 0) {
       if (code) {
-        // Code expired, clean up
-        setCode(null);
-        localStorage.removeItem("telegram_link_code");
-        localStorage.removeItem("telegram_link_expires_at");
+        // Code expired, clean up (deferred to avoid sync setState during render)
+        setTimeout(() => {
+          setCode(null);
+          localStorage.removeItem("telegram_link_code");
+          localStorage.removeItem("telegram_link_expires_at");
+        }, 0);
       }
       return;
     }

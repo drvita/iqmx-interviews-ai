@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { createJobProfileAction } from "../actions";
 import AdminDialog from "../../components/AdminDialog";
 import PartnerSelect from "../../components/PartnerSelect";
@@ -34,21 +34,6 @@ export default function CreateProfileDialog({
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // Reset state on open
-  useEffect(() => {
-    if (isOpen) {
-      setTitle("");
-      setDescription("");
-      setShortDescription("");
-      setMaxMessages("");
-      setSystemPrompt("");
-      setStartDate("");
-      setEndDate("");
-      setPartnerId("");
-      setError(null);
-    }
-  }, [isOpen]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT") {

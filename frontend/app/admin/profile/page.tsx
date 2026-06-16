@@ -1,5 +1,4 @@
 import React from "react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslator } from "@/lib/i18n";
 import { getCurrentUserAction } from "@/app/auth/actions";
@@ -50,6 +49,7 @@ export default async function AdminProfilePage() {
         {/* Right Column: Integrations */}
         <div className="md:col-span-2 space-y-6">
           <TelegramLinkingCard
+            key={isTelegramLinked ? "linked" : "unlinked"}
             initialLinked={isTelegramLinked}
             telegramUsername="iqissAdminBot"
           />

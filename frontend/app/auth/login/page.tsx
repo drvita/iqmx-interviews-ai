@@ -7,6 +7,15 @@ import { loginAction, LoginState } from "../actions";
 import { useTranslation } from "@/context/LanguageContext";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
+interface ValidationError {
+  loc?: (string | number)[];
+  msg?: string;
+  type?: string;
+  ctx?: {
+    min_length?: number;
+  };
+}
+
 // Formats validation errors (like Pydantic JSON list) or specific errors to be user-friendly
 function formatErrorMessage(
   error: string | null,
@@ -20,7 +29,7 @@ function formatErrorMessage(
       const parsed = JSON.parse(error);
       if (Array.isArray(parsed) && parsed.length > 0) {
         return parsed
-          .map((err: any) => {
+          .map((err: ValidationError) => {
             const field = err.loc && err.loc.length > 1 ? err.loc[1] : null;
             const msg = err.msg || "Invalid value";
 
@@ -34,14 +43,15 @@ function formatErrorMessage(
               return t("Please enter a valid email address.");
             }
 
-            const fieldPrefix = field
-              ? `${field.charAt(0).toUpperCase() + field.slice(1)}: `
+            const fieldStr = field !== null && field !== undefined ? String(field) : "";
+            const fieldPrefix = fieldStr
+              ? `${fieldStr.charAt(0).toUpperCase() + fieldStr.slice(1)}: `
               : "";
             return `${fieldPrefix}${t(msg)}`;
           })
           .join(" ");
       }
-    } catch (e) {
+    } catch {
       // Graceful fallback
     }
   }

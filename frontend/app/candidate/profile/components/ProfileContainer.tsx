@@ -20,14 +20,12 @@ interface ProfileContainerProps {
   currentUser: UserMeResponse;
   initialProfile: ProfileResponse | null;
   initialCvs: CandidateCVResponse[];
-  onDeleteIdentity?: (id: number) => Promise<{ success: boolean; error?: string }>;
 }
 
 export default function ProfileContainer({
   currentUser,
   initialProfile,
   initialCvs,
-  onDeleteIdentity,
 }: ProfileContainerProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"profile" | "cv" | "security" | "integrations">("profile");
@@ -50,7 +48,11 @@ export default function ProfileContainer({
   // Sync state if currentUser changes from server refresh
   React.useEffect(() => {
     if (currentUser.full_name) {
-      setFullName(currentUser.full_name);
+      const updateFullName = () => {
+        setFullName((prev) => (prev !== currentUser.full_name ? currentUser.full_name : prev));
+      };
+      const timer = setTimeout(updateFullName, 0);
+      return () => clearTimeout(timer);
     }
   }, [currentUser.full_name]);
 
@@ -130,8 +132,8 @@ export default function ProfileContainer({
       } else {
         setErrorMsg(t(res.error || "Failed to update profile."));
       }
-    } catch (err: any) {
-      setErrorMsg(t(err.message || "An unexpected error occurred."));
+    } catch (err) {
+      setErrorMsg(t(err instanceof Error ? err.message : "An unexpected error occurred."));
     } finally {
       setLoading(false);
     }
@@ -192,8 +194,8 @@ export default function ProfileContainer({
       } else {
         setErrorMsg(t(res.error || "Failed to upload CV."));
       }
-    } catch (err: any) {
-      setErrorMsg(t(err.message || "An unexpected error occurred."));
+    } catch (err) {
+      setErrorMsg(t(err instanceof Error ? err.message : "An unexpected error occurred."));
     } finally {
       setLoading(false);
     }
@@ -218,8 +220,8 @@ export default function ProfileContainer({
       } else {
         setErrorMsg(t(res.error || "Failed to delete CV."));
       }
-    } catch (err: any) {
-      setErrorMsg(t(err.message || "An unexpected error occurred."));
+    } catch (err) {
+      setErrorMsg(t(err instanceof Error ? err.message : "An unexpected error occurred."));
     } finally {
       setLoading(false);
     }
@@ -260,8 +262,8 @@ export default function ProfileContainer({
       } else {
         setErrorMsg(t(res.error || "Failed to change password. Make sure current password is correct."));
       }
-    } catch (err: any) {
-      setErrorMsg(t(err.message || "An unexpected error occurred."));
+    } catch (err) {
+      setErrorMsg(t(err instanceof Error ? err.message : "An unexpected error occurred."));
     } finally {
       setLoading(false);
     }
@@ -315,7 +317,7 @@ export default function ProfileContainer({
           <button
             key={tab.key}
             onClick={() => {
-              setActiveTab(tab.key as any);
+              setActiveTab(tab.key as "profile" | "cv" | "security" | "integrations");
               setErrorMsg(null);
               setSuccessMsg(null);
             }}
@@ -707,7 +709,11 @@ export default function ProfileContainer({
 
         {/* TAB 4: Integrations */}
         {activeTab === "integrations" && (
-          <TelegramLinkingCard initialLinked={isTelegramLinked} telegramUsername="iqissAdminBot" />
+          <TelegramLinkingCard
+            key={isTelegramLinked ? "linked" : "unlinked"}
+            initialLinked={isTelegramLinked}
+            telegramUsername="iqissAdminBot"
+          />
         )}
       </div>
     </div>

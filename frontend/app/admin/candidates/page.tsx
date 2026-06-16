@@ -1,6 +1,5 @@
 import React, { Suspense } from "react";
 import { listCandidatesAction } from "./actions";
-import { getJobProfilesAction } from "../interviews/actions";
 import CandidatesContainer from "./components/CandidatesContainer";
 import CandidatesSkeleton from "./components/CandidatesSkeleton";
 import { getTranslator } from "@/lib/i18n";
@@ -9,10 +8,7 @@ export const dynamic = "force-dynamic";
 
 export default async function CandidatesAdminPage() {
   const { t } = await getTranslator();
-  const [initialCandidates, jobProfilesData] = await Promise.all([
-    listCandidatesAction(),
-    getJobProfilesAction(),
-  ]);
+  const initialCandidates = await listCandidatesAction();
 
   return (
     <div className="space-y-6">
@@ -28,7 +24,6 @@ export default async function CandidatesAdminPage() {
       <Suspense fallback={<CandidatesSkeleton />}>
         <CandidatesContainer
           initialCandidates={initialCandidates}
-          jobProfiles={jobProfilesData.items}
         />
       </Suspense>
     </div>

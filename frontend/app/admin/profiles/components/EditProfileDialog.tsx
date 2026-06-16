@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { updateJobProfileAction, JobProfileResponse } from "../actions";
 import AdminDialog from "../../components/AdminDialog";
 import PartnerSelect from "../../components/PartnerSelect";
@@ -23,30 +23,17 @@ export default function EditProfileDialog({
 }: EditProfileDialogProps) {
   const { t } = useTranslation();
   // Form State
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [shortDescription, setShortDescription] = useState("");
-  const [maxMessages, setMaxMessages] = useState<number | "">("");
-  const [systemPrompt, setSystemPrompt] = useState("");
+  const [title, setTitle] = useState(target?.title || "");
+  const [description, setDescription] = useState(target?.description || "");
+  const [shortDescription, setShortDescription] = useState(target?.short_description || "");
+  const [maxMessages, setMaxMessages] = useState<number | "">(target?.max_messages !== null && target?.max_messages !== undefined ? target.max_messages : "");
+  const [systemPrompt, setSystemPrompt] = useState(target?.system_prompt || "");
 
   // Partner selection state
-  const [partnerId, setPartnerId] = useState("");
+  const [partnerId, setPartnerId] = useState(target?.partner_id !== null && target?.partner_id !== undefined ? target.partner_id.toString() : "");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // Populate form fields when target profile changes
-  useEffect(() => {
-    if (target) {
-      setTitle(target.title || "");
-      setDescription(target.description || "");
-      setShortDescription(target.short_description || "");
-      setMaxMessages(target.max_messages !== null && target.max_messages !== undefined ? target.max_messages : "");
-      setSystemPrompt(target.system_prompt || "");
-      setPartnerId(target.partner_id !== null && target.partner_id !== undefined ? target.partner_id.toString() : "");
-      setError(null);
-    }
-  }, [target]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT") {

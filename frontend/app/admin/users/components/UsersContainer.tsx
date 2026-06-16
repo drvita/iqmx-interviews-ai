@@ -112,29 +112,35 @@ export default function UsersContainer({ initialUsers, roles }: UsersContainerPr
       />
 
       {/* Create Modal */}
-      <CreateUserDialog
-        isOpen={isCreateOpen}
-        onClose={() => setIsCreateOpen(false)}
-        onSuccess={handleCreateSuccess}
-        roles={roles}
-      />
+      {isCreateOpen && (
+        <CreateUserDialog
+          isOpen={isCreateOpen}
+          onClose={() => setIsCreateOpen(false)}
+          onSuccess={handleCreateSuccess}
+          roles={roles}
+        />
+      )}
 
       {/* Edit Modal */}
-      <EditUserDialog
-        isOpen={isEditOpen}
-        onClose={() => setIsEditOpen(false)}
-        onSuccess={handleEditSuccess}
-        user={selectedUser}
-        roles={roles}
-      />
+      {isEditOpen && selectedUser && (
+        <EditUserDialog
+          isOpen={isEditOpen}
+          onClose={() => setIsEditOpen(false)}
+          onSuccess={handleEditSuccess}
+          user={selectedUser}
+          roles={roles}
+        />
+      )}
 
       {/* Delete Modal */}
-      <DeleteUserDialog
-        isOpen={isDeleteOpen}
-        onClose={() => setIsDeleteOpen(false)}
-        onSuccess={handleDeleteSuccess}
-        user={selectedUser}
-      />
+      {isDeleteOpen && selectedUser && (
+        <DeleteUserDialog
+          isOpen={isDeleteOpen}
+          onClose={() => setIsDeleteOpen(false)}
+          onSuccess={handleDeleteSuccess}
+          user={selectedUser}
+        />
+      )}
     </div>
   );
 }

@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { 
   ProfileResponse, 
   CandidateCVResponse, 
-  UserRequirement,
   updateUserProfileAction,
   uploadUserCvAction,
   downloadCvAction 
@@ -14,13 +13,11 @@ import {
 interface WizardContainerProps {
   initialProfile: ProfileResponse | null;
   initialCvs: CandidateCVResponse[];
-  initialRequirements: UserRequirement[];
 }
 
 export default function WizardContainer({
   initialProfile,
   initialCvs,
-  initialRequirements,
 }: WizardContainerProps) {
   const router = useRouter();
   const [step, setStep] = useState(1);
@@ -121,8 +118,8 @@ export default function WizardContainer({
       } else {
         setErrorMsg(res.error || "Failed to update profile.");
       }
-    } catch (err: any) {
-      setErrorMsg(err.message || "An unexpected error occurred.");
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "An unexpected error occurred.");
     } finally {
       setLoading(false);
     }
@@ -181,8 +178,8 @@ export default function WizardContainer({
       } else {
         setErrorMsg(res.error || "Failed to upload CV.");
       }
-    } catch (err: any) {
-      setErrorMsg(err.message || "An unexpected error occurred.");
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "An unexpected error occurred.");
     } finally {
       setLoading(false);
     }

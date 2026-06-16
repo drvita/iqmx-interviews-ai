@@ -1,15 +1,15 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { RoleResponse, UserCreateRequest } from "../actions";
+import { RoleResponse, UserCreateRequest, UserResponse } from "../actions";
 import AdminDialog from "../../components/AdminDialog";
 import PartnerSelect from "../../components/PartnerSelect";
 import { useTranslation } from "@/context/LanguageContext";
+import { useState } from "react";
 
 interface CreateUserDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: (data: any) => void;
+  onSuccess: (data: UserResponse) => void;
   roles: RoleResponse[];
 }
 
@@ -28,19 +28,6 @@ export default function CreateUserDialog({
   const [isActive, setIsActive] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-
-  // Reset form when modal opens
-  useEffect(() => {
-    if (isOpen) {
-      setFullName("");
-      setEmail("");
-      setPassword("");
-      setRoleId(roles[0]?.id || 2);
-      setPartnerId("");
-      setIsActive(true);
-      setError(null);
-    }
-  }, [isOpen, roles]);
 
   if (!isOpen) return null;
 
@@ -85,7 +72,9 @@ export default function CreateUserDialog({
       onSuccess(newUser);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("Error registering user."));
+      setError(
+        err instanceof Error ? err.message : t("Error registering user."),
+      );
     } finally {
       setIsLoading(false);
     }
@@ -155,7 +144,11 @@ export default function CreateUserDialog({
             className="admin-form-input cursor-pointer"
           >
             {roles.map((role) => (
-              <option key={role.id} value={role.id} className="bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white">
+              <option
+                key={role.id}
+                value={role.id}
+                className="bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white"
+              >
                 {t(role.name)} - {t(role.description || "")}
               </option>
             ))}
@@ -167,10 +160,7 @@ export default function CreateUserDialog({
             <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 block">
               {t("Partner *")}
             </label>
-            <PartnerSelect
-              value={partnerId}
-              onChange={setPartnerId}
-            />
+            <PartnerSelect value={partnerId} onChange={setPartnerId} />
           </div>
         )}
 
@@ -183,7 +173,10 @@ export default function CreateUserDialog({
             onChange={(e) => setIsActive(e.target.checked)}
             className="w-4 h-4 rounded border-zinc-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-violet-650 focus:ring-violet-500/30"
           />
-          <label htmlFor="is_active" className="text-sm text-zinc-700 dark:text-zinc-300 select-none cursor-pointer">
+          <label
+            htmlFor="is_active"
+            className="text-sm text-zinc-700 dark:text-zinc-300 select-none cursor-pointer"
+          >
             {t("Active user account")}
           </label>
         </div>

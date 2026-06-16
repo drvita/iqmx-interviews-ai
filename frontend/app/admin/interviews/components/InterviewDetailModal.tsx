@@ -139,7 +139,7 @@ export default function InterviewDetailModal({
             <select
               value={interview.status}
               disabled={isUpdatingStatus}
-              onChange={(e) => handleStatusChange(e.target.value as any)}
+              onChange={(e) => handleStatusChange(e.target.value as "pending" | "active" | "completed" | "expired")}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border focus:outline-none transition-all cursor-pointer ${getStatusBadge(interview.status)}`}
             >
               <option value="pending" className="bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white">{t("Pending")}</option>

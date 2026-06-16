@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { createInterviewAction } from "@/app/admin/interviews/actions";
 import { UserMeResponse, getUserCvsAction, CandidateCVResponse } from "@/app/auth/actions";
 import CandidateRequirements from "@/app/candidate/components/CandidateRequirements";
@@ -15,7 +14,6 @@ interface ApplyFormProps {
 }
 
 export default function ApplyForm({ jobProfileId, jobProfileUuid, initialUser }: ApplyFormProps) {
-  const router = useRouter();
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
@@ -75,7 +73,7 @@ export default function ApplyForm({ jobProfileId, jobProfileUuid, initialUser }:
         setErrorMsg(t("Could not initiate interview. Please try again."));
         setLoading(false);
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error("Apply directly error:", err);
       const errMsg = err instanceof Error ? err.message : String(err);
       if (errMsg.toLowerCase().includes("already registered") || errMsg.toLowerCase().includes("duplicate")) {

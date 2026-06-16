@@ -1,9 +1,7 @@
 import React from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCandidateDetailAction } from "../actions";
 import CandidateDetailContainer from "./components/CandidateDetailContainer";
-import { getTranslator } from "@/lib/i18n";
 
 interface CandidateDetailPageProps {
   params: Promise<{
@@ -16,7 +14,6 @@ export const dynamic = "force-dynamic";
 export default async function CandidateDetailPage({
   params,
 }: CandidateDetailPageProps) {
-  const { t } = await getTranslator();
   const { id: idParam } = await params;
   const id = parseInt(idParam, 10);
 

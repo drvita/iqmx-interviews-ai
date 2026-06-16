@@ -16,17 +16,19 @@ function MagicLoginHandler() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!token) {
-      setError(t("No access token provided."));
-      setLoading(false);
-      return;
-    }
-
     let isMounted = true;
 
     async function executeMagicLogin() {
+      if (!token) {
+        if (isMounted) {
+          setError(t("No access token provided."));
+          setLoading(false);
+        }
+        return;
+      }
+
       try {
-        const result = await magicLoginAction(token!);
+        const result = await magicLoginAction(token);
         if (!isMounted) return;
 
         if (result.success && result.redirectPath) {
@@ -36,14 +38,15 @@ function MagicLoginHandler() {
           setError(result.error || t("Invalid or expired access link."));
           setLoading(false);
         }
-      } catch (err) {
+      } catch {
         if (!isMounted) return;
         setError(t("An unexpected error occurred."));
         setLoading(false);
       }
     }
 
-    executeMagicLogin();
+    // Use queueMicrotask so all setState calls happen asynchronously
+    queueMicrotask(() => { void executeMagicLogin(); });
 
     return () => {
       isMounted = false;

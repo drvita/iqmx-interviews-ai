@@ -19,19 +19,21 @@ export default async function InterviewPage({ params }: InterviewPageProps) {
     return notFound();
   }
 
+  let interview;
   try {
-    const interview = await getInterviewByIdAction(interviewId);
-    if (!interview) {
-      return notFound();
-    }
-
-    return (
-      <div className="space-y-6">
-        <InterviewDetailContainer interview={interview} />
-      </div>
-    );
+    interview = await getInterviewByIdAction(interviewId);
   } catch (err) {
     console.error("Error loading interview details page:", err);
     return notFound();
   }
+
+  if (!interview) {
+    return notFound();
+  }
+
+  return (
+    <div className="space-y-6">
+      <InterviewDetailContainer interview={interview} />
+    </div>
+  );
 }

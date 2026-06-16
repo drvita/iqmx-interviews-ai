@@ -1,10 +1,9 @@
 import React from "react";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { 
   getCurrentUserAction, 
   getUserProfileAction, 
-  getUserCvsAction, 
-  getUserRequirementsAction 
+  getUserCvsAction 
 } from "@/app/auth/actions";
 import WizardContainer from "./components/WizardContainer";
 
@@ -20,14 +19,12 @@ export default async function CandidateWizardPage() {
   // Preload details for SSR
   const profile = await getUserProfileAction();
   const cvs = await getUserCvsAction();
-  const requirements = await getUserRequirementsAction();
 
   return (
     <div className="max-w-2xl mx-auto px-6 py-12">
       <WizardContainer 
         initialProfile={profile} 
         initialCvs={cvs} 
-        initialRequirements={requirements} 
       />
     </div>
   );

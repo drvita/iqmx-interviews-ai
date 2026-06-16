@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { UserResponse } from "../../users/actions";
-import { JobProfileResponse } from "../../interviews/actions";
 import CandidatesTable from "./CandidatesTable";
 import CreateCandidateDialog from "./CreateCandidateDialog";
 import DeleteCandidateDialog from "./DeleteCandidateDialog";
@@ -10,12 +9,10 @@ import { useTranslation } from "@/context/LanguageContext";
 
 interface CandidatesContainerProps {
   initialCandidates: UserResponse[];
-  jobProfiles: JobProfileResponse[];
 }
 
 export default function CandidatesContainer({
   initialCandidates,
-  jobProfiles,
 }: CandidatesContainerProps) {
   const { t } = useTranslation();
   const [candidates, setCandidates] = useState<UserResponse[]>(initialCandidates);
@@ -119,7 +116,7 @@ export default function CandidatesContainer({
       <CreateCandidateDialog
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
-        onSuccess={handleCreateSuccess}
+        onSuccess={(data) => handleCreateSuccess(data as UserResponse)}
       />
 
       {/* Delete Modal */}
