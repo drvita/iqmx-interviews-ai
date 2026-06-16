@@ -22,6 +22,21 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("utf-8"))
 
 
+def generate_random_password(length: int = 16) -> str:
+    """Generates a secure random password containing uppercase, lowercase, numbers, and symbols."""
+    import secrets
+    import string
+    alphabet = string.ascii_letters + string.digits + "!@#$%^&*()-_=+"
+    while True:
+        password = ''.join(secrets.choice(alphabet) for _ in range(length))
+        if (any(c.islower() for c in password)
+                and any(c.isupper() for c in password)
+                and any(c.isdigit() for c in password)
+                and any(c in "!@#$%^&*()-_=+" for c in password)):
+            return password
+
+
+
 def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
     """
     Generates a JWT access token with a specific expiration.

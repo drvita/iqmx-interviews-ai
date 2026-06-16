@@ -19,9 +19,12 @@ from src.models.user import User
 
 import unicodedata
 import re
-from src.core.security import hash_password
+from src.core.security import hash_password, generate_random_password
 from src.models.partner import Partner
 from src.lib.mailer import MailtrapMailer
+from src.schemas.agent_register import AgentRegisterRequest
+from src.models.user_identity import UserIdentity
+
 
 def clean_and_normalize_name(name: str) -> str:
     """Collapses multiple spaces to a single space and strips whitespace."""
@@ -359,4 +362,202 @@ async def magic_login_endpoint(
     db.commit()
 
     return {"access_token": access_token, "token_type": "bearer"}
+
+
+def _serialize_user_helper(user: User) -> dict | None:
+    if not user:
+        return None
+    return {
+        "id": user.id,
+        "role_id": user.role_id,
+        "role_name": user.role.name if user.role else None,
+        "partner_id": user.partner_id,
+        "full_name": user.full_name,
+        "email": user.email,
+        "is_active": user.is_active,
+        "phone": user.phone,
+        "created_at": user.created_at.isoformat() if user.created_at else None,
+        "profile": {
+            "id": user.profile.id,
+            "birth_date": user.profile.birth_date.isoformat() if user.profile.birth_date else None,
+            "preferred_language": user.profile.preferred_language,
+            "gender": user.profile.gender,
+            "config": user.profile.config,
+        } if user.profile else None,
+        "identities": [
+            {
+                "id": identity.id,
+                "provider": identity.provider,
+                "provider_user_id": identity.provider_user_id,
+            }
+            for identity in user.identities
+        ],
+        "cvs": [
+            {
+                "id": cv.id,
+                "title": cv.title,
+                "summary": cv.summary,
+                "created_at": cv.created_at.isoformat() if cv.created_at else None,
+                "has_embedding": cv.embedding is not None,
+            }
+            for cv in user.cvs
+        ] if user.cvs else [],
+        "partner": {
+            "id": user.partner.id,
+            "name": user.partner.name,
+        } if user.partner else None
+    }
+
+
+@router.post("/agent-register")
+async def agent_register(
+    payload: AgentRegisterRequest,
+    db: Session = Depends(get_db),
+    x_internal_secret: str | None = Header(None, alias="X-Internal-Secret")
+):
+    """
+    Registers a candidate or interviewer from the agent.
+    Sends welcome emails, handles database models, associates identities,
+    and forwards notifications to telegram admin chat.
+    """
+    internal_secret = os.getenv("INTERNAL_API_SECRET", "super-secret-key-change-it-in-production")
+    if not x_internal_secret or x_internal_secret != internal_secret:
+        import logging
+        logging.getLogger(__name__).warning("Agent register validation failed: X-Internal-Secret is incorrect.")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Forbidden"
+        )
+
+    # Clean roles
+    role_clean = payload.role.strip().lower()
+    
+    # 1. Look up role
+    role = db.query(Role).filter(Role.name.ilike(role_clean)).first()
+    if not role:
+        role = Role(name=payload.role.strip().capitalize(), description=f"{payload.role} Role")
+        db.add(role)
+        db.flush()
+
+    # 2. Reclutador/Interviewer partner creation/association
+    partner_id = None
+    if role_clean == "interviewer" and payload.company_name:
+        normalized_company = payload.company_name.strip()
+        partner = db.query(Partner).filter(Partner.name.ilike(normalized_company)).first()
+        if not partner:
+            partner = Partner(name=normalized_company, is_active=True)
+            db.add(partner)
+            db.flush()
+        partner_id = partner.id
+
+    # 3. Find if user exists
+    user = db.query(User).filter(
+        (User.email == payload.email) | (User.phone == payload.phone)
+    ).first()
+
+    user_existed = user is not None
+    was_password_sent = False
+
+    if not user:
+        # Generate random password
+        password = generate_random_password()
+        pwd_hash = hash_password(password)
+        
+        user = User(
+            role_id=role.id,
+            partner_id=partner_id,
+            full_name=payload.full_name,
+            email=payload.email,
+            phone=payload.phone,
+            password_hash=pwd_hash,
+            is_active=True
+        )
+        db.add(user)
+        db.flush()
+        
+        # Send welcome email using Mailtrap
+        try:
+            mailer = MailtrapMailer()
+            was_password_sent = mailer.send_welcome_email(
+                to_email=payload.email,
+                full_name=payload.full_name,
+                password=password,
+                role=role_clean,
+                company_name=payload.company_name
+            )
+        except Exception as email_err:
+            import logging
+            logging.getLogger(__name__).error(f"Error dispatching welcome email in agent register: {email_err}")
+    else:
+        # If user existed, update fields if necessary
+        if role_clean == "interviewer":
+            user.role_id = role.id
+            if partner_id:
+                user.partner_id = partner_id
+        if not user.phone:
+            user.phone = payload.phone
+        db.flush()
+
+    # 4. Associate identity
+    identity = db.query(UserIdentity).filter_by(
+        provider=payload.provider,
+        provider_user_id=str(payload.provider_user_id)
+    ).first()
+
+    if not identity:
+        identity = UserIdentity(
+            user_id=user.id,
+            provider=payload.provider,
+            provider_user_id=str(payload.provider_user_id)
+        )
+        db.add(identity)
+        db.flush()
+
+    db.commit()
+
+    # Reload user with relations for response
+    user_with_relations = db.query(User).filter_by(id=user.id).options(
+        joinedload(User.profile),
+        joinedload(User.identities),
+        joinedload(User.role),
+        joinedload(User.cvs),
+        joinedload(User.partner)
+    ).first()
+
+    # 5. Notify telegram admins
+    admin_identities = db.query(UserIdentity).join(User).join(Role).filter(
+        Role.name.ilike("admin"),
+        UserIdentity.provider == "telegram"
+    ).all()
+    admin_chat_ids = [identity.provider_user_id for identity in admin_identities]
+
+    if admin_chat_ids:
+        webhooks_url = os.getenv("WEBHOOKS_SERVICE_URL", "http://webhooks:8000")
+        import httpx
+        msg = f"📢 *Nuevo Registro*\n\nSe ha registrado un nuevo {role.name}:\n• *Nombre*: {payload.full_name}\n• *Email*: {payload.email}\n• *Teléfono*: {payload.phone}"
+        if role_clean == "interviewer" and payload.company_name:
+            msg += f"\n• *Empresa*: {payload.company_name}"
+            
+        notification_payload = {
+            "chat_ids": admin_chat_ids,
+            "message": msg
+        }
+        try:
+            async with httpx.AsyncClient() as client:
+                await client.post(
+                    f"{webhooks_url}/api/v1/notifications/admin",
+                    json=notification_payload,
+                    headers={"X-Internal-Secret": internal_secret},
+                    timeout=5.0
+                )
+        except Exception as notify_err:
+            import logging
+            logging.getLogger(__name__).error(f"Error notifying telegram admins: {notify_err}")
+
+    return {
+        "status": "already_registered" if user_existed else "registered",
+        "user": _serialize_user_helper(user_with_relations),
+        "password_sent_to_email": was_password_sent
+    }
+
 

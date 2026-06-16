@@ -38,10 +38,12 @@ class MailtrapMailer:
         to_email: str, 
         full_name: str, 
         role: str, 
-        company_name: str | None = None
+        company_name: str | None = None,
+        password: str | None = None
     ) -> bool:
         """
-        Sends a welcome email using Mailtrap's API synchronously without requiring a password.
+        Sends a welcome email using Mailtrap's API synchronously.
+        If a password is provided, sends a welcome email with temporary credentials.
         Supports 'candidate' or 'interviewer' roles.
         """
         if not self.api_token:
@@ -51,23 +53,42 @@ class MailtrapMailer:
         role_clean = role.strip().lower()
         if role_clean == "candidate":
             subject = "Bienvenido a Interviewer AI - Cuenta de Candidato"
-            template = _load_template("candidate_welcome.html")
-            html_content = template.format(
-                full_name=full_name,
-                email=to_email
-            )
-            text_content = f"Hola {full_name}, bienvenido a Interviewer AI. Tu cuenta ha sido registrada con éxito."
+            if password:
+                template = _load_template("candidate_welcome_temp_password.html")
+                html_content = template.format(
+                    full_name=full_name,
+                    email=to_email,
+                    password=password
+                )
+                text_content = f"Hola {full_name}, bienvenido a Interviewer AI. Tu contraseña temporal de acceso es: {password}"
+            else:
+                template = _load_template("candidate_welcome.html")
+                html_content = template.format(
+                    full_name=full_name,
+                    email=to_email
+                )
+                text_content = f"Hola {full_name}, bienvenido a Interviewer AI. Tu cuenta ha sido registrada con éxito."
             category = "Candidate Welcome"
         elif role_clean == "interviewer":
             subject = "Bienvenido a Interviewer AI - Cuenta de Entrevistador"
             comp_name = company_name or "Su Empresa"
-            template = _load_template("interviewer_welcome.html")
-            html_content = template.format(
-                full_name=full_name,
-                company_name=comp_name,
-                email=to_email
-            )
-            text_content = f"Hola {full_name}, bienvenido a Interviewer AI. Su cuenta y empresa ({comp_name}) han sido registradas con éxito."
+            if password:
+                template = _load_template("interviewer_welcome_temp_password.html")
+                html_content = template.format(
+                    full_name=full_name,
+                    company_name=comp_name,
+                    email=to_email,
+                    password=password
+                )
+                text_content = f"Hola {full_name}, bienvenido a Interviewer AI. Tu contraseña temporal de acceso es: {password}"
+            else:
+                template = _load_template("interviewer_welcome.html")
+                html_content = template.format(
+                    full_name=full_name,
+                    company_name=comp_name,
+                    email=to_email
+                )
+                text_content = f"Hola {full_name}, bienvenido a Interviewer AI. Su cuenta y empresa ({comp_name}) han sido registradas con éxito."
             category = "Interviewer Welcome"
         else:
             logger.error(f"Unknown role for welcome email: {role}")
@@ -80,6 +101,7 @@ class MailtrapMailer:
             text_content=text_content,
             category=category
         )
+
 
     def send_cv_validation_email(
         self,
