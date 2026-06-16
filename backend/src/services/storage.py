@@ -83,7 +83,15 @@ class S3StorageService(StorageService):
             parsed_url = urllib.parse.urlparse(path)
             key = parsed_url.path.lstrip("/")
             return key
-        return path.lstrip("/")
+            
+        clean_path = path.lstrip("/")
+        if clean_path.startswith("media/"):
+            parts = clean_path.split("/")
+            if len(parts) >= 3:
+                folder = parts[1]
+                filename = "/".join(parts[2:])
+                return f"{settings.APP_ENV}/{folder}/{filename}"
+        return clean_path
 
     def save_file(self, folder: str, filename: str, file_obj: BinaryIO) -> str:
         # Key path prefixed with the current environment for folder isolation
@@ -98,13 +106,12 @@ class S3StorageService(StorageService):
             self.s3_client.upload_fileobj(
                 file_obj,
                 self.bucket,
-                key,
-                ExtraArgs={"ACL": "public-read"}
+                key
             )
         except ClientError as e:
             raise RuntimeError(f"Failed to upload file to S3: {e}")
             
-        return f"https://{self.bucket}.s3.{self.region}.amazonaws.com/{key}"
+        return f"/media/{folder}/{filename}"
 
     def read_file(self, path: str) -> bytes:
         key = self._extract_s3_key(path)

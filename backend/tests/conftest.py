@@ -1,5 +1,9 @@
 import os
 import sys
+
+# Force local storage provider for all tests to prevent upload contamination to S3
+os.environ["STORAGE_PROVIDER"] = "local"
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event

@@ -56,9 +56,9 @@ def test_s3_storage_service_save(mock_boto_client):
         test_content = b"PDF S3 content"
         file_obj = io.BytesIO(test_content)
         
-        url = service.save_file("cvs", "resume.pdf", file_obj)
+        path = service.save_file("cvs", "resume.pdf", file_obj)
         
-        assert url == "https://my-bucket.s3.us-west-2.amazonaws.com/development/cvs/resume.pdf"
+        assert path == "/media/cvs/resume.pdf"
         mock_s3.upload_fileobj.assert_called_once()
         # Verify the key includes the APP_ENV prefix
         call_args = mock_s3.upload_fileobj.call_args
@@ -81,14 +81,25 @@ def test_s3_storage_service_read(mock_boto_client):
         "AWS_ACCESS_KEY_ID": "mock_id",
         "AWS_SECRET_ACCESS_KEY": "mock_key",
         "AWS_S3_BUCKET_NAME": "my-bucket",
-        "AWS_S3_REGION_NAME": "us-west-2"
+        "AWS_S3_REGION_NAME": "us-west-2",
+        "APP_ENV": "development"
     }):
         service = S3StorageService()
-        s3_url = "https://my-bucket.s3.us-west-2.amazonaws.com/development/cvs/resume.pdf"
         
-        content = service.read_file(s3_url)
-        assert content == b"Downloaded content"
-        mock_s3.get_object.assert_called_once_with(
+        # Test with legacy absolute S3 URL
+        s3_url = "https://my-bucket.s3.us-west-2.amazonaws.com/development/cvs/resume.pdf"
+        content_legacy = service.read_file(s3_url)
+        assert content_legacy == b"Downloaded content"
+        mock_s3.get_object.assert_any_call(
+            Bucket="my-bucket",
+            Key="development/cvs/resume.pdf"
+        )
+        
+        # Test with unified relative path
+        relative_path = "/media/cvs/resume.pdf"
+        content_rel = service.read_file(relative_path)
+        assert content_rel == b"Downloaded content"
+        mock_s3.get_object.assert_any_call(
             Bucket="my-bucket",
             Key="development/cvs/resume.pdf"
         )
@@ -104,12 +115,14 @@ def test_s3_storage_service_delete(mock_boto_client):
         "AWS_ACCESS_KEY_ID": "mock_id",
         "AWS_SECRET_ACCESS_KEY": "mock_key",
         "AWS_S3_BUCKET_NAME": "my-bucket",
-        "AWS_S3_REGION_NAME": "us-west-2"
+        "AWS_S3_REGION_NAME": "us-west-2",
+        "APP_ENV": "development"
     }):
         service = S3StorageService()
-        s3_url = "https://my-bucket.s3.us-west-2.amazonaws.com/development/cvs/resume.pdf"
         
-        service.delete_file(s3_url)
+        # Test delete with relative path
+        relative_path = "/media/cvs/resume.pdf"
+        service.delete_file(relative_path)
         mock_s3.delete_object.assert_called_once_with(
             Bucket="my-bucket",
             Key="development/cvs/resume.pdf"

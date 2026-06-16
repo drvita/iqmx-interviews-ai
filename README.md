@@ -114,13 +114,22 @@ El sistema cuenta con tres roles principales que controlan el acceso a los módu
     *   Sentry **solo** se inicializará si `SENTRY_DSN` está configurado y el entorno es explícitamente `APP_ENV=production`. En desarrollo local se mantiene apagado para no enviar trazas innecesarias.
     *   Existe un endpoint seguro `/api/sentry-debug` para gatillar una excepción intencional y validar el monitoreo.
 
-### 5. Gestión de Almacenamiento (Local y S3 - Fase 3)
+### 5. Gestión de Almacenamiento y Acceso Seguro (Local y S3 - Fase 3)
 *   **Capa de Almacenamiento Unificada:** Toda la persistencia, lectura y eliminación de archivos físicos (CVs de candidatos, audios de la entrevista) debe enrutarse a través del servicio de almacenamiento unificado [storage.py](file:///Users/laclavees12345/code/iqissmexico/Interview/backend/src/services/storage.py) llamando a `get_storage_service()`.
     *   **Prohibido** realizar operaciones directas de escritura en disco (`open`, `shutil.copyfileobj`) o eliminación directa en disco (`os.remove`) en las rutas de negocio del API.
+*   **Seguridad y Aviso de Privacidad (Almacenamiento Privado):**
+    *   Para cumplir con el **Aviso de Privacidad** y el resguardo de información personal y grabaciones de voz, el bucket de S3 se configura como **100% privado** (sin acceso público y con ACLs deshabilitadas).
+    *   Los archivos subidos a S3 **nunca** exponen sus URLs públicas de AWS. Al guardar archivos, la aplicación almacena rutas lógicas relativas (p. ej., `/media/cvs/uuid.pdf`).
+    *   **Proxy Seguro de Descargas:** El backend implementa un enrutamiento en `/media/{folder}/{filename}` protegido con autenticación JWT (`get_current_user`). Cuando un usuario solicita un archivo, el backend lee dinámicamente los bytes del almacenamiento configurado (disco local o S3 privado) y los transmite como respuesta.
+    *   El portal frontend (Next.js) descarga los archivos del backend en el lado del servidor mediante Server Actions y los entrega al navegador del cliente en formato Base64. De esta manera, el navegador del usuario final jamás ve ni interactúa con la infraestructura de AWS o las URLs físicas de los servidores.
+*   **Control de Acceso Basado en Roles (RBAC) para Archivos:**
+    *   **Candidatos (Candidate):** Solo pueden ver y descargar sus propios archivos de CV y sus grabaciones de audio asociadas a sus entrevistas.
+    *   **Reclutadores/Entrevistadores (Interviewer):** Solo pueden ver y descargar CVs y audios de entrevistas que estén vinculados directamente a los perfiles de puesto (`JobProfile`) de su propia empresa/socio comercial (`partner_id`).
+    *   **Administradores (Admin):** Tienen acceso sin restricciones a todos los archivos.
 *   **Aislamiento por Ambiente:** Cuando se utiliza el almacenamiento en la nube, los archivos se estructuran automáticamente en subcarpetas dentro del bucket de S3 utilizando el entorno de la aplicación como prefijo (`{APP_ENV}/cvs/...` o `{APP_ENV}/audios/...`). Esto permite limpiar los archivos de pruebas (`development/`) sin afectar producción.
 *   **Configuración del Proveedor:**
     *   `STORAGE_PROVIDER=local`: (Por defecto) Guarda los archivos de manera local en el volumen Docker montado bajo `/media`.
-    *   `STORAGE_PROVIDER=s3`: Sube los archivos directamente a AWS S3 utilizando la librería `boto3`. Requiere configurar `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_S3_BUCKET_NAME` y `AWS_S3_REGION_NAME` en su archivo de variables de entorno.
+    *   `STORAGE_PROVIDER=s3`: Sube los archivos directamente a AWS S3 de forma privada utilizando la librería `boto3`. Requiere configurar `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_S3_BUCKET_NAME` y `AWS_S3_REGION_NAME` en su archivo de variables de entorno.
 
 ---
 
