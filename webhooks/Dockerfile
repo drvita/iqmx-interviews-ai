@@ -17,5 +17,7 @@ COPY . .
 # Grant execute permissions to start script
 RUN chmod +x start.sh
 
+EXPOSE 8000
+
 # Command to run the application
 CMD ["/app/start.sh"]
