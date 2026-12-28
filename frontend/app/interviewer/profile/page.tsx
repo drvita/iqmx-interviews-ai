@@ -49,7 +49,7 @@ export default async function InterviewerProfilePage() {
 
         {/* Right Column: Integrations */}
         <div className="md:col-span-2">
-          <TelegramLinkingCard key={isTelegramLinked ? "linked" : "unlinked"} initialLinked={isTelegramLinked} telegramUsername="iqissAdminBot" />
+          <TelegramLinkingCard key={isTelegramLinked ? "linked" : "unlinked"} initialLinked={isTelegramLinked}  />
         </div>
       </div>
     </div>

@@ -79,7 +79,7 @@ export default function InterviewLobby({ interview }: Props) {
       <div className="relative max-w-2xl w-full space-y-8 z-10">
         {/* Logo / brand area */}
         <div className="text-center space-y-3">
-          <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md">
+          <div className="mx-auto w-16 h-16 rounded-2xl bg-[#0F766E] text-white flex items-center justify-center shadow-md">
             <span className="text-2xl">🤖</span>
           </div>
           <p className="text-slate-400 dark:text-slate-500 text-xs font-semibold tracking-wider uppercase">

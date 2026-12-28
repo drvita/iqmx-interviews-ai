@@ -712,7 +712,7 @@ export default function ProfileContainer({
           <TelegramLinkingCard
             key={isTelegramLinked ? "linked" : "unlinked"}
             initialLinked={isTelegramLinked}
-            telegramUsername="iqissAdminBot"
+            
           />
         )}
       </div>

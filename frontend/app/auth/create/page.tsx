@@ -336,7 +336,7 @@ export default function RegisterPage() {
           <div className="panel md:col-span-7 p-8 hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-lg hover:shadow-indigo-500/[0.02] transition-all duration-300 flex flex-col justify-between">
             <div>
               <div className="text-center mb-8">
-                <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 via-indigo-650 to-cyan-500 text-white text-3xl font-extrabold mb-4 shadow-lg shadow-indigo-600/20">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#0F766E] text-white text-3xl font-extrabold mb-4 shadow-lg shadow-indigo-600/20">
                   AI
                 </div>
                 <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white mb-2">
@@ -363,8 +363,8 @@ export default function RegisterPage() {
           {/* Column 2: Marketing / Benefits Panel */}
           <div className={`panel md:col-span-5 p-8 flex flex-col justify-center relative overflow-hidden transition-all duration-500 border ${
             role === "Candidate"
-              ? "bg-gradient-to-br from-indigo-500/5 via-violet-500/5 to-transparent border-indigo-500/20 dark:border-indigo-500/10 shadow-indigo-500/[0.02]"
-              : "bg-gradient-to-br from-emerald-500/5 via-teal-500/5 to-transparent border-emerald-500/20 dark:border-emerald-500/10 shadow-emerald-500/[0.02]"
+              ? "bg-[#F0FDFA] border-indigo-500/20 dark:border-indigo-500/10 shadow-indigo-500/[0.02]"
+              : "bg-[#F0FDFA] border-emerald-500/20 dark:border-emerald-500/10 shadow-emerald-500/[0.02]"
           }`}>
             {/* Dynamic blurred glow background inside card */}
             <div className={`absolute -right-10 -top-10 w-40 h-40 rounded-full blur-[60px] opacity-20 pointer-events-none transition-colors duration-500 ${

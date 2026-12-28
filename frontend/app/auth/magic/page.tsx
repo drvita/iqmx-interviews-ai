@@ -130,7 +130,7 @@ export default function MagicLoginPage() {
 
         <div className="panel w-full max-w-md p-8 relative z-10 hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-lg hover:shadow-indigo-500/[0.02] transition-all duration-300">
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 via-indigo-650 to-cyan-500 text-white text-3xl font-extrabold mb-4 shadow-lg shadow-indigo-600/20">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#0F766E] text-white text-3xl font-extrabold mb-4 shadow-lg shadow-indigo-600/20">
               AI
             </div>
             <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white mb-2">

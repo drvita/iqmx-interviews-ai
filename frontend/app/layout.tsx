@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { DM_Sans, Inter } from "next/font/google";
 import { getCurrentUserAction } from "@/app/auth/actions";
 import Navbar from "@/components/Navbar";
 import { getLanguage, getTranslator } from "@/lib/i18n";
@@ -7,22 +7,24 @@ import { LanguageProvider } from "@/context/LanguageContext";
 import es from "@/dictionaries/es.json";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
   subsets: ["latin"],
+  weight: ["500", "600", "700"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslator();
   return {
     title: {
-      default: t("Interviewer AI | AI-Driven Job Interview Platform"),
-      template: `%s | ${t("Interviewer AI")}`,
+      default: t("TalentFlow AI | AI-Driven Job Interview Platform"),
+      template: `%s | TalentFlow AI`,
     },
     description: t("Apply to active vacancies and experience our interactive voice assessments. Show your potential in real-time interviews evaluated by AI."),
     keywords: [
@@ -31,17 +33,17 @@ export async function generateMetadata(): Promise<Metadata> {
       t("voice recruitment"),
       t("recruiting platform"),
       t("interactive voice interview"),
-      t("IQISSMexico")
+      "TalentFlow AI",
     ],
-    metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://interview.iqissmexico.com"),
+    metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
     alternates: {
       canonical: "/",
     },
     openGraph: {
-      title: t("Interviewer AI | AI-Driven Job Interview Platform"),
+      title: t("TalentFlow AI | AI-Driven Job Interview Platform"),
       description: t("Apply to active vacancies and experience our interactive voice assessments. Show your potential in real-time interviews evaluated by AI."),
       url: "/",
-      siteName: t("Interviewer AI"),
+      siteName: "TalentFlow AI",
       locale: "es_MX",
       type: "website",
     },
@@ -76,9 +78,9 @@ export default async function RootLayout({
   return (
     <html
       lang={lang}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${dmSans.variable} ${inter.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col bg-[#FAF9F6] text-[#1C1917] font-sans">
         <LanguageProvider initialLang={lang} dictionary={dictionary}>
           <Navbar initialUser={currentUser} />
           {children}
@@ -87,4 +89,3 @@ export default async function RootLayout({
     </html>
   );
 }
-

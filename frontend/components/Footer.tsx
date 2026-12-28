@@ -13,15 +13,13 @@ export default function Footer() {
       <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-455 dark:text-zinc-500">
         <div className="flex items-center gap-1.5 flex-wrap justify-center sm:justify-start">
           <span>&copy; 2026</span>
-          <a
-            href="https://iqissmexico.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:underline font-semibold text-zinc-750 dark:text-zinc-300 transition-colors"
+          <Link
+            href="/"
+            className="hover:underline font-semibold text-[#1C1917] transition-colors"
           >
-            IQISSMexico
-          </a>
-          <span className="text-zinc-300 dark:text-zinc-800">&bull;</span>
+            TalentFlow AI
+          </Link>
+          <span className="text-stone-300">&bull;</span>
           <span>{t("All rights reserved.")}</span>
         </div>
         

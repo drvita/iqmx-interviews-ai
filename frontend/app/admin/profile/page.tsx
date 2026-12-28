@@ -51,7 +51,7 @@ export default async function AdminProfilePage() {
           <TelegramLinkingCard
             key={isTelegramLinked ? "linked" : "unlinked"}
             initialLinked={isTelegramLinked}
-            telegramUsername="iqissAdminBot"
+            
           />
         </div>
       </div>

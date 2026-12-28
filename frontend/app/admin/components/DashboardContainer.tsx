@@ -53,7 +53,7 @@ export default function DashboardContainer({
   return (
     <div className="space-y-8">
       {/* Welcome Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 px-8 py-8 text-white shadow-md">
+      <div className="relative overflow-hidden rounded-2xl bg-[#0F766E] px-8 py-8 text-white shadow-md">
         <div className="absolute top-0 right-0 -mt-4 -mr-4 w-56 h-56 rounded-full bg-white/10 blur-3xl" />
         <div className="relative z-10 space-y-2">
           <h2 className="text-3xl font-bold tracking-tight">

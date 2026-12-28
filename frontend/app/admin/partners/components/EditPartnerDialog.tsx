@@ -72,7 +72,7 @@ export default function EditPartnerDialog({
             disabled={isLoading}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. IQISSMexico"
+            placeholder="e.g. Acme Recruiting"
             className="admin-form-input"
           />
         </div>

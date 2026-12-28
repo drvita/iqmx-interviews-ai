@@ -19,11 +19,11 @@ export default async function RecruitersLandingPage() {
   return (
     <div className="bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-50 min-h-screen flex flex-col font-sans transition-colors overflow-x-hidden">
       {/* Hero Section */}
-      <section className="relative py-20 lg:py-28 border-b border-zinc-200 dark:border-zinc-900 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-100/30 via-zinc-50 to-zinc-50 dark:from-emerald-950/20 dark:via-zinc-950 dark:to-zinc-950">
+      <section className="relative py-20 lg:py-28 border-b border-zinc-200 dark:border-zinc-900 bg-[#FAF9F6]">
         
         {/* Glow Effects */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[300px] sm:w-[600px] h-[200px] sm:h-[300px] bg-gradient-to-b from-emerald-500/10 to-transparent blur-3xl -z-10" />
-        <div className="absolute top-20 left-1/4 w-[250px] sm:w-[400px] h-[150px] sm:h-[200px] bg-gradient-to-b from-teal-500/5 to-transparent blur-3xl -z-10 animate-pulse" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[300px] sm:w-[600px] h-[200px] sm:h-[300px] hidden" />
+        <div className="absolute top-20 left-1/4 w-[250px] sm:w-[400px] h-[150px] sm:h-[200px] hidden" />
 
         <div className="max-w-5xl mx-auto px-4 text-center">
           <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold uppercase tracking-wider bg-emerald-100/60 dark:bg-emerald-950/40 border border-emerald-200/50 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-400 mb-6 select-none shadow-sm">
@@ -40,12 +40,12 @@ export default async function RecruitersLandingPage() {
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               href="/auth/create?role=Interviewer"
-              className="btn-primary w-full sm:w-auto h-12 px-6 flex items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-555 hover:from-emerald-500 hover:to-teal-500 text-white shadow-lg shadow-emerald-600/20 text-sm font-bold active:scale-[0.98] transition-transform select-none"
+              className="btn-primary w-full sm:w-auto h-12 px-6 flex items-center justify-center rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white shadow-lg shadow-emerald-600/20 text-sm font-bold active:scale-[0.98] transition-transform select-none"
             >
               🚀 {t("Register SME Account")}
             </Link>
             <a
-              href="https://t.me/iqissAdminBot"
+              href={`https://t.me/${(process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME || "").replace(/^@/, "")}`}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-secondary w-full sm:w-auto h-12 px-6 flex items-center justify-center rounded-xl font-bold text-sm shadow-sm select-none gap-2"
@@ -248,7 +248,7 @@ export default async function RecruitersLandingPage() {
       </section>
 
       {/* CTA Final Section */}
-      <section className="py-16 sm:py-20 border-t border-zinc-200 dark:border-zinc-900 bg-gradient-to-br from-emerald-100/10 via-transparent to-emerald-100/5 dark:from-emerald-950/10 dark:via-transparent dark:to-transparent">
+      <section className="py-16 sm:py-20 border-t border-zinc-200 dark:border-zinc-900 bg-white">
         <div className="max-w-4xl mx-auto px-4 text-center space-y-6">
           <h2 className="text-2xl sm:text-4xl font-extrabold text-zinc-900 dark:text-white">
             {t("Scale your hiring processes today")}
@@ -259,12 +259,12 @@ export default async function RecruitersLandingPage() {
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
               href="/auth/create?role=Interviewer"
-              className="btn-primary w-full sm:w-auto h-12 px-6 flex items-center justify-center bg-gradient-to-tr from-emerald-600 to-teal-555 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl text-sm font-bold shadow-md select-none"
+              className="btn-primary w-full sm:w-auto h-12 px-6 flex items-center justify-center bg-[#0F766E] hover:bg-[#115E59] text-white rounded-xl text-sm font-bold shadow-md select-none"
             >
               🚀 {t("Register SME Account")}
             </Link>
             <a
-              href="https://t.me/iqissAdminBot"
+              href={`https://t.me/${(process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME || "").replace(/^@/, "")}`}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-secondary w-full sm:w-auto h-12 px-6 flex items-center justify-center rounded-xl text-sm font-bold shadow-sm select-none gap-2"

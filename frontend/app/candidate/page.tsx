@@ -29,7 +29,7 @@ export default async function CandidateDashboardPage() {
     <div className="max-w-4xl mx-auto px-6 py-12">
       <div className="space-y-8">
         {/* Welcome Section */}
-        <div className="candidate-panel bg-gradient-to-r from-emerald-50/50 to-slate-50/50 dark:from-emerald-950/20 dark:to-slate-900/10 space-y-2">
+        <div className="candidate-panel bg-white space-y-2">
           <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white">
             {t("Welcome back, {name}!").replace(
               "{name}",

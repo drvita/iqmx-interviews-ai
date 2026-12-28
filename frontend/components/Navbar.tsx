@@ -53,22 +53,22 @@ export default function Navbar({ initialUser }: NavbarProps) {
 
   const showBackLink = pathname.startsWith("/job-profile/");
 
-  // Determine logo gradient and labels based on context
-  let logoGradient = "from-brand-600 to-cyan-500";
-  let brandText = "Interviewer AI";
+  // Determine logo solid color and labels based on context (no gradients)
+  let logoBg = "bg-[#0F766E]";
+  let brandText = "TalentFlow AI";
   let logoHref = "/";
 
   if (context === "candidate") {
-    logoGradient = "from-emerald-500 to-teal-600";
-    brandText = `Interviewer AI - ${t("Candidate")}`;
+    logoBg = "bg-[#0F766E]";
+    brandText = `TalentFlow AI - ${t("Candidate")}`;
     logoHref = "/candidate";
   } else if (context === "interviewer") {
-    logoGradient = "from-emerald-600 to-teal-600";
-    brandText = `Interviewer AI - ${t("Interviewer")}`;
+    logoBg = "bg-[#115E59]";
+    brandText = `TalentFlow AI - ${t("Interviewer")}`;
     logoHref = "/interviewer";
   } else if (context === "admin") {
-    logoGradient = "from-brand-700 to-brand-500";
-    brandText = `Interviewer AI - ${t("Admin")}`;
+    logoBg = "bg-[#C2410C]";
+    brandText = `TalentFlow AI - ${t("Admin")}`;
     logoHref = "/admin";
   }
 
@@ -119,9 +119,9 @@ export default function Navbar({ initialUser }: NavbarProps) {
             className="flex items-center gap-2.5 hover:opacity-90 transition-opacity"
           >
             <div
-              className={`w-8 h-8 rounded-xl bg-gradient-to-tr ${logoGradient} flex items-center justify-center font-bold text-white shadow-md`}
+              className={`w-8 h-8 rounded-xl ${logoBg} flex items-center justify-center font-bold text-white`}
             >
-              AI
+              TF
             </div>
             <span className="font-bold text-base tracking-tight text-zinc-900 dark:text-zinc-100">
               {brandText}

@@ -489,7 +489,7 @@ export default function InterviewSession({ interview, initialStream }: Props) {
               }`}
             >
               {/* Virtual Video Signal Effect / Grid background */}
-              <div className="absolute inset-0 bg-[linear-gradient(to_right,#cbd5e1_1px,transparent_1px),linear-gradient(to_bottom,#cbd5e1_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-[size:24px_24px] opacity-30 pointer-events-none rounded-3xl" />
+              <div className="absolute inset-0 bg-[#FAF9F6] dark:bg-[#FAF9F6] bg-[size:24px_24px] opacity-30 pointer-events-none rounded-3xl" />
               {isSpeaking && (
                 <div className="absolute inset-0 bg-indigo-500/10 animate-pulse pointer-events-none rounded-3xl" />
               )}
@@ -661,7 +661,7 @@ export default function InterviewSession({ interview, initialStream }: Props) {
                           ? "bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 cursor-not-allowed border border-zinc-300 dark:border-zinc-700"
                           : hasReceivedEnd
                             ? "bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 cursor-not-allowed border border-zinc-300 dark:border-zinc-800"
-                            : "bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-indigo-900/50 hover:scale-105",
+                            : "bg-[#0F766E] hover:bg-[#115E59] text-white shadow-indigo-900/50 hover:scale-105",
                     ].join(" ")}
                   >
                     {isRecording ? (
@@ -771,7 +771,7 @@ export default function InterviewSession({ interview, initialStream }: Props) {
         {sessionStatus === "processing" && (
           <div className="w-full max-w-xs mt-2">
             <div className="h-0.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full animate-[progress_1.5s_ease-in-out_infinite]" />
+              <div className="h-full bg-[#0F766E] rounded-full animate-[progress_1.5s_ease-in-out_infinite]" />
             </div>
           </div>
         )}

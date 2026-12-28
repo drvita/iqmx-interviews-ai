@@ -18,11 +18,9 @@ export default function ProfileSummaryCard({
   fullName,
   email,
   roleName,
-  gradientFrom = "from-violet-500",
-  gradientTo = "to-indigo-500",
-  badgeBg = "bg-violet-500/10",
-  badgeBorder = "border-violet-500/20",
-  badgeText = "text-violet-400",
+  badgeBg = "bg-[#F0FDFA]",
+  badgeBorder = "border-[#0F766E]/20",
+  badgeText = "text-[#0F766E]",
 }: ProfileSummaryCardProps) {
   const { t } = useTranslation();
 
@@ -37,9 +35,8 @@ export default function ProfileSummaryCard({
   };
 
   return (
-    <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-6 backdrop-blur-md relative overflow-hidden w-full">
-      {/* Dynamic line gradient */}
-      <div className={`absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r ${gradientFrom}/20 ${gradientTo}/20`} />
+    <div className="bg-white border border-[#E7E5E4] rounded-2xl p-6 sm:p-8 space-y-6 relative overflow-hidden w-full shadow-sm">
+      <div className="absolute top-0 left-0 right-0 h-[3px] bg-[#0F766E]" />
 
       <div className="space-y-4">
         <h3 className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
@@ -51,7 +48,7 @@ export default function ProfileSummaryCard({
       <div className="space-y-5 text-xs">
         {/* Avatar & Name Panel (Flex-row on tablet, flex-col on small mobile) */}
         <div className="flex flex-col items-center sm:flex-row sm:items-center sm:gap-4 text-center sm:text-left py-2 border-b border-zinc-800/40 pb-4">
-          <div className={`w-16 h-16 rounded-full bg-gradient-to-tr ${gradientFrom} ${gradientTo} flex items-center justify-center font-extrabold text-white text-xl shadow-lg shadow-indigo-500/10 border border-white/10 shrink-0`}>
+          <div className="w-16 h-16 rounded-full bg-[#0F766E] flex items-center justify-center font-extrabold text-white text-xl shrink-0">
             {getInitials(fullName)}
           </div>
           <div className="mt-3 sm:mt-0 space-y-1 min-w-0">

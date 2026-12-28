@@ -7,15 +7,18 @@ import {
   unlinkProviderAction,
 } from "@/lib/profile-actions";
 
+import { getTelegramBotUsername } from "@/lib/config";
+
 interface TelegramLinkingCardProps {
   initialLinked: boolean;
-  telegramUsername?: string; // e.g., "iqissAdminBot"
+  telegramUsername?: string;
 }
 
 export default function TelegramLinkingCard({
   initialLinked,
-  telegramUsername = "iqissAdminBot",
+  telegramUsername,
 }: TelegramLinkingCardProps) {
+  const resolvedUsername = (telegramUsername || getTelegramBotUsername() || "TalentFlowBot").replace(/^@/, "");
   const { t } = useTranslation();
   const [isLinked, setIsLinked] = useState(initialLinked);
   const [loading, setLoading] = useState(false);
@@ -132,8 +135,8 @@ export default function TelegramLinkingCard({
   };
 
   return (
-    <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl shadow-xl overflow-hidden relative backdrop-blur-md">
-      <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-sky-500/30 to-violet-500/30" />
+    <div className="bg-white border border-[#E7E5E4] rounded-2xl shadow-sm overflow-hidden relative">
+      <div className="h-[3px] w-full bg-[#0F766E]" />
 
       <div className="p-6 sm:p-8 space-y-6">
         {/* Header */}
@@ -174,7 +177,7 @@ export default function TelegramLinkingCard({
                 <p className="text-[11px] text-zinc-400 mt-0.5 truncate">
                   {t(
                     "Your account is linked with Telegram bot @{username}",
-                  ).replace("{username}", telegramUsername)}
+                  ).replace("{username}", resolvedUsername)}
                 </p>
               </div>
             </div>
@@ -225,12 +228,12 @@ export default function TelegramLinkingCard({
                 <li>
                   {t("Open Telegram and search for bot ")}{" "}
                   <a
-                    href={`https://t.me/${telegramUsername}`}
+                    href={`https://t.me/${resolvedUsername}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sky-400 hover:underline font-bold"
+                    className="text-[#0F766E] hover:underline font-bold"
                   >
-                    @{telegramUsername}
+                    @{resolvedUsername}
                   </a>
                 </li>
                 <li>
