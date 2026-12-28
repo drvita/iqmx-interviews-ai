@@ -71,4 +71,14 @@ class Settings:
             if not self.MAGIC_LINK_SECRET or self.MAGIC_LINK_SECRET == insecure_default:
                 raise ValueError("Security Error: MAGIC_LINK_SECRET must be securely configured and overridden in production.")
 
+            if "*" in self.CORS_ORIGINS:
+                raise ValueError("Security Error: CORS_ORIGINS must not contain wildcard '*' in production.")
+
+            if self.STORAGE_PROVIDER == "s3":
+                if not all([self.AWS_ACCESS_KEY_ID, self.AWS_SECRET_ACCESS_KEY, self.AWS_S3_BUCKET_NAME]):
+                    raise ValueError(
+                        "Security Error: AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and AWS_S3_BUCKET_NAME "
+                        "must be set when STORAGE_PROVIDER=s3 in production."
+                    )
+
 settings = Settings()

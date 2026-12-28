@@ -1,29 +1,40 @@
 services:
   db:
     image: pgvector/pgvector:pg15
-    container_name: ${PROJECT_NAME:-ai_interviewer}_db
+    container_name: ${PROJECT_NAME:-talentflow}_db
     restart: always
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:-talentflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-talentflow_local}
+      POSTGRES_DB: ${POSTGRES_DB:-talentflow}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-talentflow} -d ${POSTGRES_DB:-talentflow}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   redis:
     image: redis:alpine
-    container_name: ${PROJECT_NAME:-ai_interviewer}_redis
+    container_name: ${PROJECT_NAME:-talentflow}_redis
     restart: always
     ports:
       - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   api:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: ${PROJECT_NAME:-ai_interviewer}_api
+    container_name: ${PROJECT_NAME:-talentflow}_api
     restart: always
     ports:
       - "8000:8000"
@@ -31,66 +42,109 @@ services:
       - ./backend:/app
       - media_data:/app/media
     depends_on:
-      - db
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
     environment:
       - APP_ENV=${APP_ENV:-development}
-      - SENTRY_DSN=${SENTRY_DSN}
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - LLM_PROVIDER=${LLM_PROVIDER:-gemini}
+      - SENTRY_DSN=${SENTRY_DSN:-}
+      - POSTGRES_USER=${POSTGRES_USER:-talentflow}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-talentflow_local}
       - POSTGRES_HOST=db
       - POSTGRES_PORT=${POSTGRES_PORT:-5432}
-      - POSTGRES_DB=${POSTGRES_DB}
-      - GEMINI_API_KEY=${GEMINI_API_KEY}
-      - GEMINI_MODEL=${GEMINI_MODEL}
+      - POSTGRES_DB=${POSTGRES_DB:-talentflow}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
       - REDIS_HOST=redis
       - REDIS_PORT=${REDIS_PORT:-6379}
       - REDIS_DB=${REDIS_DB:-0}
-      - MAGIC_LINK_SECRET=${MAGIC_LINK_SECRET}
-      - JWT_SECRET=${JWT_SECRET}
-      - INTERNAL_API_SECRET=${INTERNAL_API_SECRET}
-      - FRONTEND_BASE_URL=${FRONTEND_BASE_URL}
+      - MAGIC_LINK_SECRET=${MAGIC_LINK_SECRET:-local-magic-link-secret}
+      - JWT_SECRET=${JWT_SECRET:-local-jwt-secret}
+      - INTERNAL_API_SECRET=${INTERNAL_API_SECRET:-local-internal-secret}
+      - FRONTEND_BASE_URL=${FRONTEND_BASE_URL:-http://localhost:3000}
       - MATCH_THRESHOLD=${MATCH_THRESHOLD:-58}
-      - CORS_ORIGINS=${CORS_ORIGINS}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:3000}
       - STORAGE_PROVIDER=${STORAGE_PROVIDER:-local}
-      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
-      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
-      - AWS_S3_BUCKET_NAME=${AWS_S3_BUCKET_NAME}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-}
+      - AWS_S3_BUCKET_NAME=${AWS_S3_BUCKET_NAME:-}
       - AWS_S3_REGION_NAME=${AWS_S3_REGION_NAME:-us-east-1}
 
   webhooks:
     build:
       context: ./webhooks
       dockerfile: Dockerfile
-    container_name: ${PROJECT_NAME:-ai_interviewer}_webhooks
+    container_name: ${PROJECT_NAME:-talentflow}_webhooks
     restart: always
     ports:
       - "8002:8000"
     volumes:
       - ./webhooks:/app
     depends_on:
-      - db
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
     environment:
       - APP_ENV=${APP_ENV:-development}
-      - SENTRY_DSN=${SENTRY_DSN}
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - LLM_PROVIDER=${LLM_PROVIDER:-gemini}
+      - SENTRY_DSN=${SENTRY_DSN:-}
+      - POSTGRES_USER=${POSTGRES_USER:-talentflow}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-talentflow_local}
       - POSTGRES_HOST=db
       - POSTGRES_PORT=${POSTGRES_PORT:-5432}
-      - POSTGRES_DB=${POSTGRES_DB}
-      - GEMINI_API_KEY=${GEMINI_API_KEY}
-      - GEMINI_MODEL=${GEMINI_MODEL}
-      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - POSTGRES_DB=${POSTGRES_DB:-talentflow}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
       - REDIS_HOST=redis
       - REDIS_PORT=${REDIS_PORT:-6379}
       - REDIS_DB=${REDIS_DB:-0}
       - DEBOUNCE_WAIT_SECONDS=${DEBOUNCE_WAIT_SECONDS:-20}
-      - MAGIC_LINK_SECRET=${MAGIC_LINK_SECRET}
-      - INTERNAL_API_SECRET=${INTERNAL_API_SECRET}
-      - FRONTEND_BASE_URL=${FRONTEND_BASE_URL}
+      - MAGIC_LINK_SECRET=${MAGIC_LINK_SECRET:-local-magic-link-secret}
+      - INTERNAL_API_SECRET=${INTERNAL_API_SECRET:-local-internal-secret}
+      - BACKEND_INTERNAL_URL=http://api:8000
+      - FRONTEND_BASE_URL=${FRONTEND_BASE_URL:-http://localhost:3000}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:3000}
       - MATCH_THRESHOLD=${MATCH_THRESHOLD:-58}
-      - TELEGRAM_WEBHOOK_SECRET=${TELEGRAM_WEBHOOK_SECRET}
+      - TELEGRAM_WEBHOOK_SECRET=${TELEGRAM_WEBHOOK_SECRET:-}
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ${PROJECT_NAME:-talentflow}_frontend
+    restart: always
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+      webhooks:
+        condition: service_healthy
+    environment:
+      - NODE_ENV=development
+      - NEXT_API_URL=http://api:8000
+      - WEBHOOKS_URL=http://webhooks:8000
+      - INTERNAL_API_SECRET=${INTERNAL_API_SECRET:-local-internal-secret}
+      - NEXT_PUBLIC_TELEGRAM_BOT_USERNAME=${NEXT_PUBLIC_TELEGRAM_BOT_USERNAME:-}
+      - MATCH_THRESHOLD=${MATCH_THRESHOLD:-58}
 
 volumes:
   postgres_data:

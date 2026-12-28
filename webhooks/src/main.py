@@ -24,10 +24,10 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI(title="AI Webhooks Microservice")
 
-# Add CORS Middleware
+# Add CORS Middleware with restricted origins from settings
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

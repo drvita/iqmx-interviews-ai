@@ -3,83 +3,106 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: ${PROJECT_NAME:-ai_interviewer}_api
+    container_name: ${PROJECT_NAME:-talentflow}_api
     restart: always
     volumes:
       - media_data:/app/media
     networks:
       - default
       - coolify
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     environment:
-      - APP_ENV=${APP_ENV:-production}
-      - SENTRY_DSN=${SENTRY_DSN}
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-      - POSTGRES_HOST=${POSTGRES_HOST}
+      - APP_ENV=production
+      - LLM_PROVIDER=${LLM_PROVIDER:-gemini}
+      - SENTRY_DSN=${SENTRY_DSN:-}
+      - POSTGRES_USER=${POSTGRES_USER:?POSTGRES_USER is required}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      - POSTGRES_HOST=${POSTGRES_HOST:?POSTGRES_HOST is required}
       - POSTGRES_PORT=${POSTGRES_PORT:-5432}
-      - POSTGRES_DB=${POSTGRES_DB}
-      - GEMINI_API_KEY=${GEMINI_API_KEY}
-      - GEMINI_MODEL=${GEMINI_MODEL}
-      - REDIS_HOST=${REDIS_HOST}
+      - POSTGRES_DB=${POSTGRES_DB:?POSTGRES_DB is required}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:?GEMINI_API_KEY is required}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
+      - REDIS_HOST=${REDIS_HOST:?REDIS_HOST is required}
       - REDIS_PORT=${REDIS_PORT:-6379}
       - REDIS_DB=${REDIS_DB:-0}
-      - REDIS_PASSWORD=${REDIS_PASSWORD}
-      - MAGIC_LINK_SECRET=${MAGIC_LINK_SECRET}
-      - JWT_SECRET=${JWT_SECRET}
-      - INTERNAL_API_SECRET=${INTERNAL_API_SECRET}
-      - FRONTEND_BASE_URL=${FRONTEND_BASE_URL}
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - MAGIC_LINK_SECRET=${MAGIC_LINK_SECRET:?MAGIC_LINK_SECRET is required}
+      - JWT_SECRET=${JWT_SECRET:?JWT_SECRET is required}
+      - INTERNAL_API_SECRET=${INTERNAL_API_SECRET:?INTERNAL_API_SECRET is required}
+      - FRONTEND_BASE_URL=${FRONTEND_BASE_URL:?FRONTEND_BASE_URL is required}
       - MATCH_THRESHOLD=${MATCH_THRESHOLD:-58}
-      - CORS_ORIGINS=${CORS_ORIGINS}
-      - STORAGE_PROVIDER=${STORAGE_PROVIDER:-local}
-      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
-      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
-      - AWS_S3_BUCKET_NAME=${AWS_S3_BUCKET_NAME}
+      - CORS_ORIGINS=${CORS_ORIGINS:?CORS_ORIGINS is required}
+      - STORAGE_PROVIDER=${STORAGE_PROVIDER:-s3}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-}
+      - AWS_S3_BUCKET_NAME=${AWS_S3_BUCKET_NAME:-}
       - AWS_S3_REGION_NAME=${AWS_S3_REGION_NAME:-us-east-1}
 
   webhooks:
     build:
       context: ./webhooks
       dockerfile: Dockerfile
-    container_name: ${PROJECT_NAME:-ai_interviewer}_webhooks
+    container_name: ${PROJECT_NAME:-talentflow}_webhooks
     restart: always
     networks:
       - default
       - coolify
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     environment:
-      - APP_ENV=${APP_ENV:-production}
-      - SENTRY_DSN=${SENTRY_DSN}
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-      - POSTGRES_HOST=${POSTGRES_HOST}
+      - APP_ENV=production
+      - LLM_PROVIDER=${LLM_PROVIDER:-gemini}
+      - SENTRY_DSN=${SENTRY_DSN:-}
+      - POSTGRES_USER=${POSTGRES_USER:?POSTGRES_USER is required}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      - POSTGRES_HOST=${POSTGRES_HOST:?POSTGRES_HOST is required}
       - POSTGRES_PORT=${POSTGRES_PORT:-5432}
-      - POSTGRES_DB=${POSTGRES_DB}
-      - GEMINI_API_KEY=${GEMINI_API_KEY}
-      - GEMINI_MODEL=${GEMINI_MODEL}
-      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
-      - REDIS_HOST=${REDIS_HOST}
+      - POSTGRES_DB=${POSTGRES_DB:?POSTGRES_DB is required}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:?GEMINI_API_KEY is required}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:?TELEGRAM_BOT_TOKEN is required}
+      - REDIS_HOST=${REDIS_HOST:?REDIS_HOST is required}
       - REDIS_PORT=${REDIS_PORT:-6379}
       - REDIS_DB=${REDIS_DB:-0}
       - DEBOUNCE_WAIT_SECONDS=${DEBOUNCE_WAIT_SECONDS:-20}
-      - REDIS_PASSWORD=${REDIS_PASSWORD}
-      - MAGIC_LINK_SECRET=${MAGIC_LINK_SECRET}
-      - INTERNAL_API_SECRET=${INTERNAL_API_SECRET}
-      - FRONTEND_BASE_URL=${FRONTEND_BASE_URL}
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - INTERNAL_API_SECRET=${INTERNAL_API_SECRET:?INTERNAL_API_SECRET is required}
+      - BACKEND_INTERNAL_URL=${BACKEND_INTERNAL_URL:-http://api:8000}
+      - FRONTEND_BASE_URL=${FRONTEND_BASE_URL:?FRONTEND_BASE_URL is required}
+      - CORS_ORIGINS=${CORS_ORIGINS:?CORS_ORIGINS is required}
       - MATCH_THRESHOLD=${MATCH_THRESHOLD:-58}
-      - TELEGRAM_WEBHOOK_SECRET=${TELEGRAM_WEBHOOK_SECRET}
+      - TELEGRAM_WEBHOOK_SECRET=${TELEGRAM_WEBHOOK_SECRET:?TELEGRAM_WEBHOOK_SECRET is required}
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: ${PROJECT_NAME:-ai_interviewer}_frontend
+    container_name: ${PROJECT_NAME:-talentflow}_frontend
     restart: always
     networks:
       - default
       - coolify
+    depends_on:
+      api:
+        condition: service_healthy
     environment:
       - NODE_ENV=production
-      - NEXT_API_URL=${NEXT_API_URL}
-      - INTERNAL_API_SECRET=${INTERNAL_API_SECRET}
+      - NEXT_API_URL=${NEXT_API_URL:?NEXT_API_URL is required}
+      - WEBHOOKS_URL=${WEBHOOKS_URL:-http://webhooks:8000}
+      - INTERNAL_API_SECRET=${INTERNAL_API_SECRET:?INTERNAL_API_SECRET is required}
+      - NEXT_PUBLIC_TELEGRAM_BOT_USERNAME=${NEXT_PUBLIC_TELEGRAM_BOT_USERNAME:-}
       - MATCH_THRESHOLD=${MATCH_THRESHOLD:-58}
 
 volumes:
