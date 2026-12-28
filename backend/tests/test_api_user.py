@@ -1,7 +1,8 @@
 import uuid
-import pytest
-from src.models import Role, User, JobProfile, Interview
+
 from src.core.security import verify_password
+from src.models import Interview, JobProfile, Role, User
+
 
 def test_create_user_success(auth_client, db_session):
     # 1. Create a dependency role
@@ -398,10 +399,11 @@ def test_create_user_non_interviewer_clears_partner(auth_client, db_session):
     assert response.json()["partner_id"] is None
 
 def test_user_requirements_candidate(client, db_session):
+    from datetime import date
+
     from src.api.deps import get_current_user
     from src.main import app
-    from src.models import Role, User, Profile, CandidateCV
-    from datetime import date
+    from src.models import CandidateCV, Profile, Role, User
     
     # 1. Setup candidate role and user
     role = db_session.query(Role).filter(Role.name == "Candidate").first()
@@ -602,10 +604,11 @@ def test_create_profile_invalid_language(client, db_session):
 
 
 def test_create_profile_future_birth_date(client, db_session):
+    from datetime import date, timedelta
+
     from src.api.deps import get_current_user
     from src.main import app
     from src.models import Role, User
-    from datetime import date, timedelta
     
     role = db_session.query(Role).filter(Role.name == "Candidate").first()
     if not role:
@@ -638,11 +641,12 @@ def test_create_profile_future_birth_date(client, db_session):
 
 
 def test_upload_cv_valid(client, db_session):
+    import io
+    import os
+
     from src.api.deps import get_current_user
     from src.main import app
     from src.models import Role, User
-    import io
-    import os
     
     role = db_session.query(Role).filter(Role.name == "Candidate").first()
     if not role:
@@ -692,10 +696,11 @@ def test_upload_cv_valid(client, db_session):
 
 
 def test_upload_cv_invalid_type(client, db_session):
+    import io
+
     from src.api.deps import get_current_user
     from src.main import app
     from src.models import Role, User
-    import io
     
     role = db_session.query(Role).filter(Role.name == "Candidate").first()
     if not role:
@@ -726,10 +731,11 @@ def test_upload_cv_invalid_type(client, db_session):
 
 
 def test_upload_cv_missing_title(client, db_session):
+    import io
+
     from src.api.deps import get_current_user
     from src.main import app
     from src.models import Role, User
-    import io
     
     role = db_session.query(Role).filter(Role.name == "Candidate").first()
     if not role:
@@ -801,7 +807,7 @@ def test_get_user_requirements_with_resolution_path(client, db_session):
 def test_delete_cv_success(client, db_session):
     from src.api.deps import get_current_user
     from src.main import app
-    from src.models import Role, User, CandidateCV
+    from src.models import CandidateCV, Role, User
     
     role = db_session.query(Role).filter(Role.name == "Candidate").first()
     if not role:
@@ -842,10 +848,11 @@ def test_delete_cv_success(client, db_session):
 
 
 def test_upload_cv_max_limit(client, db_session):
+    import io
+
     from src.api.deps import get_current_user
     from src.main import app
-    from src.models import Role, User, CandidateCV
-    import io
+    from src.models import CandidateCV, Role, User
     
     role = db_session.query(Role).filter(Role.name == "Candidate").first()
     if not role:
@@ -883,9 +890,9 @@ def test_upload_cv_max_limit(client, db_session):
 
 def test_change_password_success(client, db_session):
     from src.api.deps import get_current_user
+    from src.core.security import hash_password, verify_password
     from src.main import app
     from src.models import Role, User
-    from src.core.security import hash_password, verify_password
     
     role = db_session.query(Role).filter(Role.name == "Candidate").first()
     if not role:
@@ -922,9 +929,9 @@ def test_change_password_success(client, db_session):
 
 def test_change_password_invalid(client, db_session):
     from src.api.deps import get_current_user
+    from src.core.security import hash_password
     from src.main import app
     from src.models import Role, User
-    from src.core.security import hash_password
     
     role = db_session.query(Role).filter(Role.name == "Candidate").first()
     if not role:
@@ -957,13 +964,15 @@ def test_change_password_invalid(client, db_session):
             del app.dependency_overrides[get_current_user]
 
 
-def test_upload_cv_background_processing(client, db_session):
-    from src.api.deps import get_current_user
-    from src.main import app
-    from src.models import Role, User, CandidateCV
-    from unittest.mock import patch, MagicMock
+def test_upload_cv_background_processing(client, db_session, monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
     import io
     import os
+    from unittest.mock import MagicMock, patch
+
+    from src.api.deps import get_current_user
+    from src.main import app
+    from src.models import CandidateCV, Role, User
     
     role = db_session.query(Role).filter(Role.name == "Candidate").first()
     if not role:
@@ -1028,8 +1037,8 @@ def test_upload_cv_background_processing(client, db_session):
 
 
 def test_user_endpoints_forbidden_for_candidates(client, db_session):
-    from src.main import app
     from src.api.deps import get_current_user
+    from src.main import app
     from src.models import Role, User
 
     # Create candidate role and user
@@ -1079,8 +1088,8 @@ def test_user_endpoints_forbidden_for_candidates(client, db_session):
 
 
 def test_interviewer_access_to_candidates(client, db_session):
-    from src.main import app
     from src.api.deps import get_current_user
+    from src.main import app
     from src.models import Role, User
 
     # Roles setup
@@ -1168,10 +1177,11 @@ def test_interviewer_access_to_candidates(client, db_session):
 
 
 def test_generate_telegram_code_success(client, db_session):
+    from unittest.mock import AsyncMock, MagicMock, patch
+
     from src.api.deps import get_current_user
     from src.main import app
     from src.models import Role, User
-    from unittest.mock import AsyncMock, MagicMock, patch
 
     role = db_session.query(Role).filter(Role.name == "Admin").first()
     if not role:

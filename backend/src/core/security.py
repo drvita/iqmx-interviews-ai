@@ -1,9 +1,9 @@
-import bcrypt
-import os
-import jwt
 import secrets
 import string
 from datetime import datetime, timedelta, timezone
+
+import bcrypt
+import jwt
 from src.core.config import settings
 
 SECRET_KEY = settings.JWT_SECRET

@@ -1,24 +1,34 @@
-import logging
-import os
-import uuid
 import asyncio
+import logging
+import uuid
 from datetime import datetime, timedelta
-from pydantic import BaseModel
-from fastapi import APIRouter, Depends, HTTPException, status, WebSocket, WebSocketDisconnect, BackgroundTasks
-from sqlalchemy.orm import Session, joinedload
 from uuid import UUID as PyUUID
-from src.db.session import get_db
-from src.schemas.interview import InterviewCreate, InterviewUpdate, InterviewResponse, InterviewDetailResponse, InterviewListResponse
-from src.schemas.enums import InterviewStatus
-from src.crud import interview as crud_interview
-from src.models import Role, User, JobProfile, Interview, InterviewMessage, CandidateCV
-from src.services.interviewer import AIInterviewerPipeline
-from src.services.storage import get_storage_service
-from src.services.llm import screen_cv_for_job, evaluate_completed_interview
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, WebSocket, WebSocketDisconnect, status
+from pydantic import BaseModel
+from sqlalchemy.orm import Session, joinedload
 from src.api.deps import get_current_user
-from src.schemas.interview_feedback import InterviewFeedbackCreate, InterviewFeedbackResponse, InterviewFeedbackDetailResponse
+from src.crud import interview as crud_interview
 from src.crud import interview_feedback as crud_interview_feedback
+from src.db.session import get_db
+from src.models import CandidateCV, Interview, InterviewMessage, JobProfile, Role, User
+from src.schemas.enums import InterviewStatus
+from src.schemas.interview import (
+    InterviewCreate,
+    InterviewDetailResponse,
+    InterviewListResponse,
+    InterviewResponse,
+    InterviewUpdate,
+)
+from src.schemas.interview_feedback import (
+    InterviewFeedbackCreate,
+    InterviewFeedbackDetailResponse,
+    InterviewFeedbackResponse,
+)
 from src.schemas.interview_message import InterviewMessageListResponse
+from src.services.interviewer import AIInterviewerPipeline
+from src.services.llm import evaluate_completed_interview, screen_cv_for_job
+from src.services.storage import get_storage_service
 
 logger = logging.getLogger(__name__)
 
@@ -700,7 +710,6 @@ async def websocket_endpoint(
     await websocket.accept()
     logger.info(f"WebSocket connection accepted for interview {interview_uuid} (Optimized STT->LLM->TTS)")
 
-    current_human_filepath = None
     human_audio_buffer = bytearray()
     msg_uuid = None
     waiting_for_human = False
@@ -809,7 +818,7 @@ async def websocket_endpoint(
                     
     except WebSocketDisconnect:
         logger.info(f"WebSocket disconnected for interview {interview_uuid}")
-    except Exception as e:
+    except Exception:
         logger.exception(f"Unexpected error in WebSocket session for interview {interview_uuid}")
 
 

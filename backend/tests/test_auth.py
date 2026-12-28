@@ -1,7 +1,7 @@
-import pytest
 import jwt
+from src.core.security import ALGORITHM, SECRET_KEY, hash_password
 from src.models import Role, User
-from src.core.security import hash_password, SECRET_KEY, ALGORITHM
+
 
 def test_login_success(client, db_session):
     # 1. Setup role and user

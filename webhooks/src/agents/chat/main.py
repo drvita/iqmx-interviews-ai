@@ -1,17 +1,18 @@
 import os
 import sys
-from langgraph.graph import StateGraph, START, END
-from langgraph.prebuilt import ToolNode, tools_condition
 
-from src.agents.chat.state import AgentState
+from langgraph.graph import END, START, StateGraph
+from langgraph.prebuilt import ToolNode, tools_condition
+from src.agents.chat.nodes.admin_agent import admin_agent_node
+from src.agents.chat.nodes.candidate_agent import candidate_agent_node
 from src.agents.chat.nodes.check_identity import check_identity_node
 from src.agents.chat.nodes.general_agent import general_agent_node
-from src.agents.chat.nodes.candidate_agent import candidate_agent_node
 from src.agents.chat.nodes.interviewer_agent import interviewer_agent_node
-from src.agents.chat.nodes.admin_agent import admin_agent_node
 from src.agents.chat.nodes.update_user_state import update_user_state_node
+from src.agents.chat.state import AgentState
 from src.agents.chat.tools import tools_list
 from src.agents.chat.utils.checkpoint import get_checkpointer
+
 
 def route_by_role(state: AgentState) -> str:
     """

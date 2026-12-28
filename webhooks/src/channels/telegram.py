@@ -1,6 +1,9 @@
 import os
+
 import httpx
+
 from .base import BaseChannel
+
 
 def format_to_legacy_markdown(text: str) -> str:
     """

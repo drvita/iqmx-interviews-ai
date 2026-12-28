@@ -1,7 +1,7 @@
-import pytest
 from unittest.mock import MagicMock, patch
-from sqlalchemy import text
+
 from src.db.session import check_connection
+
 
 def test_check_connection_success():
     """

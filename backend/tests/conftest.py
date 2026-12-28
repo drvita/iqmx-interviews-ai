@@ -14,7 +14,6 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../s
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from src.db.session import Base
-import src.models  # Import models package to register them with Base
 
 # In-memory SQLite database URL for fast unit testing
 TEST_DATABASE_URL = "sqlite:///:memory:"
@@ -66,8 +65,8 @@ def client(db_session):
     Yields a TestClient that overrides get_db dependency
     to use the test transaction database session.
     """
-    from src.main import app
     from src.db.session import get_db
+    from src.main import app
 
     def override_get_db():
         try:
@@ -87,8 +86,8 @@ def auth_client(client, db_session):
     Yields a TestClient that overrides get_current_user to bypass JWT validation
     and authenticate requests automatically with a mock Admin user.
     """
-    from src.main import app
     from src.api.deps import get_current_user
+    from src.main import app
     from src.models import Role, User
 
     role = db_session.query(Role).filter(Role.name == "Admin").first()

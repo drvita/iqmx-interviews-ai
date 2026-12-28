@@ -1,5 +1,6 @@
 from fastapi import APIRouter
-from src.api.v1.endpoints import user, interview, job_profile, auth, partner, internal
+
+from src.api.v1.endpoints import auth, internal, interview, job_profile, partner, user
 
 api_router = APIRouter()
 api_router.include_router(auth.router, prefix="/auth", tags=["auth"])

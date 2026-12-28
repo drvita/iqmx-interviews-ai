@@ -1,22 +1,23 @@
-import os
 import logging
+import mimetypes
+import os
+
 import sentry_sdk
-from fastapi import FastAPI, Depends, HTTPException, status, Response
+from fastapi import Depends, FastAPI, HTTPException, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
-import mimetypes
 
-from src.api.v1.api import api_router
 import src.models
+from src.api.deps import get_current_user
+from src.api.v1.api import api_router
 from src.core.config import settings
 from src.db.session import check_connection, get_db
-from src.api.deps import get_current_user
-from src.services.storage import get_storage_service
-from src.models.user import User
 from src.models.candidate_cv import CandidateCV
 from src.models.interview import Interview
 from src.models.interview_message import InterviewMessage
 from src.models.job_profile import JobProfile
+from src.models.user import User
+from src.services.storage import get_storage_service
 
 if settings.SENTRY_DSN and settings.APP_ENV == "production":
     sentry_sdk.init(

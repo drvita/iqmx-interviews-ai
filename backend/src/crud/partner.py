@@ -1,6 +1,8 @@
 from sqlalchemy.orm import Session
+
 from src.models.partner import Partner
 from src.schemas.partner import PartnerCreate, PartnerUpdate
+
 
 def get_partner(db: Session, partner_id: int) -> Partner | None:
     return db.query(Partner).filter(Partner.id == partner_id).first()

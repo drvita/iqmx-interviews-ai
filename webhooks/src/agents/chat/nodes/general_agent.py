@@ -1,7 +1,13 @@
-from langchain_core.messages import AIMessage
 from ..state import AgentState
-from ..utils import get_llm, get_format_instructions, DIANA_SECURITY_PROMPT
-from ..tools import registrarse_candidato, registrarse_entrevistador, consultar_informacion_empresa, obtener_url_portal, vincular_cuenta_existente, vincular_cuenta_admin
+from ..tools import (
+    consultar_informacion_empresa,
+    obtener_url_portal,
+    registrarse_candidato,
+    registrarse_entrevistador,
+    vincular_cuenta_admin,
+    vincular_cuenta_existente,
+)
+from ..utils import DIANA_SECURITY_PROMPT, get_format_instructions, get_llm
 
 DIANA_GENERAL_SYSTEM_PROMPT = """Eres Diana, la asistente virtual inteligente y cálida de IQISSMexico.
 Tu propósito en esta sección del chat es guiar a los usuarios en dudas generales sobre la empresa, coordinar el proceso de registro para usuarios no registrados y permitirles vincular cuentas existentes en la plataforma.
@@ -60,8 +66,8 @@ def general_agent_node(state: AgentState) -> dict:
     format_instruction = get_format_instructions(provider)
     
     context_info = (
-        f"\n\nCONTEXTO ADICIONAL:\n"
-        f"- Estado de registro: El usuario NO está registrado o requiere asistencia general.\n"
+        "\n\nCONTEXTO ADICIONAL:\n"
+        "- Estado de registro: El usuario NO está registrado o requiere asistencia general.\n"
     )
     
     full_system_prompt = DIANA_GENERAL_SYSTEM_PROMPT + format_instruction + DIANA_SECURITY_PROMPT + context_info

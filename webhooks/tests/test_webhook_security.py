@@ -1,8 +1,7 @@
-import pytest
+from unittest.mock import AsyncMock, patch
+
 from fastapi.testclient import TestClient
-from unittest.mock import patch, AsyncMock
 from src.main import app
-from src.core.config import settings
 
 client = TestClient(app)
 

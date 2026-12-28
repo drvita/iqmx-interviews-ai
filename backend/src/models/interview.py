@@ -1,9 +1,13 @@
-from uuid import UUID as PyUUID, uuid4
 from datetime import datetime
-from sqlalchemy import String, DateTime, ForeignKey, Integer, UUID, Numeric, Text
+from uuid import UUID as PyUUID
+from uuid import uuid4
+
+from sqlalchemy import UUID, DateTime, ForeignKey, Integer, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from src.db.session import Base
 from src.schemas.enums import InterviewStatus
+
 
 class Interview(Base):
     __tablename__ = "interviews"

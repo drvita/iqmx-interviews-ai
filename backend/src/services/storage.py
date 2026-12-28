@@ -3,9 +3,12 @@ import shutil
 import urllib.parse
 from abc import ABC, abstractmethod
 from typing import BinaryIO
+
 import boto3
 from botocore.exceptions import ClientError
+
 from src.core.config import settings
+
 
 class StorageService(ABC):
     @abstractmethod

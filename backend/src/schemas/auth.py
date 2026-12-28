@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field
 
+
 class LoginRequest(BaseModel):
     email: str = Field(..., description="Email address of the user")
     password: str = Field(..., min_length=6, description="Plain text password of the user")

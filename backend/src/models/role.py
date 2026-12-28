@@ -1,7 +1,10 @@
 from datetime import datetime
-from sqlalchemy import String, Text, DateTime
+
+from sqlalchemy import DateTime, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from src.db.session import Base
+
 
 class Role(Base):
     __tablename__ = "roles"

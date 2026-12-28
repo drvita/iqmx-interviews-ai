@@ -1,7 +1,8 @@
 from langchain_core.messages import AIMessage
+
 from ..state import AgentState
-from ..utils import get_llm, get_format_instructions, DIANA_SECURITY_PROMPT
-from ..tools import consultar_informacion_empresa, obtener_url_portal, generar_url_acceso
+from ..tools import consultar_informacion_empresa, generar_url_acceso, obtener_url_portal
+from ..utils import DIANA_SECURITY_PROMPT, get_format_instructions, get_llm
 
 DIANA_ADMIN_SYSTEM_PROMPT = """Eres Diana, la asistente virtual inteligente y cálida de IQISSMexico. Tu propósito principal es atender y dar la bienvenida a los Administradores del sistema que han vinculado su cuenta de Telegram.
 
@@ -46,8 +47,8 @@ def admin_agent_node(state: AgentState) -> dict:
     format_instruction = get_format_instructions(provider)
     
     context_info = (
-        f"\n\nCONTEXTO ADICIONAL:\n"
-        f"- Estado: El usuario está registrado y autenticado como Administrador.\n"
+        "\n\nCONTEXTO ADICIONAL:\n"
+        "- Estado: El usuario está registrado y autenticado como Administrador.\n"
     )
     
     full_system_prompt = DIANA_ADMIN_SYSTEM_PROMPT + format_instruction + DIANA_SECURITY_PROMPT + context_info

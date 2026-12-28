@@ -1,7 +1,10 @@
-from uuid import UUID
 from datetime import datetime
-from pydantic import BaseModel, Field, ConfigDict
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field
+
 from src.schemas.enums import InterviewStatus
+
 
 class InterviewBase(BaseModel):
     candidate_id: int = Field(..., description="ID of the candidate (user)")
@@ -44,8 +47,9 @@ class InterviewResponse(InterviewBase):
     model_config = ConfigDict(from_attributes=True)
 
 
-from src.schemas.user import UserResponse, CandidateCVResponse
 from src.schemas.job_profile import JobProfileResponse
+from src.schemas.user import CandidateCVResponse, UserResponse
+
 
 class InterviewDetailResponse(InterviewResponse):
     candidate: UserResponse | None = None

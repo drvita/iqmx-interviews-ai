@@ -1,9 +1,8 @@
-import os
-import sqlite3
-from pathlib import Path
 from typing import Any
+
 from langgraph.checkpoint.postgres import PostgresSaver
 from psycopg_pool import ConnectionPool
+
 
 def get_checkpointer() -> Any:
     """Returns the checkpointer configured for LangGraph state persistence.

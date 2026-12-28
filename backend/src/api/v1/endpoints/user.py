@@ -1,45 +1,42 @@
-from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, BackgroundTasks, Form
-import os
-import uuid
-import shutil
-import random
-import string
 import json
 import logging
-from src.core.config import settings
+import os
+import random
+import uuid
 from datetime import datetime, timedelta
+
 import httpx
-from sqlalchemy.orm import Session, joinedload
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile, status
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session, joinedload
+from src.api.deps import get_current_user
+from src.core.config import settings
+from src.core.security import hash_password, verify_password
+from src.crud import user as crud_user
+from src.db.redis import get_redis_client
 from src.db.session import get_db
-from src.services.storage import get_storage_service
+from src.models import Partner, Role, User
+from src.models.candidate_cv import CandidateCV
+from src.models.interview import Interview
+from src.models.job_profile import JobProfile
+from src.models.profile import Profile
+from src.models.user_identity import UserIdentity
+from src.schemas.role import RoleResponse
 from src.schemas.user import (
-    UserCreate, 
-    UserUpdate, 
-    UserResponse, 
-    UserRequirement,
+    CandidateCVResponse,
+    CandidateJobMatchResponse,
+    PasswordChangeRequest,
     ProfileCreateUpdate,
     ProfileResponse,
-    CandidateCVResponse,
-    PasswordChangeRequest,
+    TelegramCodeResponse,
+    UserCreate,
     UserDetailResponse,
-    TelegramCodeResponse
+    UserRequirement,
+    UserResponse,
+    UserUpdate,
 )
-from src.schemas.role import RoleResponse
-from src.crud import user as crud_user
-from src.models import Role, User, Partner
-from src.models.user_identity import UserIdentity
-from src.api.deps import get_current_user
-from src.core.security import verify_password, hash_password
-from src.models.profile import Profile
-from src.models.candidate_cv import CandidateCV
 from src.services.llm import process_cv_summary_background
-from src.schemas.user import CandidateJobMatchResponse
-from src.models.job_profile import JobProfile
-from src.models.interview import Interview
-from src.db.redis import get_redis_client
-import numpy as np
-
+from src.services.storage import get_storage_service
 
 router = APIRouter()
 

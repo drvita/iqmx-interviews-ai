@@ -1,15 +1,10 @@
 import io
 import os
 import shutil
-import pytest
 from unittest.mock import MagicMock, patch
-from botocore.exceptions import ClientError
-from src.core.config import settings
-from src.services.storage import (
-    LocalStorageService,
-    S3StorageService,
-    get_storage_service
-)
+
+from src.services.storage import LocalStorageService, S3StorageService, get_storage_service
+
 
 def test_local_storage_service_flow():
     service = LocalStorageService()

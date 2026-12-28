@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field
 
+
 class AgentRegisterRequest(BaseModel):
     full_name: str = Field(..., description="Full name of the user")
     email: str = Field(..., description="Contact email address")

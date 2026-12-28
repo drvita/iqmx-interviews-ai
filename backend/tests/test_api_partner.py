@@ -1,5 +1,5 @@
-import pytest
 from src.models import Partner
+
 
 def test_create_partner_success(auth_client, db_session):
     partner_data = {
@@ -123,8 +123,8 @@ def test_partner_endpoints_unauthorized(client):
 
 
 def test_partner_endpoints_forbidden_for_candidates_and_interviewers(client, db_session):
-    from src.main import app
     from src.api.deps import get_current_user
+    from src.main import app
     from src.models import Role, User
 
     # Create candidate role and user

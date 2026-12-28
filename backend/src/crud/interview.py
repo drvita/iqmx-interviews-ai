@@ -1,6 +1,8 @@
 from sqlalchemy.orm import Session
+
 from src.models.interview import Interview
 from src.schemas.interview import InterviewCreate, InterviewUpdate
+
 
 def get_interview(db: Session, interview_id: int) -> Interview | None:
     return db.query(Interview).filter(Interview.id == interview_id).first()
@@ -57,6 +59,7 @@ def delete_interview(db: Session, interview_id: int) -> Interview | None:
 
 
 from src.models.interview_message import InterviewMessage
+
 
 def create_interview_message(
     db: Session, 

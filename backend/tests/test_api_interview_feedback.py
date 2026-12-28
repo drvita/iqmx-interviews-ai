@@ -1,9 +1,8 @@
-import pytest
-from fastapi import status
-from src.main import app
 from src.api.deps import get_current_user
-from src.models import Role, User, Partner, JobProfile, Interview, InterviewFeedback
+from src.main import app
+from src.models import Interview, InterviewFeedback, JobProfile, Partner, Role, User
 from src.schemas.enums import InterviewStatus
+
 
 def setup_user_with_role(db_session, email, role_name, partner_id=None):
     role = db_session.query(Role).filter(Role.name == role_name).first()

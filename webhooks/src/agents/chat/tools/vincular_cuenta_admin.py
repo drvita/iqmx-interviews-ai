@@ -3,7 +3,6 @@ from typing import Annotated
 
 from langchain_core.tools import tool
 from langgraph.prebuilt import InjectedState
-
 from src.services.backend_client import BackendInternalClientError, get_backend_client
 
 

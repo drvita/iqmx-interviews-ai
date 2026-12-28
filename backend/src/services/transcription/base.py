@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 
+
 class BaseTranscriber(ABC):
     """
     Base abstract class representing a transcription engine.
@@ -16,8 +17,8 @@ class BaseTranscriber(ABC):
         Transcribes the raw audio bytes and returns the text.
         By default, writes to a temporary file and calls transcribe.
         """
-        import tempfile
         import os
+        import tempfile
         ext = ".webm"
         if "wav" in mime_type:
             ext = ".wav"

@@ -1,7 +1,8 @@
+from unittest.mock import AsyncMock, MagicMock, patch
+
 import pytest
-from unittest.mock import patch, MagicMock, AsyncMock
-from src.models import Role, User, UserIdentity, Partner
 from src.core.security import hash_password
+from src.models import Partner, Role, User, UserIdentity
 
 INTERNAL_SECRET = "test-internal-secret"
 

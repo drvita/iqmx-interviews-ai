@@ -2,7 +2,6 @@ import json
 from datetime import datetime
 
 from langchain_core.tools import tool
-
 from src.services.backend_client import BackendInternalClientError, get_backend_client
 
 

@@ -2,9 +2,9 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
-from src.db.session import get_db
 from src.core.security import verify_token
 from src.crud import user as crud_user
+from src.db.session import get_db
 from src.models import User
 
 # OAuth2 scheme config. Points to the login endpoint.

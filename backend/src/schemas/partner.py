@@ -1,5 +1,7 @@
 from datetime import datetime
-from pydantic import BaseModel, Field, ConfigDict
+
+from pydantic import BaseModel, ConfigDict, Field
+
 
 class PartnerBase(BaseModel):
     name: str = Field(..., max_length=255, description="Unique name of the partner/company")

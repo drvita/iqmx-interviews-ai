@@ -1,6 +1,8 @@
 import secrets
 import string
+
 import bcrypt
+
 
 def generate_random_password(length: int = 16) -> str:
     """Generates a secure random password containing uppercase, lowercase, numbers, and symbols."""

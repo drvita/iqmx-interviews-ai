@@ -1,7 +1,9 @@
-import os
 import logging
+import os
+
 from google import genai
 from google.genai import types
+
 from src.services.transcription.base import BaseTranscriber
 
 logger = logging.getLogger(__name__)

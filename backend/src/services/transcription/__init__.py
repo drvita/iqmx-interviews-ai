@@ -1,5 +1,6 @@
-import os
 import logging
+import os
+
 from src.services.transcription.base import BaseTranscriber
 from src.services.transcription.gemini_api import GeminiAPITranscriber
 from src.services.transcription.local_whisper import LocalWhisperTranscriber

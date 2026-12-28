@@ -1,7 +1,10 @@
 from datetime import datetime
-from sqlalchemy import String, DateTime, ForeignKey, Integer, Text, Float, UniqueConstraint
+
+from sqlalchemy import DateTime, Float, ForeignKey, Integer, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from src.db.session import Base
+
 
 class InterviewFeedback(Base):
     __tablename__ = "interview_feedbacks"

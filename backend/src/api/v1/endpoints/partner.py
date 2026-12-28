@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from src.db.session import get_db
-from src.schemas.partner import PartnerCreate, PartnerUpdate, PartnerResponse
-from src.crud import partner as crud_partner
-from src.models import User
 from src.api.deps import get_current_user
+from src.crud import partner as crud_partner
+from src.db.session import get_db
+from src.models import User
+from src.schemas.partner import PartnerCreate, PartnerResponse, PartnerUpdate
 
 router = APIRouter()
 

@@ -1,5 +1,6 @@
-import os
 import logging
+import os
+
 from src.services.transcription.base import BaseTranscriber
 
 logger = logging.getLogger(__name__)

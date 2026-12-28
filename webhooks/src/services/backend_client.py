@@ -2,7 +2,6 @@ import logging
 from typing import Any
 
 import httpx
-
 from src.core.config import settings
 
 logger = logging.getLogger(__name__)

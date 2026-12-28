@@ -1,12 +1,13 @@
-import sys
 import os
+import sys
 
 # Ensure backend/src is in sys.path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../')))
 
-from src.db.session import SessionLocal, Base, engine
-from src.models import Role, User, JobProfile, Interview, InterviewMessage, Partner, Profile, Session, CandidateCV
 from src.core.security import hash_password
+from src.db.session import Base, SessionLocal, engine
+from src.models import CandidateCV, Interview, InterviewMessage, JobProfile, Partner, Profile, Role, Session, User
+
 
 def seed_db():
     # 1. Protect production environment from accidental runs
@@ -513,7 +514,11 @@ def seed_db():
             
             # Generate embedding for the seeded job profile
             try:
-                from src.services.llm import generate_job_profile_summary_for_matching, clean_markdown_for_embedding, generate_text_embedding
+                from src.services.llm import (
+                    clean_markdown_for_embedding,
+                    generate_job_profile_summary_for_matching,
+                    generate_text_embedding,
+                )
                 matching_text = generate_job_profile_summary_for_matching(job.title, job.description)
                 cleaned_text = clean_markdown_for_embedding(matching_text)
                 if cleaned_text:

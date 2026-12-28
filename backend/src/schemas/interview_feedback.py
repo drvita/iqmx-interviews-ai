@@ -1,6 +1,9 @@
 from datetime import datetime
+
 from pydantic import BaseModel, Field
+
 from src.schemas.user import UserResponse
+
 
 class InterviewFeedbackCreate(BaseModel):
     rating: float = Field(..., ge=0.0, le=5.0, description="Feedback rating score from 0.0 to 5.0")

@@ -1,6 +1,9 @@
 from datetime import datetime
-from pydantic import BaseModel, Field, ConfigDict, field_validator, model_validator
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
 from src.schemas.partner import PartnerResponse
+
 
 def validate_start_at_field(v: datetime | None) -> datetime | None:
     if v is not None:
@@ -91,7 +94,6 @@ class JobProfileUpdate(BaseModel):
 
 
 import uuid
-
 
 # ---------------------------------------------------------------------------
 # Response schema (NO validators — avoids crashing on historic/past dates)

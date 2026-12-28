@@ -1,6 +1,6 @@
-import os
 import hmac
-from fastapi import APIRouter, Request, Header, HTTPException, status
+
+from fastapi import APIRouter, Header, HTTPException, Request, status
 from src.channels import get_channel
 from src.core.config import settings
 

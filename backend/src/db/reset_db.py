@@ -1,11 +1,12 @@
-import sys
 import os
+import sys
 
 # Add the project's root path to sys.path to resolve src imports
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
 
-from src.db.session import engine, check_connection
+from src.db.session import check_connection, engine
 from src.models import Base
+
 
 def reset_db():
     print("Checking database connection...")

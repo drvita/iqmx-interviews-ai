@@ -1,7 +1,10 @@
 from datetime import date, datetime
-from sqlalchemy import String, DateTime, ForeignKey, Integer, JSON, Date
+
+from sqlalchemy import JSON, Date, DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from src.db.session import Base
+
 
 class Profile(Base):
     __tablename__ = "profiles"

@@ -1,7 +1,8 @@
+from unittest.mock import AsyncMock, MagicMock, patch
+
 import pytest
-import asyncio
-from unittest.mock import patch, MagicMock, AsyncMock
 from src.services.debouncer import debounce_and_process
+
 
 # Mock Redis class to isolate tests from actual Redis instance
 class MockRedis:

@@ -1,4 +1,5 @@
 import os
+
 from redis.asyncio import Redis
 
 REDIS_HOST = os.getenv("REDIS_HOST", "localhost")

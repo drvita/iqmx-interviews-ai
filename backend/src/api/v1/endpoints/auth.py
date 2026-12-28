@@ -1,29 +1,29 @@
-import os
-import hmac
 import hashlib
+import hmac
 import json
-import unicodedata
+import os
 import re
-from datetime import timedelta, datetime
-from fastapi import APIRouter, Depends, HTTPException, status, Request, Header
-from sqlalchemy.orm import Session, joinedload
+import unicodedata
+from datetime import datetime, timedelta
+
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from pydantic import BaseModel, field_validator
-from src.core.config import settings
-from src.db.session import get_db
-from src.db.redis import get_redis_client
-from src.crud import user as crud_user
-from src.schemas.auth import LoginRequest, Token
-from src.core.security import verify_password, create_access_token
-from src.models.role import Role
-from src.schemas.user import UserCreate, UserResponse, UserDetailResponse
+from sqlalchemy.orm import Session, joinedload
 from src.api.deps import get_current_user
-from src.models.user import User
-from src.core.security import hash_password, generate_random_password
-from src.models.partner import Partner
+from src.core.config import settings
+from src.core.security import create_access_token, generate_random_password, hash_password, verify_password
+from src.crud import user as crud_user
+from src.db.redis import get_redis_client
+from src.db.session import get_db
 from src.lib.mailer import MailtrapMailer
-from src.schemas.agent_register import AgentRegisterRequest
-from src.models.user_identity import UserIdentity
 from src.models import Session as UserSession
+from src.models.partner import Partner
+from src.models.role import Role
+from src.models.user import User
+from src.models.user_identity import UserIdentity
+from src.schemas.agent_register import AgentRegisterRequest
+from src.schemas.auth import LoginRequest, Token
+from src.schemas.user import UserDetailResponse, UserResponse
 
 
 def clean_and_normalize_name(name: str) -> str:
@@ -356,8 +356,9 @@ async def magic_login_endpoint(
         
     user_agent = request.headers.get("user-agent")
 
-    from src.models import Session as UserSession
     from datetime import datetime as dt
+
+    from src.models import Session as UserSession
 
     expires_at = dt.utcnow() + expires
 

@@ -1,0 +1,34 @@
+[project]
+name = "talentflow-backend"
+version = "0.1.0"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E402", "E501", "E711", "E712"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/models/*.py" = ["F821"]
+"src/main.py" = ["F401"]
+
+[tool.importlinter]
+root_package = "src"
+
+[[tool.importlinter.contracts]]
+name = "Backend layered architecture (api -> services -> crud -> models)"
+type = "layers"
+layers = [
+    "src.api",
+    "src.services",
+    "src.crud",
+    "src.models",
+]

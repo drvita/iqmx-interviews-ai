@@ -1,29 +1,24 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime
+
 import pytest
 from pydantic import ValidationError
 from sqlalchemy.exc import IntegrityError
 
+# Import SQLAlchemy models
+from src.models import Interview, InterviewMessage, JobProfile, Role, User
+
 # Import Pydantic schemas
 from src.schemas import (
-    RoleCreate,
-    RoleResponse,
-    UserCreate,
-    UserResponse,
-    JobProfileCreate,
-    JobProfileResponse,
-    InterviewCreate,
-    InterviewUpdate,
-    InterviewResponse,
     InterviewMessageCreate,
     InterviewMessageResponse,
     InterviewStatus,
+    InterviewUpdate,
     MessageRole,
+    RoleCreate,
+    RoleResponse,
+    UserCreate,
 )
-
-# Import SQLAlchemy models
-from src.models import Role, User, JobProfile, Interview, InterviewMessage
-
 
 # ==============================================================================
 # PYDANTIC SCHEMA TESTS
@@ -293,7 +288,7 @@ def test_pydantic_from_sqlalchemy_message_alias(db_session):
 
 
 def test_new_models_relations(db_session):
-    from src.models import Partner, Profile, Session, CandidateCV
+    from src.models import CandidateCV, Partner, Profile, Session
 
     # 1. Create Partner
     partner = Partner(name="Test Partner")

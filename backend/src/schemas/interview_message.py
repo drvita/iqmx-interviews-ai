@@ -1,7 +1,10 @@
 from datetime import datetime
 from typing import Any
-from pydantic import BaseModel, Field, ConfigDict
+
+from pydantic import BaseModel, ConfigDict, Field
+
 from src.schemas.enums import MessageRole
+
 
 # General schemas for InterviewMessage database models (expected by src/schemas/__init__.py)
 class InterviewMessageBase(BaseModel):

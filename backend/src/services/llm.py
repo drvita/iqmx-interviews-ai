@@ -1,17 +1,25 @@
-import os
-import logging
 import json
+import logging
+import os
 import re
-from pydantic import BaseModel, Field
+
+from google import genai
+from google.genai import types
 from langchain_google_genai import ChatGoogleGenerativeAI
+from pydantic import BaseModel, Field
+
 from src.db.session import SessionLocal
 from src.models.candidate_cv import CandidateCV
 from src.services.storage import get_storage_service
-from google import genai
-from google.genai import types
 
 logger = logging.getLogger(__name__)
 api_key = os.getenv("GEMINI_API_KEY")
+
+
+def is_mock_llm() -> bool:
+    """Returns True when LLM_PROVIDER is set to 'mock' for quota-free tests."""
+    return os.getenv("LLM_PROVIDER", "gemini").strip().lower() == "mock"
+
 
 class LLMResponse(BaseModel):
     next_question: str = Field(description="The next question to ask the candidate")
@@ -30,6 +38,11 @@ def generate_next_question(
     Calls Google AI Studio using the gemma-4-26b-a4b-it model and parses
     the response into a structured JSON/Pydantic format.
     """
+    if is_mock_llm():
+        return LLMResponse(
+            next_question="[mock-llm] ¿Puedes contarme más sobre tu experiencia técnica relevante?",
+            is_closed=False,
+        )
     # Diagnostic logging when not in production
     is_prod = os.getenv("APP_ENV", "development") == "production"
     # 1. Retrieve the GEMINI_API_KEY from environment variables
@@ -105,6 +118,8 @@ def transcribe_audio_from_bytes(audio_bytes: bytes, mime_type: str = "audio/webm
     """
     Transcribes audio bytes using gemini-2.0-flash via the google-genai SDK.
     """
+    if is_mock_llm():
+        return "[mock-llm] Transcripción simulada."
     # 1. Retrieve the GEMINI_API_KEY from environment variables
     api_key = os.getenv("GEMINI_API_KEY")
     
@@ -168,6 +183,9 @@ async def stream_next_question(
     Calls Google AI Studio using the ChatGoogleGenerativeAI model in streaming mode,
     yielding chunks of text as they arrive from the model.
     """
+    if is_mock_llm():
+        yield "[mock-llm] Pregunta simulada en streaming."
+        return
     is_prod = os.getenv("APP_ENV", "development") == "production"
     api_key = os.getenv("GEMINI_API_KEY")
     model_name = os.getenv("GEMINI_MODEL", "gemma-4-26b-a4b-it")
@@ -354,11 +372,11 @@ async def stream_multimodal_response(
                     text_chunk = chunk.text or ""
                     yield text_chunk, b""
                 return
-            except Exception as fallback_err:
+            except Exception:
                 logger.exception("Error durante el fallback de solo texto en Gemini")
                 yield text_chunk, audio_chunk
 
-    except Exception as e:
+    except Exception:
         logger.exception("Error during Gemini multimodal streaming session")
         yield "", b""
 
@@ -368,7 +386,14 @@ def generate_cv_summary(pdf_bytes: bytes) -> str:
     Sends the PDF bytes directly to Gemini to generate a candidate profile summary in English.
     Extracts a standardized, structured profile format specifically for semantic embedding.
     """
-    
+    if is_mock_llm():
+        return (
+            "Role Title: Software Engineer\n"
+            "Core Skills: Python, FastAPI, SQL\n"
+            "Experience Level: Mid\n"
+            "Core Competencies: API design, backend architecture\n"
+            "Languages: English, Spanish"
+        )
     client = genai.Client(api_key=api_key)
     
     part = types.Part.from_bytes(
@@ -401,6 +426,14 @@ def generate_job_profile_summary_for_matching(title: str, description: str | Non
     """
     Analyzes the job profile title and description and extracts a standardized, structured profile format in English.
     """
+    if is_mock_llm():
+        return (
+            f"Role Title: {title}\n"
+            "Core Skills: Python, FastAPI\n"
+            "Experience Level: Mid\n"
+            "Core Competencies: Software engineering\n"
+            "Languages: English, Spanish"
+        )
     client = genai.Client(api_key=api_key)
     
     job_info = f"Job Title: {title}"
@@ -466,6 +499,9 @@ def generate_text_embedding(text: str) -> list[float]:
     """
     if not text or not text.strip():
         return [0.0] * 768
+
+    if is_mock_llm():
+        return [0.0] * 768
     
     api_key = os.getenv("GEMINI_API_KEY")
     client = genai.Client(api_key=api_key)
@@ -497,6 +533,12 @@ def validate_and_score_cv(
     Validates if the CV belongs to the candidate (checks candidate_name, candidate_email, candidate_phone)
     and scores the CV quality (0-100). Feedback will be written in the specified preferred_language.
     """
+    if is_mock_llm():
+        return {
+            "is_valid": True,
+            "score": 85.0,
+            "validation_notes": "[mock-llm] Validación simulada exitosa.",
+        }
     client = genai.Client(api_key=api_key)
 
     pdf_part = types.Part.from_bytes(
@@ -682,6 +724,11 @@ def screen_cv_for_job(pdf_bytes: bytes, job_title: str, job_description: str | N
     Uses Gemini to analyze the CV against the job requirements.
     Returns a CVScreeningResult with is_suitable and reason.
     """
+    if is_mock_llm():
+        return CVScreeningResult(
+            is_suitable=True,
+            reason="[mock-llm] Perfil compatible en modo de prueba.",
+        )
     client = genai.Client(api_key=api_key)
 
     pdf_part = types.Part.from_bytes(
@@ -766,7 +813,7 @@ def evaluate_completed_interview(interview_id: int) -> None:
     db = SessionLocal()
     try:
         # 1. Import models dynamically to avoid circular imports
-        from src.models import Interview, InterviewMessage, JobProfile, CandidateCV
+        from src.models import CandidateCV, Interview, InterviewMessage, JobProfile
 
         # 2. Fetch interview and verify it exists
         interview = db.query(Interview).filter(Interview.id == interview_id).first()
@@ -834,7 +881,7 @@ def evaluate_completed_interview(interview_id: int) -> None:
                         mime_type="application/pdf"
                     )
                     contents.insert(0, pdf_part)
-                    logger.info(f"[Interview Evaluation] Attached CV PDF for evaluation.")
+                    logger.info("[Interview Evaluation] Attached CV PDF for evaluation.")
                 else:
                     logger.warning(f"[Interview Evaluation] CV file not found at {physical_path}. Evaluating without PDF.")
             except Exception as e:

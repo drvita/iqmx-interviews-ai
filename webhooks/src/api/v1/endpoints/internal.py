@@ -1,9 +1,9 @@
-import os
 import hmac
-from fastapi import APIRouter, Request, Header, HTTPException, status
-from src.db.session import engine
+
+from fastapi import APIRouter, Header, HTTPException, Request, status
 from sqlalchemy import text
 from src.core.config import settings
+from src.db.session import engine
 
 router = APIRouter()
 

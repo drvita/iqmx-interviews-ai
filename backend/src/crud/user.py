@@ -1,7 +1,9 @@
 from sqlalchemy.orm import Session, joinedload
+
+from src.core.security import hash_password
 from src.models.user import User
 from src.schemas.user import UserCreate, UserUpdate
-from src.core.security import hash_password
+
 
 def get_user(db: Session, user_id: int) -> User | None:
     return db.query(User).options(joinedload(User.role), joinedload(User.partner)).filter(User.id == user_id).first()

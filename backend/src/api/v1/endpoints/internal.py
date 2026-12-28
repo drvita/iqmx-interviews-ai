@@ -10,7 +10,6 @@ from typing import Any
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session, joinedload
-
 from src.core.config import settings
 from src.core.security import generate_random_password, hash_password
 from src.db.redis import get_redis_client

@@ -1,5 +1,6 @@
 import os
 
+
 class Settings:
     @property
     def APP_ENV(self) -> str:

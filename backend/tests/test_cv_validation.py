@@ -1,12 +1,12 @@
-import pytest
-from unittest.mock import patch, MagicMock
-from src.services.llm import validate_and_score_cv, process_cv_summary_background
+from unittest.mock import MagicMock, patch
+
 from src.lib.mailer import MailtrapMailer
-from src.models.candidate_cv import CandidateCV
-from src.models import Role, User
+from src.services.llm import validate_and_score_cv
+
 
 @patch("src.services.llm.genai.Client")
-def test_validate_and_score_cv_valid(mock_genai_client_class):
+def test_validate_and_score_cv_valid(mock_genai_client_class, monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
     # Setup mock Client and model generate_content response
     mock_client = MagicMock()
     mock_genai_client_class.return_value = mock_client
@@ -28,7 +28,8 @@ def test_validate_and_score_cv_valid(mock_genai_client_class):
     mock_client.models.generate_content.assert_called_once()
 
 @patch("src.services.llm.genai.Client")
-def test_validate_and_score_cv_invalid(mock_genai_client_class):
+def test_validate_and_score_cv_invalid(mock_genai_client_class, monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
     mock_client = MagicMock()
     mock_genai_client_class.return_value = mock_client
     

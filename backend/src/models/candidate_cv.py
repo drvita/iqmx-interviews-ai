@@ -1,8 +1,11 @@
 from datetime import datetime
-from sqlalchemy import String, DateTime, ForeignKey, Integer, Text, Boolean, Numeric
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from pgvector.sqlalchemy import Vector
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, Numeric, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from src.db.session import Base
+
 
 class CandidateCV(Base):
     __tablename__ = "candidate_cvs"

@@ -1,6 +1,7 @@
-import pytest
 import uuid
-from src.models import Role, User, JobProfile, Interview, Partner
+
+from src.models import Interview, JobProfile, Partner, Role, User
+
 
 def test_create_job_profile_success(auth_client, db_session):
     # 1. Setup a partner and a user to act as creator
@@ -351,8 +352,8 @@ def test_job_profile_endpoints_unauthorized(client):
 
 
 def test_job_profile_candidate_forbidden(client, db_session):
-    from src.main import app
     from src.api.deps import get_current_user
+    from src.main import app
 
     # Setup Partner
     partner = Partner(name="Candidate Co")
@@ -404,8 +405,8 @@ def test_job_profile_candidate_forbidden(client, db_session):
     del app.dependency_overrides[get_current_user]
 
 def test_job_profile_interviewer_partner_restriction(client, db_session):
-    from src.main import app
     from src.api.deps import get_current_user
+    from src.main import app
 
     # Setup Partner A & Partner B
     partner_a = Partner(name="Company A")
@@ -502,8 +503,8 @@ def test_create_job_profile_admin_missing_partner(auth_client, db_session):
 
 
 def test_create_job_profile_interviewer_success(client, db_session):
-    from src.main import app
     from src.api.deps import get_current_user
+    from src.main import app
 
     # Setup Partner
     partner = Partner(name="Interviewer Company", is_active=True)
@@ -573,8 +574,8 @@ def test_read_job_profile_by_uuid_success(auth_client, db_session):
 
 
 def test_read_job_profile_by_uuid_forbidden_partner(client, db_session):
-    from src.main import app
     from src.api.deps import get_current_user
+    from src.main import app
 
     partner_a = Partner(name="Company A")
     partner_b = Partner(name="Company B")

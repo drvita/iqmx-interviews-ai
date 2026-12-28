@@ -1,6 +1,7 @@
 from .base import BaseChannel
 from .telegram import TelegramChannel
 
+
 class WhatsAppChannel(BaseChannel):
     """Stub channel class to represent WhatsApp communication gateway."""
     async def send_message(self, recipient_id: str, text: str) -> None:

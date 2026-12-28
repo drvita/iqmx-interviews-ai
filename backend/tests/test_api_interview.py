@@ -1,7 +1,8 @@
-import pytest
 import uuid
-from src.models import Role, User, JobProfile, Interview, InterviewMessage
+
+from src.models import Interview, InterviewMessage, JobProfile, Role, User
 from src.schemas.enums import InterviewStatus, MessageRole
+
 
 def test_create_interview_success(auth_client, db_session):
     # 1. Setup role and candidate
@@ -430,8 +431,8 @@ def test_create_interview_invalid_cv(auth_client, db_session):
 
 
 def test_interview_candidate_forbidden_and_allowed_email(client, db_session):
-    from src.main import app
     from src.api.deps import get_current_user
+    from src.main import app
     from src.models import Partner
 
     # Setup Partner
@@ -498,8 +499,8 @@ def test_interview_candidate_forbidden_and_allowed_email(client, db_session):
     del app.dependency_overrides[get_current_user]
 
 def test_interview_interviewer_partner_restriction(client, db_session):
-    from src.main import app
     from src.api.deps import get_current_user
+    from src.main import app
     from src.models import Partner
 
     # Setup Partner A & Partner B
@@ -593,8 +594,8 @@ def test_interview_interviewer_partner_restriction(client, db_session):
 
 
 def test_interview_candidate_forbidden_latest_active_and_clear_messages(client, db_session):
-    from src.main import app
     from src.api.deps import get_current_user
+    from src.main import app
     from src.models import Role, User
 
     role = db_session.query(Role).filter(Role.name == "Candidate").first()

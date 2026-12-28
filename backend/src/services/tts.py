@@ -1,6 +1,8 @@
-import re
 import base64
+import re
+
 import edge_tts
+
 
 async def synthesize_text_to_base64(text: str, voice: str = "es-MX-JorgeNeural") -> str:
     """

@@ -1,7 +1,10 @@
-from datetime import datetime, date
-from pydantic import BaseModel, Field, ConfigDict
-from src.schemas.role import RoleResponse
+from datetime import date, datetime
+
+from pydantic import BaseModel, ConfigDict, Field
+
 from src.schemas.partner import PartnerResponse
+from src.schemas.role import RoleResponse
+
 
 class UserBase(BaseModel):
     role_id: int = Field(..., description="Foreign key to the role of the user")
@@ -36,6 +39,7 @@ class UserResponse(UserBase):
 
 
 from pydantic import field_validator
+
 
 class ProfileBase(BaseModel):
     birth_date: date | None = None
@@ -120,6 +124,7 @@ class PasswordChangeRequest(BaseModel):
 
 
 import uuid as uuid_pkg
+
 
 class MinimalCVResponse(BaseModel):
     id: int

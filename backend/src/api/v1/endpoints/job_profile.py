@@ -1,15 +1,24 @@
-import uuid
 import math
-from datetime import timezone, datetime
-from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks
+import uuid
+from datetime import datetime, timezone
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from sqlalchemy.orm import Session, joinedload, selectinload
-from src.db.session import get_db
-from src.schemas.job_profile import JobProfileCreate, JobProfileUpdate, JobProfileResponse, JobProfileListResponse, PublicJobProfileListResponse, PublicJobProfileResponse
+from src.api.deps import get_current_user
 from src.crud import job_profile as crud_job_profile
-from src.models.user import User
+from src.db.session import get_db
 from src.models.job_profile import JobProfile
 from src.models.partner import Partner
-from src.api.deps import get_current_user
+from src.models.user import User
+from src.schemas.job_profile import (
+    JobProfileCreate,
+    JobProfileListResponse,
+    JobProfileResponse,
+    JobProfileUpdate,
+    PublicJobProfileListResponse,
+    PublicJobProfileResponse,
+)
+from src.services.llm import process_job_profile_embedding_background
 
 router = APIRouter()
 
@@ -71,11 +80,9 @@ def create_job_profile_endpoint(
             detail=f"Partner with id {job_profile_in.partner_id} not found"
         )
             
-    return crud_job_profile.create_job_profile(
-        db=db, 
-        job_profile=job_profile_in, 
-        background_tasks=background_tasks
-    )
+    db_job_profile = crud_job_profile.create_job_profile(db=db, job_profile=job_profile_in)
+    background_tasks.add_task(process_job_profile_embedding_background, db_job_profile.id)
+    return db_job_profile
 
 @router.get("/", response_model=JobProfileListResponse)
 def read_job_profiles_endpoint(
@@ -404,12 +411,18 @@ def update_job_profile_endpoint(
                 detail=f"Partner with id {job_profile_in.partner_id} not found"
             )
 
+    update_data = job_profile_in.model_dump(exclude_unset=True)
+    title_changed = "title" in update_data and update_data["title"] != db_job_profile.title
+    desc_changed = "description" in update_data and update_data["description"] != db_job_profile.description
+    needs_reembedding = title_changed or desc_changed
+
     updated_profile = crud_job_profile.update_job_profile(
-        db=db, 
-        db_job_profile=db_job_profile, 
+        db=db,
+        db_job_profile=db_job_profile,
         job_profile=job_profile_in,
-        background_tasks=background_tasks
     )
+    if needs_reembedding:
+        background_tasks.add_task(process_job_profile_embedding_background, updated_profile.id)
     # Eagerly load the partner relation for the response representation
     db.refresh(updated_profile)
     return db.query(JobProfile).options(joinedload(JobProfile.partner)).filter(JobProfile.id == updated_profile.id).first()

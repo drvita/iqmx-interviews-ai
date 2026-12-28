@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 class InterviewStatus(str, Enum):
     PENDING = "pending"
     ACTIVE = "active"

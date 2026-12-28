@@ -1,7 +1,10 @@
 from datetime import datetime
-from sqlalchemy import String, ForeignKey, Integer, DateTime, UniqueConstraint
+
+from sqlalchemy import DateTime, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from src.db.session import Base
+
 
 class UserIdentity(Base):
     __tablename__ = "user_identities"

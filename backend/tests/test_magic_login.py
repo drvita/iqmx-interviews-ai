@@ -1,14 +1,15 @@
-import pytest
-import hmac
 import hashlib
+import hmac
 import json
 import uuid
-import os
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
-from src.models import Role, User, Session as UserSession
+import pytest
 from src.core.security import hash_password
+from src.models import Role, User
+from src.models import Session as UserSession
+
 
 # A clean, in-memory async mock client to match `async with redis_client as client` pattern
 class FakeRedis:

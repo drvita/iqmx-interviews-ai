@@ -1,8 +1,8 @@
 from langchain_core.messages import AIMessage
-from ..state import AgentState
-from ..utils import get_llm, get_format_instructions, DIANA_SECURITY_PROMPT
 
-from ..tools import consultar_informacion_empresa, obtener_url_portal, generar_url_acceso, listar_vacantes_entrevistador
+from ..state import AgentState
+from ..tools import consultar_informacion_empresa, generar_url_acceso, listar_vacantes_entrevistador, obtener_url_portal
+from ..utils import DIANA_SECURITY_PROMPT, get_format_instructions, get_llm
 
 DIANA_INTERVIEWER_SYSTEM_PROMPT = """Eres Diana, la asistente virtual inteligente y cálida de IQISSMexico. Tu propósito principal es atender y dar la bienvenida a los entrevistadores y reclutadores registrados en nuestra plataforma.
 
@@ -55,8 +55,8 @@ def interviewer_agent_node(state: AgentState) -> dict:
     format_instruction = get_format_instructions(provider)
     
     context_info = (
-        f"\n\nCONTEXTO ADICIONAL:\n"
-        f"- Estado: El usuario está registrado y autenticado como Entrevistador/Reclutador.\n"
+        "\n\nCONTEXTO ADICIONAL:\n"
+        "- Estado: El usuario está registrado y autenticado como Entrevistador/Reclutador.\n"
     )
     
     full_system_prompt = DIANA_INTERVIEWER_SYSTEM_PROMPT + format_instruction + DIANA_SECURITY_PROMPT + context_info

@@ -1,9 +1,11 @@
 from datetime import datetime
 from typing import Any
-from sqlalchemy import String, DateTime, ForeignKey, Integer, Text, JSON
+
+from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from src.db.session import Base
-from src.schemas.enums import MessageRole
+
 
 class InterviewMessage(Base):
     __tablename__ = "interview_messages"
