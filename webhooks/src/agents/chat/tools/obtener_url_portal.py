@@ -2,36 +2,36 @@ from langchain_core.tools import tool
 
 # Mapping of keywords to URLs
 URL_MAPPING = {
-    "inicio": "https://interview.iqissmexico.com/",
-    "portal": "https://interview.iqissmexico.com/",
-    "home": "https://interview.iqissmexico.com/",
+    "inicio": "http://localhost:3000/",
+    "portal": "http://localhost:3000/",
+    "home": "http://localhost:3000/",
     
-    "login": "https://interview.iqissmexico.com/auth/login",
-    "iniciar_sesion": "https://interview.iqissmexico.com/auth/login",
+    "login": "http://localhost:3000/auth/login",
+    "iniciar_sesion": "http://localhost:3000/auth/login",
     
-    "registro": "https://interview.iqissmexico.com/auth/create",
-    "crear_cuenta": "https://interview.iqissmexico.com/auth/create",
+    "registro": "http://localhost:3000/auth/create",
+    "crear_cuenta": "http://localhost:3000/auth/create",
     
-    "nosotros": "https://interview.iqissmexico.com/about-us",
-    "about-us": "https://interview.iqissmexico.com/about-us",
+    "nosotros": "http://localhost:3000/about-us",
+    "about-us": "http://localhost:3000/about-us",
     
-    "terminos": "https://interview.iqissmexico.com/terms",
-    "terms": "https://interview.iqissmexico.com/terms",
+    "terminos": "http://localhost:3000/terms",
+    "terms": "http://localhost:3000/terms",
     
-    "privacidad": "https://interview.iqissmexico.com/privacy",
-    "privacy": "https://interview.iqissmexico.com/privacy",
+    "privacidad": "http://localhost:3000/privacy",
+    "privacy": "http://localhost:3000/privacy",
 
-    "perfil_candidato": "https://interview.iqissmexico.com/candidate/profile",
-    "subir_cv": "https://interview.iqissmexico.com/candidate/profile",
+    "perfil_candidato": "http://localhost:3000/candidate/profile",
+    "subir_cv": "http://localhost:3000/candidate/profile",
     
-    "nueva_vacante": "https://interview.iqissmexico.com/interviewer/profiles/new",
-    "crear_vacante": "https://interview.iqissmexico.com/interviewer/profiles/new",
+    "nueva_vacante": "http://localhost:3000/interviewer/profiles/new",
+    "crear_vacante": "http://localhost:3000/interviewer/profiles/new",
 }
 
 @tool
 def obtener_url_portal(destino: str) -> str:
     """
-    Obtiene los enlaces y URLs oficiales de la plataforma web de interviewAI (IQISSMexico).
+    Obtiene los enlaces y URLs oficiales de la plataforma web de interviewAI (TalentFlow AI).
     Úsala para dar la URL exacta cuando el usuario pregunte cómo acceder al portal,
     cómo registrarse/crear una cuenta en la web, cómo iniciar sesión, ver avisos legales o sobre la empresa,
     o rutas específicas como el perfil del candidato o creación de vacantes.
@@ -41,7 +41,7 @@ def obtener_url_portal(destino: str) -> str:
                  'inicio' (página principal del portal)
                  'login' (iniciar sesión / entrar a la cuenta)
                  'registro' (crear una cuenta nueva o registrarse en la web)
-                 'nosotros' (sobre la empresa, información de IQISSMexico)
+                 'nosotros' (sobre la empresa, información de TalentFlow AI)
                  'terminos' (términos y condiciones del servicio)
                  'privacidad' (aviso de privacidad)
                  'perfil_candidato' (sección del perfil del candidato)

@@ -9,7 +9,7 @@ FALLBACK_INFO = {
         "Sobre Nosotros:\n"
         "interviewAI es una plataforma de reclutamiento inteligente impulsada por inteligencia artificial. Nos dedicamos a simplificar y optimizar los procesos de contratación, permitiendo a los candidatos demostrar su verdadero potencial a través de evaluaciones interactivas de voz y video.\n\n"
         "Relación Corporativa:\n"
-        "La plataforma interviewAI y todos sus servicios son operados, desarrollados y propiedad de IQISSMexico.\n\n"
+        "La plataforma interviewAI y todos sus servicios son operados, desarrollados y propiedad de TalentFlow AI.\n\n"
         "Domicilio Físico:\n"
         "Actualmente operamos como un equipo completamente remoto. No contamos con una oficina física o dirección de atención al público.\n\n"
         "Información de Contacto:\n"
@@ -29,9 +29,9 @@ FALLBACK_INFO = {
     ),
     "privacy": (
         "Aviso de Privacidad:\n"
-        "En cumplimiento con la Ley Federal de Protección de Datos Personales en Posesión de los Particulares de México, IQISSMexico opera interviewAI protegiendo la privacidad de sus datos personales.\n\n"
+        "En cumplimiento con la Ley Federal de Protección de Datos Personales en Posesión de los Particulares de México, TalentFlow AI opera interviewAI protegiendo la privacidad de sus datos personales.\n\n"
         "1. Responsable del Tratamiento:\n"
-        "IQISSMexico es responsable de la recopilación, tratamiento y protección de los datos personales que comparta en esta plataforma.\n\n"
+        "TalentFlow AI es responsable de la recopilación, tratamiento y protección de los datos personales que comparta en esta plataforma.\n\n"
         "2. Información Recopilada:\n"
         "Recopilamos datos de registro (nombre completo, correo electrónico, número de teléfono), detalles del perfil (fecha de nacimiento, género), documentos de CV subidos y grabaciones de audio/video generadas durante el proceso de evaluación.\n\n"
         "3. Finalidad del Tratamiento:\n"
@@ -56,7 +56,7 @@ def clean_html(html_content: str) -> str:
 @tool
 def consultar_informacion_empresa(seccion: str) -> str:
     """
-    Obtiene la información oficial corporativa de IQISSMexico y de la plataforma interviewAI.
+    Obtiene la información oficial corporativa de TalentFlow AI y de la plataforma interviewAI.
     Se puede consultar información sobre la empresa, formas de contacto, términos y condiciones o el aviso de privacidad.
     Parámetros:
       - seccion: Debe ser exactamente uno de los siguientes valores:
@@ -68,7 +68,7 @@ def consultar_informacion_empresa(seccion: str) -> str:
     if normalized_seccion not in ("about-us", "terms", "privacy"):
         return f"Error: La sección '{seccion}' no es válida. Use 'about-us', 'terms' o 'privacy'."
 
-    url = f"https://interview.iqissmexico.com/{normalized_seccion}"
+    url = f"http://localhost:3000/{normalized_seccion}"
     
     try:
         # Request with a 5 second timeout to prevent hanging the chat flow

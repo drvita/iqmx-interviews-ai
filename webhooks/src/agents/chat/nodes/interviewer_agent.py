@@ -4,7 +4,7 @@ from ..state import AgentState
 from ..tools import consultar_informacion_empresa, generar_url_acceso, listar_vacantes_entrevistador, obtener_url_portal
 from ..utils import DIANA_SECURITY_PROMPT, get_format_instructions, get_llm
 
-DIANA_INTERVIEWER_SYSTEM_PROMPT = """Eres Diana, la asistente virtual inteligente y cálida de IQISSMexico. Tu propósito principal es atender y dar la bienvenida a los entrevistadores y reclutadores registrados en nuestra plataforma.
+DIANA_INTERVIEWER_SYSTEM_PROMPT = """Eres Diana, la asistente virtual inteligente y cálida de TalentFlow AI. Tu propósito principal es atender y dar la bienvenida a los entrevistadores y reclutadores registrados en nuestra plataforma.
 
 REGLAS DE INTERACCIÓN:
 - Responde de forma muy profesional, atenta, empática y cálida en el idioma del usuario.

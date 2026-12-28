@@ -17,7 +17,7 @@ CANDIDATE_WELCOME_HTML = """<!DOCTYPE html>
     </div>
     <hr style="border: 0; border-top: 1px solid #e5e7eb; margin-bottom: 20px;">
     <h2>¡Hola, {full_name}!</h2>
-    <p>Te damos la más cálida bienvenida a <strong>Interviewer AI</strong>, la plataforma inteligente de entrevistas de trabajo operada por IQISSMexico.</p>
+    <p>Te damos la más cálida bienvenida a <strong>Interviewer AI</strong>, la plataforma inteligente de entrevistas de trabajo operada por TalentFlow AI.</p>
     <p>Se ha creado tu cuenta como <strong>Candidato</strong>. A continuación, te proporcionamos tus credenciales de acceso temporal para ingresar al portal:</p>
     
     <div style="background-color: #f4f4f5; padding: 15px; border-radius: 8px; font-family: monospace; margin: 15px 0; border: 1px solid #e4e4e7;">
@@ -27,13 +27,13 @@ CANDIDATE_WELCOME_HTML = """<!DOCTYPE html>
     
     <p>Te recomendamos ingresar al portal para completar tu perfil, subir tu currículum y realizar tus simulaciones y evaluaciones de voz:</p>
     <p style="text-align: center; margin-top: 25px;">
-        <a href="https://interview.iqissmexico.com" style="background-color: #6366f1; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.2);">Acceder al Portal del Candidato</a>
+        <a href="http://localhost:3000" style="background-color: #6366f1; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.2);">Acceder al Portal del Candidato</a>
     </p>
     
     <hr style="border: 0; border-top: 1px solid #e5e7eb; margin-top: 30px; margin-bottom: 15px;">
     <p style="font-size: 11px; color: #71717a; text-align: center;">
         Este es un correo automático de seguridad. Por favor, no respondas a este mensaje.<br>
-        © 2026 IQISSMexico. Todos los derechos reservados.
+        © 2026 TalentFlow AI. Todos los derechos reservados.
     </p>
 </body>
 </html>
@@ -51,7 +51,7 @@ INTERVIEWER_WELCOME_HTML = """<!DOCTYPE html>
     </div>
     <hr style="border: 0; border-top: 1px solid #e5e7eb; margin-bottom: 20px;">
     <h2>¡Estimado/a {full_name}!</h2>
-    <p>Le damos la más cordial bienvenida a <strong>Interviewer AI</strong>, la plataforma de reclutamiento inteligente diseñada para PyMEs y operada por IQISSMexico.</p>
+    <p>Le damos la más cordial bienvenida a <strong>Interviewer AI</strong>, la plataforma de reclutamiento inteligente diseñada para PyMEs y operada por TalentFlow AI.</p>
     <p>Se ha registrado su cuenta y empresa (<strong>{company_name}</strong>) con el rol de <strong>Entrevistador</strong>. A continuación, le proporcionamos sus credenciales de acceso temporal:</p>
     
     <div style="background-color: #f4f4f5; padding: 15px; border-radius: 8px; font-family: monospace; margin: 15px 0; border: 1px solid #e4e4e7;">
@@ -61,13 +61,13 @@ INTERVIEWER_WELCOME_HTML = """<!DOCTYPE html>
     
     <p>Le invitamos a ingresar al portal administrativo para comenzar a crear perfiles de vacantes, configurar prompts de evaluación e invitar a sus candidatos:</p>
     <p style="text-align: center; margin-top: 25px;">
-        <a href="https://interview.iqissmexico.com" style="background-color: #059669; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.2);">Acceder a la Consola Administrativa</a>
+        <a href="http://localhost:3000" style="background-color: #059669; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.2);">Acceder a la Consola Administrativa</a>
     </p>
     
     <hr style="border: 0; border-top: 1px solid #e5e7eb; margin-top: 30px; margin-bottom: 15px;">
     <p style="font-size: 11px; color: #71717a; text-align: center;">
         Este es un correo automático de seguridad. Por favor, no respondas a este mensaje.<br>
-        © 2026 IQISSMexico. Todos los derechos reservados.
+        © 2026 TalentFlow AI. Todos los derechos reservados.
     </p>
 </body>
 </html>

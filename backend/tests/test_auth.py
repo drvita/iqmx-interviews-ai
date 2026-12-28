@@ -204,7 +204,7 @@ def test_register_interviewer_success(client, db_session):
         "email": "new.interviewer@example.com",
         "password": "InterviewerPass123!",
         "role": "Interviewer",
-        "company_name": "IQISSMexico  Inc"
+        "company_name": "TalentFlow AI  Inc"
     }
 
     response = client.post("/api/auth/register", json=register_payload)
@@ -213,7 +213,7 @@ def test_register_interviewer_success(client, db_session):
     assert data["full_name"] == "New Interviewer"
     assert data["email"] == "new.interviewer@example.com"
     assert data["partner"] is not None
-    assert data["partner"]["name"] == "IQISSMexico Inc"  # Spaces collapsed!
+    assert data["partner"]["name"] == "TalentFlow AI Inc"  # Spaces collapsed!
 
 def test_register_interviewer_missing_company(client, db_session):
     role = db_session.query(Role).filter(Role.name == "Interviewer").first()
@@ -244,7 +244,7 @@ def test_register_interviewer_duplicate_company_normalization(client, db_session
 
     # Pre-register a partner
     from src.models.partner import Partner
-    existing_partner = Partner(name="IQISSMexico Inc")
+    existing_partner = Partner(name="Acme Recruiting Inc")
     db_session.add(existing_partner)
     db_session.commit()
 
@@ -253,7 +253,7 @@ def test_register_interviewer_duplicate_company_normalization(client, db_session
         "email": "another.recruiter@example.com",
         "password": "InterviewerPass123!",
         "role": "Interviewer",
-        "company_name": "ÍQÍSSMêxícó   Iñc"  # Same normalized name
+        "company_name": "Ácmê Rêcrúítíng   Iñc"  # Same normalized name
     }
 
     response = client.post("/api/auth/register", json=register_payload)

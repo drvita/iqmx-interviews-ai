@@ -52,7 +52,7 @@ def seed_db():
         db.commit()
 
         # 3. Seed Partners
-        partner = Partner(name="IQISSMexico")
+        partner = Partner(name="TalentFlow AI")
         db.add(partner)
         db.commit()
         db.refresh(partner)
