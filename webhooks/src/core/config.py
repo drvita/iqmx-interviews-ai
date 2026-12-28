@@ -17,6 +17,10 @@ class Settings:
     def TELEGRAM_WEBHOOK_SECRET(self) -> str:
         return os.getenv("TELEGRAM_WEBHOOK_SECRET", "").strip()
 
+    @property
+    def BACKEND_INTERNAL_URL(self) -> str:
+        return os.getenv("BACKEND_INTERNAL_URL", "http://localhost:8000").strip().rstrip("/")
+
     def validate(self):
         """
         Validates webhook settings.
