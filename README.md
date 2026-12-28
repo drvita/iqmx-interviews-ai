@@ -2,7 +2,19 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-0F766E.svg)](LICENSE)
 
-**TalentFlow AI** is an open-source, multi-role recruiting and interview platform built with a **Service-Based Architecture**. It combines a web portal (`Admin`, `Interviewer`, `Candidate`), real-time voice/text AI assessments, semantic CV-to-vacancy matching (`pgvector`), and a conversational Telegram agent (**Diana**) powered by LangGraph and Redis debouncing.
+**TalentFlow AI** is an open-source, multi-role recruiting and technical interview platform built with a **Service-Based Architecture**. It automates candidate screening end-to-end—combining semantic CV-to-vacancy matching (`pgvector`), a multi-role web portal, real-time voice/text assessments, and a conversational Telegram agent (**Diana**) powered by LangGraph.
+
+## Why It Matters
+
+Manual candidate screening is slow, inconsistent, and hard to scale across multiple hiring pipelines. TalentFlow AI lets recruiting teams standardize first-round evaluations, rank applicants semantically against job requirements, and give candidates a guided conversational experience across web and Telegram—with strict production guardrails.
+
+## Key Capabilities
+
+- **Multi-Role Web Portal (`Admin`, `Interviewer`, `Candidate`):** Role-scoped workflows for vacancy management, candidate tracking, and assessment review.
+- **Semantic Matching (`pgvector`):** Vector similarity matching between candidate CVs and job descriptions stored in PostgreSQL.
+- **Conversational Agent (Diana):** Isolated FastAPI + LangGraph agent service with persistent `PostgresSaver` checkpoints and `RedisDebouncer` for Telegram webhooks.
+- **Real-Time Voice & Text Assessments:** WebSocket-backed interview flows with a mock LLM mode (`LLM_PROVIDER=mock`) for zero-cost local evaluation.
+- **Production Safety Guards:** Fail-fast startup checks enforce strong secrets, strict CORS (no `*`), Telegram webhook validation, and S3 credentials when `APP_ENV=production`.
 
 ---
 
