@@ -60,3 +60,6 @@ media
 *.mp3
 json_example.json
 /.tests
+
+# Memoria operativa, especificaciones y evidencias del harness agéntico
+02-docs/
